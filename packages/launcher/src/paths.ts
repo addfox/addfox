@@ -87,6 +87,27 @@ const CHROMIUM_DEFAULT_PATHS: Record<ChromiumTarget, PlatformPaths> = {
     darwin: ["/Applications/BrowserOS.app/Contents/MacOS/BrowserOS"],
     linux: ["/usr/bin/browseros", "/opt/BrowserOS/browseros"],
   },
+  ego: {
+    win32: [
+      "C:\\Program Files\\Citro Labs\\ego lite\\Application\\ego.exe",
+      "C:\\Program Files (x86)\\Citro Labs\\ego lite\\Application\\ego.exe",
+      "C:\\Program Files\\Citro Labs\\ego\\Application\\ego.exe",
+      "C:\\Program Files (x86)\\Citro Labs\\ego\\Application\\ego.exe",
+    ],
+    darwin: [
+      "/Applications/ego lite.app/Contents/MacOS/ego lite",
+      "/Applications/ego lite.app/Contents/MacOS/ego",
+      "/Applications/Ego.app/Contents/MacOS/Ego",
+      "/Applications/ego.app/Contents/MacOS/ego",
+    ],
+    linux: [
+      "/usr/bin/ego-lite",
+      "/usr/bin/ego",
+      "/opt/ego-lite/ego",
+      "/opt/ego/ego",
+      "/opt/citro-labs/ego-lite/ego",
+    ],
+  },
   custom: { win32: [], darwin: [], linux: [] },
 };
 
@@ -144,6 +165,7 @@ const USER_PATH_MAP: Record<BrowserTarget, keyof PathOptions> = {
   arc: "arcPath",
   yandex: "yandexPath",
   browseros: "browserosPath",
+  ego: "egoPath",
   custom: "customPath",
   firefox: "firefoxPath",
   zen: "zenPath",
@@ -164,6 +186,7 @@ const PATH_ALIASES: Record<BrowserTarget, string[]> = {
   arc: ["arc"],
   yandex: ["yandex-browser", "browser"],
   browseros: ["browseros"],
+  ego: ["ego", "ego-lite"],
   custom: ["custom-browser"],
   firefox: ["firefox", "firefox-esr"],
   zen: ["zen", "zen-browser"],
@@ -217,6 +240,12 @@ export function buildDefaultPaths(browser: BrowserTarget, platform: string): str
       }
       if (browser === "yandex") {
         extras.push(resolve(localAppData, "Yandex\\YandexBrowser\\Application\\browser.exe"));
+      }
+      if (browser === "ego") {
+        extras.push(
+          resolve(localAppData, "Citro Labs\\ego lite\\Application\\ego.exe"),
+          resolve(localAppData, "Citro Labs\\ego\\Application\\ego.exe"),
+        );
       }
       if (browser === "firefox") {
         extras.push(resolve(localAppData, "Mozilla Firefox\\firefox.exe"));

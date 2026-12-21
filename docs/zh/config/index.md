@@ -11,3 +11,4 @@ title: 配置
 - [appDir](/zh/config/app-dir)
 - [envPrefix](/zh/config/env-prefix)
 - [hotReload](/zh/config/hot-reload)
+- [experiments](/zh/config/experiments) · 实验性功能

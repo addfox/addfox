@@ -1,5 +1,13 @@
 # @addfox/launcher
 
+## 0.2.9
+
+### Patch Changes
+
+- Support Ego and Ego Lite browser discovery on Windows, macOS, and Linux and custom executable paths.
+
+- Add a unified AI-native dev runtime and closed-loop debugging workflow. Dev builds now always enable a single bounded runtime event pipeline (console, uncaught errors, and failed network requests with `seq`/`buildId`, 100 ms deduplication, and 5 MB NDJSON rotation) and a token-authenticated loopback control WebSocket, shared equally by human developers and agents without a separate agent mode. Includes dynamic port fallback, `.addfox/session.json` (with `0600` session token), a loopback CDP endpoint plus `--headless` mode with non-TTY stdin protection, five redesigned MCP tools (`get_session`, `query_events`, `inspect_extension`, `control_extension`, `query_extension_docs`) with legacy aliases, `addfox logs --json`, and `addfox mcp init` for `.mcp.json` configuration.
+
 ## 0.2.8
 
 ### Patch Changes

@@ -2,7 +2,7 @@ import { Tab, Tabs, TabLabelPnpm, TabLabelNpm, TabLabelYarn, TabLabelBun } from 
 
 # Svelte
 
-Addfox 支持使用 Svelte 开发扩展，提供编译时优化的轻量体验。
+Svelte 的优化放在编译期，产物小、运行时轻，用在扩展里比较合适。
 
 ## 安装
 
@@ -136,6 +136,30 @@ export function increment() {
 <button on:click={increment}>
   Count: {$count}
 </button>
+```
+
+## 与 Chrome API 交互
+
+```svelte
+<script>
+  import { onMount } from 'svelte';
+
+  let tabs = [];
+
+  onMount(async () => {
+    tabs = await chrome.tabs.query({});
+  });
+
+  function activate(tabId) {
+    chrome.tabs.update(tabId, { active: true });
+  }
+</script>
+
+<ul>
+  {#each tabs as tab (tab.id)}
+    <li onclick={() => activate(tab.id)}>{tab.title}</li>
+  {/each}
+</ul>
 ```
 
 ## 相关链接

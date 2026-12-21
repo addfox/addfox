@@ -148,9 +148,9 @@ You can use source paths in the following manifest fields:
 
 ### Entry resolution priority
 
-1. **Highest**: Explicitly configured entries in `config.entry`.
-2. **Second**: Source paths specified in `manifest`.
-3. **Third**: Auto-discovery based on file conventions.
+1. Entries configured explicitly in `config.entry`, highest priority
+2. Source paths given in `manifest`
+3. Auto-discovery by file convention
 
 ## Priority
 
@@ -159,6 +159,60 @@ You can use source paths in the following manifest fields:
 | manifest object or paths in config | Highest |
 | manifest*.json in appDir root | Next |
 | manifest*.json in appDir/manifest/ | Then |
+
+## Type definitions
+
+```ts
+type ManifestConfig =
+  | Record<string, unknown>           // single object
+  | { chromium?: Record<string, unknown>; firefox?: Record<string, unknown> };  // split
+
+type ManifestPathConfig = {
+  chromium?: string;   // path relative to appDir
+  firefox?: string;    // path relative to appDir
+};
+```
+
+## Notes
+
+1. Entry paths such as `popup/index.html` are computed by the framework from [`entry`](/config/entry) and [`outDir`](/config/out-dir).
+2. Use the CLI flag `-b chrome|firefox` to choose the branch to build.
+3. The framework injects `background`, `content_scripts`, `action`, and other entry paths into the manifest.
+4. When you put source file paths in the manifest, make sure the files exist; otherwise the build fails.
+
+## Examples
+
+### Both browsers
+
+```ts
+export default defineConfig({
+  manifest: {
+    chromium: {
+      name: "Tab Manager",
+      version: "1.0.0",
+      manifest_version: 3,
+      permissions: ["tabs", "storage"],
+      action: { default_popup: "popup/index.html" },
+      background: { service_worker: "background/index.js" },
+      content_scripts: [
+        { matches: ["<all_urls>"], js: ["content/index.js"] },
+      ],
+    },
+
+    firefox: {
+      name: "Tab Manager",
+      version: "1.0.0",
+      manifest_version: 3,
+      permissions: ["tabs", "storage"],
+      action: { default_popup: "popup/index.html" },
+      background: { service_worker: "background/index.js" },
+      content_scripts: [
+        { matches: ["<all_urls>"], js: ["content/index.js"] },
+      ],
+    },
+  },
+});
+```
 
 ## Related
 

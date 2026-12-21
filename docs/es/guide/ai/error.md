@@ -14,17 +14,17 @@ El `error.md` generado contiene los siguientes bloques estándar:
 ### Resumen del error
 
 Proporciona los metadatos básicos del error, incluyendo:
-- **Entry**: Punto de entrada donde ocurrió el error (como `content`, `background`, `popup`).
-- **Type**: Tipo de error (como `error`, `warning`).
-- **Time**: Hora local cuando ocurrió el error.
-- **Message**: Contenido del mensaje de error original.
-- **Location**: Ubicación del código fuente donde ocurrió el error o ruta del recurso compilado.
+- **Entry**: punto de entrada donde ocurrió el error (como `content`, `background`, `popup`).
+- **Type**: tipo de error (como `error`, `warning`).
+- **Time**: hora local cuando ocurrió el error.
+- **Message**: contenido del mensaje de error original.
+- **Location**: ubicación del código fuente donde ocurrió el error o ruta del recurso compilado.
 
 ### Contexto de construcción
 
 Proporciona información básica de la pila tecnológica de construcción, como:
-- **Bundler**: Nombre de la herramienta de construcción (generalmente `rsbuild`).
-- **Framework**: Framework de UI actual en uso.
+- **Bundler**: nombre de la herramienta de construcción (generalmente `rsbuild`).
+- **Framework**: framework de UI actual en uso.
 
 ### Seguimiento de pila
 

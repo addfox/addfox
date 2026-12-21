@@ -2,7 +2,7 @@ import { Tab, Tabs, TabLabelPnpm, TabLabelNpm, TabLabelYarn, TabLabelBun } from 
 
 # keepBrowserProfile
 
-`keepBrowserProfile` controls whether **Chromium-based browsers reuse a dev user data directory** between `addfox dev` runs. It affects only dev mode and only Chromium-family browsers.
+`keepBrowserProfile` controls whether Chromium-based browsers reuse a dev user data directory between `addfox dev` runs. It only affects dev mode, and only Chromium-family browsers.
 
 ## Type and default
 
@@ -129,13 +129,14 @@ The `cache` config field and the `-c/--cache`, `--no-cache` CLI flags are deprec
 
 # buildCache
 
-`buildCache` controls the **Rspack persistent build cache**, which speeds up repeated builds.
+`buildCache` controls the **Rspack persistent build cache** (backed by Rspack 2.3+ `experiments.newCache` in Rsbuild 2.3+), which speeds up both dev restarts and repeated production builds with fine-grained module, codegen, devtool, loader, and minification caching.
 
 ## Type and default
 
-- **Type**: `boolean | { cacheDirectory?: string }`
+- **Type**: `boolean | { cacheDirectory?: string; buildDependencies?: string[]; cacheDigest?: (string | undefined)[] }`
 - **Default**: `true`
 - Cache files are stored in `<outputRoot>/cache/build/`
+- Automatically tracks `addfox.config.*` in `buildDependencies` and hashes resolved manifest, env defines (including private background env), `debug`, and `hotReload` in `cacheDigest` so config changes invalidate cleanly.
 
 ## Examples
 
@@ -148,8 +149,12 @@ export default defineConfig({
 
 ```ts
 export default defineConfig({
-  // Custom cache directory
-  buildCache: { cacheDirectory: "./node_modules/.cache/addfox-build" },
+  // Custom cache directory and extra invalidation inputs
+  buildCache: {
+    cacheDirectory: "./node_modules/.cache/addfox-build",
+    buildDependencies: ["./scripts/custom-tokens.json"],
+    cacheDigest: [process.env.MY_BUILD_CHANNEL],
+  },
 });
 ```
 

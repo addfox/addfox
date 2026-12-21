@@ -1,17 +1,17 @@
 ---
-title: Resources
+title: リソース
 ---
 
-# Resources
+# リソース
 
-Addfox is published as a collection of packages. While most users only need the main `addfox` CLI, several packages can also be used independently in your own tooling or workflows.
+Addfox は複数のパッケージに分けて公開しています。通常は `addfox` の CLI だけで足りますが、いくつかは単体でも使え、自分のツールやワークフローに組み込めます。
 
-This section documents the standalone packages:
+ここでは単体で使えるパッケージをまとめます。
 
-| Package | Purpose |
+| パッケージ | 用途 |
 |---------|---------|
-| [`@addfox/launcher`](/resources/launcher) | Launch Chromium/Gecko browsers with extensions loaded, with file watching and remote debugging support. |
-| [`@addfox/cli`](/resources/cli) | The `addfox` CLI parser, pipeline, and Rsbuild runner. Use it programmatically to build custom extension tooling. |
-| [`create-addfox-app`](/resources/create-addfox-app) | Scaffold a new Addfox extension project interactively. |
+| [`@addfox/launcher`](/ja/resources/launcher) | Chromium/Gecko 系ブラウザを起動して拡張機能を読み込みます。ファイル監視とリモートデバッグにも対応。 |
+| [`@addfox/cli`](/ja/resources/cli) | `addfox` の CLI パーサー、パイプライン、Rsbuild ランナー。プログラムから呼んで独自のツールを作れます。 |
+| [`create-addfox-app`](/ja/resources/create-addfox-app) | Addfox 拡張プロジェクトを対話形式で作成するスキャフォールド。 |
 
-Choose a package above to learn how to install and use it.
+上のパッケージ名から、インストール方法と使い方を確認できます。

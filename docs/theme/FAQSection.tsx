@@ -84,14 +84,14 @@ export function FAQSection() {
   };
 
   return (
-    <section className="w-full mt-20">
+    <section className="w-full my-4">
       <div className="max-w-3xl mx-auto">
         <div className="text-center">
-          <h2 className="addfox-section-title inline-block text-[clamp(1.5rem,3.5vw,2.25rem)] font-bold tracking-tight text-[var(--addfox-home-text)] mb-4">
+          <h2 className="addfox-section-title inline-block text-[clamp(1.5rem,3vw,2rem)] font-bold tracking-[-0.02em] text-[var(--addfox-home-text)] mb-5">
             {t("faqTitle")}
           </h2>
         </div>
-        <p className="text-center text-[var(--addfox-home-muted)] text-[clamp(0.9375rem,2vw,1.0625rem)] mb-10">
+        <p className="text-center text-[var(--addfox-home-muted)] text-[0.96875rem] mb-9">
           {t("faqSubtitle")}
         </p>
         <div className="flex flex-col gap-4">

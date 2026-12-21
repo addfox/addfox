@@ -158,6 +158,6 @@ export default defineConfig({
 
 ## 次のステップ
 
-- [ファイルベースのエントリー](/ja/guide/entry/file-based) — 規約型エントリー検出ルールを学ぶ
-- [設定ベースのエントリー](/ja/guide/entry/config-based) — entry + manifest の明示的設定を理解する
-- [manifest 設定](/ja/config/manifest) — manifest で拡張機能の機能を設定する
+- [ファイルベースのエントリー](/ja/guide/entry/file-based)：規約型エントリー検出ルールを学ぶ
+- [設定ベースのエントリー](/ja/guide/entry/config-based)：entry + manifest の明示的設定を理解する
+- [manifest 設定](/ja/config/manifest)：manifest で拡張機能の機能を設定する

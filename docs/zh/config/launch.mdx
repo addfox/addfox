@@ -12,9 +12,9 @@ import { Tab, Tabs, TabLabelPnpm, TabLabelNpm, TabLabelYarn, TabLabelBun } from 
 
 每个浏览器条目支持以下字段：
 
-- `path` — 浏览器可执行文件路径
-- `profile` — 自定义 user-data(profile)目录，相对路径相对项目根解析（默认 `<outputRoot>/cache/browser-profile/<name>-user-data`)
-- `keepBrowserProfile` — 跨启动保留该浏览器的 profile，覆盖顶层 [`keepBrowserProfile`](/config/cache)
+- `path`：浏览器可执行文件路径
+- `profile`：自定义 user-data（profile）目录，相对路径按项目根解析（默认 `<outputRoot>/cache/browser-profile/<name>-user-data`）
+- `keepBrowserProfile`：跨启动保留这个浏览器的 profile，覆盖顶层 [`keepBrowserProfile`](/zh/config/cache)
 
 ## Chromium 系浏览器
 
@@ -189,5 +189,5 @@ export default defineConfig({
 
 ## 相关配置
 
-- [guide/launch](/guide/launch) - 浏览器启动指南
-- [`keepBrowserProfile` / `buildCache`](/config/cache) - 缓存配置
+- [浏览器启动](/zh/guide/launch)：开发时怎么启动浏览器
+- [`keepBrowserProfile` / `buildCache`](/zh/config/cache)：缓存配置

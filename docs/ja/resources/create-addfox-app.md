@@ -4,44 +4,44 @@ title: create-addfox-app
 
 # create-addfox-app
 
-Interactive scaffolder that generates a new Addfox-based browser extension project from a few prompts.
+いくつかの質問に答えるだけで、Addfox ベースのブラウザ拡張プロジェクトを生成する対話型スキャフォールドです。
 
-## Usage
+## 使い方
 
-Use it as an `addfox` subcommand:
+`addfox` のサブコマンドとして実行します：
 
 ```bash
 addfox create [project-name]
-# or
+# または
 npx addfox@latest create [project-name]
 ```
 
-Or use the legacy package name:
+従来のパッケージ名でも実行できます：
 
 ```bash
 npx create-addfox-app [project-name]
-# or
+# または
 pnpm create addfox-app [project-name]
 ```
 
-## Flow
+## 流れ
 
-1. Select a framework: `vanilla`, `vue`, `react`, `preact`, `svelte`, or `solid`
-2. Choose language: **TypeScript** or **JavaScript**
-3. Choose package manager: `pnpm`, `npm`, `yarn`, or `bun`
-4. Select entries to include (multi-select)
-5. Decide whether to install Addfox skills
+1. フレームワークを選択：`vanilla`、`vue`、`react`、`preact`、`svelte`、`solid`
+2. 言語を選択：**TypeScript** または **JavaScript**
+3. パッケージマネージャーを選択：`pnpm`、`npm`、`yarn`、`bun`
+4. 含めるエントリーを選択（複数選択可）
+5. Addfox skills をインストールするかどうか
 
-The project is written to the current directory or to the directory you specify.
+プロジェクトはカレントディレクトリ、または指定したディレクトリに生成されます。
 
-## Output
+## 出力
 
-The generated project includes:
+生成されたプロジェクトには次が含まれます。
 
-- `addfox.config.ts` (or `.js`) with minimal manifest and entry discovery
-- A scaffold matching your selected framework and entries
-- No hard-coded entry paths in the manifest by default
+- 最小構成の manifest とエントリー自動検出を設定した `addfox.config.ts`（または `.js`）
+- 選択したフレームワークとエントリーに合わせたスキャフォールド
+- 既定では manifest にエントリーパスを直接書き込まない
 
-## Templates
+## テンプレート
 
-Templates ship inside the package under `templates/` (e.g. `template-vanilla-ts`, `template-react-ts`). The chosen folder is copied into your new project without remote downloads. The template's `addfox.config` is preserved; the CLI only merges Rsbuild Less/Sass plugins when those style engines are selected.
+テンプレートはパッケージ内の `templates/` に同梱されています（例：`template-vanilla-ts`、`template-react-ts`）。選んだフォルダはリモートからダウンロードせず、そのまま新しいプロジェクトにコピーされます。テンプレートの `addfox.config` は保持され、CLI が手を入れるのは Less / Sass などスタイルエンジンを選んだときの Rsbuild プラグインのマージだけです。

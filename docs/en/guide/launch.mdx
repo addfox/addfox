@@ -207,9 +207,9 @@ export default defineConfig({
 
 Each browser entry supports:
 
-- `path` — browser executable path
-- `profile` — custom user-data (profile) directory; relative paths resolve from the project root (default: `<outputRoot>/cache/browser-profile/<name>-user-data`)
-- `keepBrowserProfile` — keep this browser's profile between launches, overriding the top-level `keepBrowserProfile`
+- `path`: browser executable path
+- `profile`: custom user-data (profile) directory; relative paths resolve from the project root (default `<outputRoot>/cache/browser-profile/<name>-user-data`)
+- `keepBrowserProfile`: keep this browser's profile between launches, overriding the top-level `keepBrowserProfile`
 
 :::warning
 `browserPath` is deprecated. Migrate to `browser`:
@@ -266,7 +266,7 @@ export default defineConfig({
 
 ### Chromium User Data Cache
 
-By default, a new user data directory is used on each start. To preserve data (e.g., stay logged in), add to `package.json`:
+Each start uses a new user data directory by default. To keep it (for example, to stay logged in), add this to `package.json`:
 
 ```json
 {
@@ -463,7 +463,7 @@ bunx addfox dev --debug
 
 ## Related Configuration
 
-- [`browser`](/config/launch) - Browser configuration (path, profile, keepBrowserProfile)
-- [`keepBrowserProfile` / `buildCache`](/config/cache) - Cache configuration
-- [`hotReload`](/config/hot-reload) - Hot reload configuration
-- [`debug`](/config/debug) - Error monitoring configuration
+- [`browser`](/config/launch): browser configuration (path, profile, keepBrowserProfile)
+- [`keepBrowserProfile` / `buildCache`](/config/cache): cache configuration
+- [`hotReload`](/config/hot-reload): hot reload configuration
+- [`debug`](/config/debug): error monitor configuration

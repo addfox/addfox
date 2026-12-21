@@ -4,50 +4,50 @@ title: '@addfox/launcher'
 
 # @addfox/launcher
 
-Browser launcher for extension development. Supports the Chromium family (Chrome, Edge, Brave, etc.) and the Gecko family (Firefox, Zen, LibreWolf, etc.).
+拡張開発向けのブラウザランチャーです。Chromium 系（Chrome、Edge、Brave など）と Gecko 系（Firefox、Zen、LibreWolf など）の両方を扱えます。
 
-## Installation
+## インストール
 
 ```bash
 npm install @addfox/launcher
 ```
 
-## CLI Usage
+## CLI での使い方
 
 ```bash
 npx addfox-launcher <browser> [url] [options]
 ```
 
-### Supported Browsers
+### 対応ブラウザ
 
-- **Chromium**: `chrome`, `chromium`, `edge`, `brave`, `vivaldi`, `opera`, `santa`, `arc`, `yandex`, `browseros`, `custom`
-- **Gecko**: `firefox`, `zen`, `librewolf`, `waterfox`, `floorp`
+- **Chromium 系**：`chrome`、`chromium`、`edge`、`brave`、`vivaldi`、`opera`、`santa`、`arc`、`yandex`、`browseros`、`custom`
+- **Gecko 系**：`firefox`、`zen`、`librewolf`、`waterfox`、`floorp`
 
-### Options
+### オプション
 
-| Option | Description |
+| オプション | 説明 |
 |--------|-------------|
-| `--binary <path>` | Path to browser binary |
-| `--extension <path>` | Extension directory to load (repeatable) |
-| `--profile <path>` | User profile / data directory |
-| `--watch <path>` | Watch directory for changes and restart (repeatable) |
-| `--devtools` | Open DevTools automatically |
-| `--remote-debugging-port <port>` | Enable remote debugging |
-| `--args "<flags>"` | Extra browser arguments |
-| `--verbose, -v` | Verbose logging |
-| `--help, -h` | Show help |
+| `--binary <path>` | ブラウザの実行ファイルのパス |
+| `--extension <path>` | 読み込む拡張のディレクトリ（複数指定可） |
+| `--profile <path>` | ユーザー profile / データディレクトリ |
+| `--watch <path>` | 変更を監視して再起動するディレクトリ（複数指定可） |
+| `--devtools` | DevTools を自動で開く |
+| `--remote-debugging-port <port>` | リモートデバッグを有効にする |
+| `--args "<flags>"` | 追加のブラウザ引数 |
+| `--verbose, -v` | 詳細ログを出力する |
+| `--help, -h` | ヘルプを表示する |
 
-### Examples
+### 例
 
 ```bash
-# Launch Chrome with an extension
+# 拡張付きで Chrome を起動
 npx addfox-launcher chrome --extension ./dist
 
-# Launch Firefox with extension and file watching
+# ファイル監視付きで Firefox を起動
 npx addfox-launcher firefox --extension ./dist --watch ./src --verbose
 ```
 
-## Programmatic API
+## プログラムから使う
 
 ```ts
 import { launchBrowser } from "@addfox/launcher";
@@ -58,16 +58,16 @@ const browser = await launchBrowser({
   devtools: true,
 });
 
-// Later
+// あとで終了する
 await browser.exit();
 ```
 
-### Subpath Exports
+### サブパスのエクスポート
 
 ```ts
-// Chromium-specific APIs
+// Chromium 系の API
 import { launchChromium } from "@addfox/launcher/chromium";
 
-// Gecko-specific APIs
+// Gecko 系の API
 import { launchGecko, createGeckoProfile, reinstallTemporaryAddonViaRDP } from "@addfox/launcher/gecko";
 ```

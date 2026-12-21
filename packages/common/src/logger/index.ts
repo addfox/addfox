@@ -6,6 +6,10 @@
 import { format } from "node:util";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { interruptLoading, setLoadingStdoutWrite } from "./loading.js";
+
+export { startLoading, interruptLoading } from "./loading.js";
+export type { LoadingHandle } from "./loading.js";
 
 // ============================================================================
 // Types & Interfaces
@@ -109,6 +113,7 @@ export class Logger {
    */
   setRawWrites(writes: { stdout: WriteFn; stderr: WriteFn } | null): void {
     this.rawWrites = writes;
+    setLoadingStdoutWrite(writes ? (text) => { writes.stdout(text, "utf8"); } : null);
   }
 
   /**
@@ -146,6 +151,7 @@ export class Logger {
    * Write lines to stream with prefix
    */
   private writeLines(stream: LogStream, text: string): void {
+    interruptLoading();
     const w = this.getWrites()[stream];
     const prefix = this.formatPrefix() + this.formatTimestamp();
     for (const line of text.split("\n")) {
@@ -175,6 +181,7 @@ export class Logger {
    * Log success message with Done prefix
    */
   success(...args: unknown[]): void {
+    interruptLoading();
     const text = format(...args);
     const w = this.getWrites().stdout;
     const prefix = this.formatPrefix() + this.formatTimestamp();
@@ -190,6 +197,7 @@ export class Logger {
    * Log success with a highlighted value (e.g., file size)
    */
   successWithValue(label: string, value: string): void {
+    interruptLoading();
     const w = this.getWrites().stdout;
     const prefix = this.formatPrefix() + this.formatTimestamp();
     const donePrefix = this.useColors
@@ -206,6 +214,7 @@ export class Logger {
    * Log success with duration
    */
   successWithDuration(message: string, ms: number): void {
+    interruptLoading();
     const timeStr = this.formatDuration(ms);
     const w = this.getWrites().stdout;
     const prefix = this.formatPrefix() + this.formatTimestamp();
@@ -230,6 +239,7 @@ export class Logger {
    * Log error (with error badge, no prefix)
    */
   error(...args: unknown[]): void {
+    interruptLoading();
     const text = format(...args);
     const w = this.getWrites().stderr;
     const lines = text.split("\n");
@@ -253,6 +263,7 @@ export class Logger {
    * Write extension error block (for detailed error display)
    */
   writeErrorBlock(lines: string[]): void {
+    interruptLoading();
     const w = this.getWrites().stderr;
     const errorBadge = this.useColors
       ? `${ANSI_COLORS.ERROR_BADGE} error ${ANSI_COLORS.RESET} `
@@ -277,6 +288,7 @@ export class Logger {
    * matching the prefix-free style of logEntriesTable).
    */
   writeRaw(text: string): void {
+    interruptLoading();
     const w = this.getWrites().stdout;
     w(text.endsWith("\n") ? text : text + "\n", "utf8");
   }
@@ -297,6 +309,7 @@ export class Logger {
     options?: LogEntriesTableOptions
   ): void {
     if (entries.length === 0) return;
+    interruptLoading();
     
     const root = options?.root;
     const titleColor = this.useColors ? ANSI_COLORS.TREE : "";

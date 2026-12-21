@@ -31,6 +31,17 @@ description: llms.txt は大規模言語モデル向けの高レベルプロジ�
 
 Addfox のコア規約を説明します：標準エントリー名（popup、background など）およびエントリー設定項目（html、scriptInject など）の意味。
 
+## 2. 公式 Skills、`AGENTS.md`、ローカル MCP
+
+AI コーディングエージェントが Addfox をインストールまたは使用するときは、次の 3 つを合わせて行います。
+
+1. **公式 Addfox Skills をインストール**して、MV3、設定、デバッグ、テスト、セキュリティ、ストア審査の規範をそろえます：
+   ```bash
+   npx skills add addfox/skills
+   ```
+2. **プロジェクト直下の `AGENTS.md` と `.addfox/llms.txt` を読む**（`addfox create` で作ったプロジェクトには専用の `AGENTS.md` が自動生成されます）。
+3. **`addfox dev --mcp` を起動する**（`http://127.0.0.1:23334/mcp`）。`query_extension_docs`、`get_session`、`query_events`、`inspect_extension`、`control_extension` を実行時に呼べます。
+
 ---
 
 > **注意**：このファイルは Addfox フレームワークによって自動的に生成されます。プロジェクト設定（例：`addfox.config.ts`）が変更されると、このファイルも更新されます。常に最新バージョンを AI に読ませるようにしてください。

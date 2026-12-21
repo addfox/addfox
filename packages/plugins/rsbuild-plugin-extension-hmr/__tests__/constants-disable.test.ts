@@ -2,6 +2,7 @@ import { describe, expect, it } from "@rstest/core";
 
 import { getEntryTag, HMR_INVALIDATE_PREPEND } from "../src/constants.ts";
 import {
+  buildReloadEntryTest,
   clearPathCache,
   normalizePathForCompare,
   transformCodeToDisableHmr,
@@ -52,6 +53,24 @@ describe("hmr constants & disable", () => {
     expect(transformed).toContain(code);
     expect(transformed.endsWith(code)).toBe(true);
     expect(transformed).toContain(HMR_INVALIDATE_PREPEND.trim());
+  });
+
+  it("buildReloadEntryTest returns null for empty list and matches only exact entry paths", () => {
+    expect(buildReloadEntryTest([])).toBeNull();
+
+    const bgPath = normalizePathForCompare("/tmp/app/background/index.ts");
+    const contentPath = normalizePathForCompare("/tmp/app/content/index.ts");
+    const regex = buildReloadEntryTest([
+      { name: "background", path: bgPath },
+      { name: "content", path: contentPath },
+    ]);
+    expect(regex).toBeInstanceOf(RegExp);
+    expect(regex!.test(bgPath)).toBe(true);
+    expect(regex!.test(bgPath.replace(/\//g, "\\"))).toBe(true);
+    expect(regex!.test(contentPath)).toBe(true);
+    expect(regex!.test("/tmp/app/popup/index.tsx")).toBe(false);
+    expect(regex!.test("/tmp/node_modules/react/index.js")).toBe(false);
+    expect(regex!.test(`${bgPath}.map`)).toBe(false);
   });
 });
 

@@ -4,15 +4,15 @@ Addfox creates a `.addfox/cache` directory in your project to speed up developme
 
 ## What is stored in `.addfox/cache`
 
-- **`cache/build/`** — Rspack persistent build cache. Enabled by default, it speeds up rebuilds and dev restarts. Configure it with [`buildCache`](/config/cache).
-- **`cache/browser-profile/`** — Chromium user-data (profile) directories. By default every `addfox dev` run starts from a **fresh profile**; the profile is only kept between runs when you enable [`keepBrowserProfile`](/config/cache) (top-level config, per-browser override, or the `--keep-browser-profile` CLI flag).
+- **`cache/build/`**: Rspack's persistent build cache, on by default through `experiments.newCache` (Rsbuild 2.3+). It caches module builds, code generation, devtool source maps, loaders, and minification, writes to disk without blocking, and invalidates itself when `addfox.config.*` changes. Configure it with [`buildCache`](/config/cache).
+- **`cache/browser-profile/`**: Chromium user-data (profile) directories. Each `addfox dev` run starts from a fresh profile by default. The profile is kept between runs only when you enable [`keepBrowserProfile`](/config/cache) (top-level config, per-browser override, or the `--keep-browser-profile` flag).
 
-The exact files can differ by platform and mode, but the goal is the same: **avoid repeated cold initialization**.
+Which files land here differs a little by platform and mode. The goal is the same: skip repeated cold starts.
 
 ## Why it matters
 
-- **Faster rebuilds**: the persistent build cache skips recompiling unchanged modules.
-- **Optional profile persistence**: with `keepBrowserProfile` enabled, extension install state, settings, and login sessions survive across `addfox dev` runs.
+- **Faster rebuilds**: the persistent build cache skips modules that didn't change.
+- **Optional profile persistence**: with `keepBrowserProfile` on, the installed extension, its settings, and login sessions survive across `addfox dev` runs.
 
 ## When to clear cache
 

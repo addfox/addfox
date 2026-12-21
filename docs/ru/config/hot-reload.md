@@ -67,4 +67,4 @@ export default defineConfig({
 
 ## Связанная конфигурация
 
-- [guide/hmr](/guide/hmr) — руководство по горячему обновлению
+- [guide/hmr](/ru/guide/hmr): руководство по горячему обновлению

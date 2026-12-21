@@ -92,11 +92,11 @@ if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').match
 
 ## アイコンのデザイン提案
 
-1. **シンプルで明確** — 小さなサイズでも識別可能
-2. **ブランド一貫性** — 拡張機能の機能またはブランドに関連
-3. **高いコントラスト** — 異なる背景でも明確に見える
-4. **テキストを避ける** — 小さなサイズではテキストが識別しにくい
-5. **PNG を使用** — 透過背景をサポート
+1. **シンプルで明確**：小さなサイズでも識別可能
+2. **ブランド一貫性**：拡張機能の機能またはブランドに関連
+3. **高いコントラスト**：異なる背景でも明確に見える
+4. **テキストを避ける**：小さなサイズではテキストが識別しにくい
+5. **PNG を使用**：透過背景をサポート
 
 ## SVG アイコン
 
@@ -115,9 +115,9 @@ Chrome は SVG アイコンもサポートしています：
 
 ## アイコン生成ツール
 
-- [Figma](https://figma.com/) — アイコンをデザインして複数サイズにエクスポート
-- [Icon Kitchen](https://icon.kitchen/) — オンラインで拡張機能アイコンを生成
-- [RealFaviconGenerator](https://realfavicongenerator.net/) — 複数サイズのアイコンを生成
+- [Figma](https://figma.com/)：アイコンをデザインして複数サイズにエクスポート
+- [Icon Kitchen](https://icon.kitchen/)：オンラインで拡張機能アイコンを生成
+- [RealFaviconGenerator](https://realfavicongenerator.net/)：複数サイズのアイコンを生成
 
 ## 完全な例
 

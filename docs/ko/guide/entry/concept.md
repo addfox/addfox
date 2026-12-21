@@ -16,7 +16,7 @@
 | `devtools` | 개발자 도구 | 사용자 지정 DevTools 패널 |
 | `offscreen` | Offscreen 문서 | DOM API가 필요한 백그라운드 작업 |
 
-**`popup` / `options` / `sidepanel` / `devtools` / `offscreen`** 등 HTML이 필요한 Entry의 경우: **사용자 지정** `index.html`을 **제공하지 않으면** 빌드가 **자동으로** 페이지를 생성하며, 여기에는 **`<div id="root"></div>`**가 포함됩니다. **`<title>`**은 **`manifest.name`**과 일치하며, **탭 아이콘**은 **`<link rel="icon">`**을 통해 **`manifest.icons`**에서 가져옵니다. 사용자 지정 HTML 템플릿을 사용할 때는 title, 아이콘 및 마운트 노드를 직접 작성해야 합니다 (자세한 내용은 [파일 기반 Entry](/guide/entry/file-based) 참조).
+**`popup` / `options` / `sidepanel` / `devtools` / `offscreen`** 등 HTML이 필요한 Entry의 경우: **사용자 지정** `index.html`을 **제공하지 않으면** 빌드가 **자동으로** 페이지를 생성하며, 여기에는 **`<div id="root"></div>`**가 포함됩니다. **`<title>`**은 **`manifest.name`**과 일치하며, **탭 아이콘**은 **`<link rel="icon">`**을 통해 **`manifest.icons`**에서 가져옵니다. 사용자 지정 HTML 템플릿을 사용할 때는 title, 아이콘 및 마운트 노드를 직접 작성해야 합니다 (자세한 내용은 [파일 기반 Entry](/ko/guide/entry/file-based) 참조).
 
 ## 구성 방식
 
@@ -40,7 +40,7 @@ app/
 - 새로운 Entry를 추가하려면 해당 디렉토리를 만들기만 하면 됩니다
 - 코드 구조가 명확합니다
 
-자세한 내용은 [파일 기반 Entry](/guide/entry/file-based)를 참조하세요.
+자세한 내용은 [파일 기반 Entry](/ko/guide/entry/file-based)를 참조하세요.
 
 ### 방식 2: 구성 기반 (entry + manifest)
 
@@ -158,6 +158,6 @@ export default defineConfig({
 
 ## 다음 단계
 
-- [파일 기반 Entry](/ko/guide/entry/file-based) — 규칙 기반 Entry 발견 규칙 학습
-- [구성 기반 Entry](/ko/guide/entry/config-based) — entry + manifest를 명시적으로 구성하는 방법 알아보기
-- [manifest 구성](/ko/config/manifest) — manifest에서 확장 기능 구성
+- [파일 기반 Entry](/ko/guide/entry/file-based): 규칙 기반 Entry 발견 규칙 학습
+- [구성 기반 Entry](/ko/guide/entry/config-based): entry + manifest를 명시적으로 구성하는 방법 알아보기
+- [manifest 구성](/ko/config/manifest): manifest에서 확장 기능 구성

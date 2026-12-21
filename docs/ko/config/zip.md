@@ -67,5 +67,5 @@ zip 파일은 빌드 출력의 전체 내용을 포함합니다:
 
 ## 관련 설정
 
-- [`outDir`](/config/out-dir) - 출력 디렉토리 구성
-- [guide/zip](/guide/zip) - 패키징 가이드
+- [`outDir`](/ko/config/out-dir) - 출력 디렉토리 구성
+- [guide/zip](/ko/guide/zip) - 패키징 가이드

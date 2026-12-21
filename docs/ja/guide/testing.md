@@ -51,7 +51,7 @@ CI またはリリース前に完全な E2E を1回実行することをお勧�
 
 ## テスト設定
 
-`addfox.config` の [`test`](/config/test) フィールドでテストを設定できます — 別途設定ファイルは不要です:
+テストは `addfox.config` の [`test`](/ja/config/test) フィールドに書けるので、別途設定ファイルは要りません：
 
 ```ts
 // addfox.config.ts
@@ -77,7 +77,7 @@ export default defineConfig({
 });
 ```
 
-両方が存在する場合、`rstest.config.*` が優先され、`test` フィールドは無視されます（警告が表示されます）。詳細は [test](/config/test) を参照してください。
+両方が存在する場合、`rstest.config.*` が優先され、`test` フィールドは無視されます（警告が表示されます）。詳細は [test](/ja/config/test) を参照してください。
 
 ## 推奨スクリプト
 

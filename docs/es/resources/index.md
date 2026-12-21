@@ -1,17 +1,17 @@
 ---
-title: Resources
+title: Recursos
 ---
 
-# Resources
+# Recursos
 
-Addfox is published as a collection of packages. While most users only need the main `addfox` CLI, several packages can also be used independently in your own tooling or workflows.
+Addfox se publica como una colección de paquetes. Para la mayoría de casos basta con el CLI `addfox`, pero varios paquetes se pueden usar por separado, en tus propias herramientas o flujos de trabajo.
 
-This section documents the standalone packages:
+Aquí están documentados los paquetes que puedes usar de forma independiente.
 
-| Package | Purpose |
+| Paquete | Para qué sirve |
 |---------|---------|
-| [`@addfox/launcher`](/resources/launcher) | Launch Chromium/Gecko browsers with extensions loaded, with file watching and remote debugging support. |
-| [`@addfox/cli`](/resources/cli) | The `addfox` CLI parser, pipeline, and Rsbuild runner. Use it programmatically to build custom extension tooling. |
-| [`create-addfox-app`](/resources/create-addfox-app) | Scaffold a new Addfox extension project interactively. |
+| [`@addfox/launcher`](/es/resources/launcher) | Lanza navegadores de la familia Chromium y Gecko con la extensión cargada, con vigilancia de archivos y depuración remota. |
+| [`@addfox/cli`](/es/resources/cli) | Parser del CLI, pipeline de compilación y runner de Rsbuild para `addfox`. Se puede llamar desde código para crear tus propias herramientas. |
+| [`create-addfox-app`](/es/resources/create-addfox-app) | Scaffolding que crea un proyecto de extensión con Addfox mediante preguntas. |
 
-Choose a package above to learn how to install and use it.
+Elige un paquete arriba para ver su instalación y uso.

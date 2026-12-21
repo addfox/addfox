@@ -1,4 +1,4 @@
-﻿# appDir
+# appDir
 
 `appDir` 用于指定应用源代码目录，是入口发现和 manifest 自动加载的基准路径。
 
@@ -23,9 +23,9 @@ export default defineConfig({
 
 设置 `appDir` 后会影响以下行为：
 
-1. **入口发现** — 从 `appDir` 目录下自动发现入口
-2. **entry 路径解析** — `entry` 配置中的路径相对于 `appDir`
-3. **manifest 加载** — 从 `appDir` 或其子目录加载 manifest 文件
+1. **入口发现**：从 `appDir` 目录下自动发现入口
+2. **entry 路径解析**：`entry` 配置里的路径相对于 `appDir`
+3. **manifest 加载**：从 `appDir` 或其子目录加载 manifest 文件
 
 ## 示例
 
@@ -71,6 +71,6 @@ export default defineConfig({
 
 ## 相关配置
 
-- [`entry`](/config/entry) - 入口配置
-- [`manifest`](/config/manifest) - 扩展清单配置
-- [guide/app-dir](/guide/app-dir) - 目录结构指南
+- [`entry`](/zh/config/entry)：入口配置
+- [`manifest`](/zh/config/manifest)：扩展清单配置
+- [目录结构](/zh/guide/app-dir)：项目文件怎么组织

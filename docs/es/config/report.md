@@ -84,6 +84,22 @@ Después de habilitarlo, la construcción completada abrirá automáticamente la
 - Se recomienda habilitarla al investigar problemas de construcción
 - También se puede usar en construcción de producción
 
+## Limitación conocida: pestaña Bundle Size
+
+Al compilar una extensión con varias entradas (popup, options, content, background, etc.), la pestaña **Bundle Size** de Rsdoctor puede fallar con:
+
+```
+TypeError: Cannot destructure property 'size' of 'en.find(...)' as it is undefined.
+```
+
+El origen está en el cliente de Rsdoctor: algún chunk no tiene entrada de tamaño en los datos del informe. Es un fallo del cliente de aguas arriba, no del código de Addfox.
+
+**Alternativas:**
+
+- Usar las otras pestañas (Overview, Modules, Compilation) para el análisis.
+- Probar a actualizar `@rsdoctor/rspack-plugin` / `@rsdoctor/core`.
+- Si sigue igual, abre un issue en [web-infra-dev/rsdoctor](https://github.com/web-infra-dev/rsdoctor).
+
 ## Enlaces relacionados
 
 - [Documentación oficial de Rsdoctor](https://rsdoctor.rs/)

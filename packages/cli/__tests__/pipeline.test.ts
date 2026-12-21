@@ -3,7 +3,13 @@ import { mkdirSync, writeFileSync, rmSync, existsSync } from "fs";
 import { resolve } from "path";
 import { tmpdir } from "os";
 import { Pipeline, runPipeline } from "../src/pipeline/index.ts";
-import { buildRuntimeEnvDefine, buildScopedEnvByEntry, getLoadEnvPrefixes } from "../src/pipeline/Pipeline.ts";
+import {
+  buildRuntimeEnvDefine,
+  buildScopedEnvByEntry,
+  formatDevServerDisplayUrl,
+  getLoadEnvPrefixes,
+  resolveDevHmrHosts,
+} from "../src/pipeline/Pipeline.ts";
 import type { AddfoxResolvedConfig, PipelineContext, EntryInfo } from "@addfox/core";
 import type { PipelineHook } from "@addfox/core/pipeline";
 
@@ -133,6 +139,62 @@ describe("Pipeline", () => {
       entries,
     });
     expect(ctx.rsbuild.server?.port).toBe(3001);
+    expect(ctx.rsbuild.server?.host).toBe("127.0.0.1");
+    expect(ctx.rsbuild.dev?.client?.host).toBe("127.0.0.1");
+  });
+
+  it("preserves user rsbuild.server.host and aligns dev.client.host in dev", async () => {
+    const config = createMockConfig(testRoot, {
+      outputRoot: ".addfox",
+      rsbuild: { server: { host: "localhost" } },
+    });
+    const entries = createMockEntries(testRoot);
+    const ctx = await runPipeline({
+      root: testRoot,
+      command: "dev",
+      browser: "chromium",
+      launch: "chromium",
+      keepBrowserProfile: false,
+      report: false,
+      open: false,
+      config,
+      baseEntries: entries,
+      entries,
+    });
+    expect(ctx.rsbuild.server?.host).toBe("localhost");
+    expect(ctx.rsbuild.dev?.client?.host).toBe("localhost");
+  });
+
+  it("maps wildcard server.host to loopback dev.client.host and preserves explicit client.host", () => {
+    expect(resolveDevHmrHosts()).toEqual({ serverHost: "127.0.0.1", clientHost: "127.0.0.1" });
+    expect(resolveDevHmrHosts({ server: { host: "0.0.0.0" } })).toEqual({
+      serverHost: "0.0.0.0",
+      clientHost: "127.0.0.1",
+    });
+    expect(resolveDevHmrHosts({ server: { host: "::" } })).toEqual({
+      serverHost: "::",
+      clientHost: "localhost",
+    });
+    expect(
+      resolveDevHmrHosts({
+        server: { host: "0.0.0.0" },
+        dev: { client: { host: "my-dev.local" } },
+      })
+    ).toEqual({
+      serverHost: "0.0.0.0",
+      clientHost: "my-dev.local",
+    });
+  });
+
+  it("formats 127.0.0.1 dev server URLs to display both 127.0.0.1 and localhost", () => {
+    expect(formatDevServerDisplayUrl("http://127.0.0.1:3000")).toBe(
+      "http://127.0.0.1:3000 / http://localhost:3000"
+    );
+    expect(formatDevServerDisplayUrl("https://127.0.0.1:8443/app")).toBe(
+      "https://127.0.0.1:8443/app / https://localhost:8443/app"
+    );
+    expect(formatDevServerDisplayUrl("http://localhost:3000")).toBe("http://localhost:3000");
+    expect(formatDevServerDisplayUrl("http://192.168.1.10:3000")).toBe("http://192.168.1.10:3000");
   });
 });
 
@@ -201,6 +263,26 @@ describe("Pipeline buildCache", () => {
     const d1 = (ctx1.rsbuild.performance?.buildCache as { cacheDigest?: string[] }).cacheDigest;
     const d2 = (ctx2.rsbuild.performance?.buildCache as { cacheDigest?: string[] }).cacheDigest;
     expect(d1?.[0]).not.toBe(d2?.[0]);
+  });
+
+  it("includes addfox.config.* in buildDependencies and forwards user buildCache options", async () => {
+    const configPath = resolve(testRoot, "addfox.config.ts");
+    writeFileSync(configPath, "export default {};", "utf-8");
+    const ctx = await runWithConfig(
+      createMockConfig(testRoot, {
+        buildCache: {
+          buildDependencies: ["custom-dep.json"],
+          cacheDigest: ["custom-token"],
+        },
+      })
+    );
+    const bc = ctx.rsbuild.performance?.buildCache as {
+      buildDependencies?: string[];
+      cacheDigest?: (string | undefined)[];
+    };
+    expect(bc.buildDependencies).toContain(configPath);
+    expect(bc.buildDependencies).toContain(resolve(testRoot, "custom-dep.json"));
+    expect(bc.cacheDigest).toContain("custom-token");
   });
 });
 

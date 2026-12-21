@@ -1,10 +1,31 @@
-import { Tab, Tabs, TabLabelPnpm, TabLabelNpm, TabLabelYarn, TabLabelBun } from '@rspress/core/theme';
+import { Tab, Tabs, TabLabelPnpm, TabLabelNpm, TabLabelYarn, TabLabelBun, AgentInstallPrompt } from '@rspress/core/theme';
 
 # Installation
 
-## Option 1: Scaffold a project (Recommended)
+## Option 1: Let an AI agent set it up (recommended)
 
-Use the official scaffold to quickly create a project with pre-configured dev environment:
+Edit the example, choose your stack and paste the prompt into your coding agent. It will build the extension and check it in a browser.
+
+<AgentInstallPrompt showHeader={false} />
+
+<details>
+<summary>Default plain-text prompt (for AI / llms.txt readers)</summary>
+
+```text
+Build and test a working Addfox browser extension for this goal.
+
+Build a reading list. In the popup, save the current tab’s title and URL in one click. Avoid duplicates, let me remove items and keep the list when I reopen the popup.
+
+1. If `my-extension` is new, run `npx addfox@latest create my-extension --framework react --language ts --style none --unit --skills` and `npm install`, then work inside `my-extension`. Never overwrite an existing project. The scaffold already generates AGENTS.md, .mcp.json, and official Skills.
+2. Read AGENTS.md and follow the installed addfox-best-practices skill. Start `npx addfox dev --mcp` in the background and connect via .mcp.json (or mcpUrl in .addfox/session.json). If the MCP port changed, run `npx addfox mcp init` and reload the MCP connection. Keep sessionToken private.
+3. Implement the complete flow with minimal permissions, verify it in the browser using the Addfox MCP loop, add tests, and run `npx addfox test` and `npx addfox build --no-open`. Fix any errors and retest (if MCP is unavailable, use `npx addfox logs --follow --all --json`). Report how to try it, what passed, and what remains unverified.
+```
+
+</details>
+
+## Option 2: Scaffold a project
+
+The scaffold sets up the project, generates `AGENTS.md` and `.mcp.json`, and prepares its dev environment for you:
 
 <Tabs>
   <Tab label={<TabLabelPnpm />}>
@@ -37,33 +58,33 @@ bunx addfox@latest create
   </Tab>
 </Tabs>
 
-### Interactive Setup Steps (Latest)
+### Interactive setup
 
-The scaffold will guide you through the following steps:
+The scaffold asks you, in order:
 
-1. **Project name** — Enter your project directory name (default: `my-extension`)
-2. **Framework** — Select your preferred framework:
+1. **Project name**: the project directory name, `my-extension` by default
+2. **Framework**: pick from
    - Vanilla
    - Vue
    - React
    - Preact
    - Svelte
    - Solid
-3. **Style engine** — Choose `none` / `tailwindcss` / `unocss` / `less` / `sass`
-4. **Language** — Select TypeScript or JavaScript
-5. **Package manager** — Choose pnpm, npm, yarn, or bun
-6. **Entries** — Select which extension entries to include:
-   - Background (Service Worker / Background script)
+3. **Style engine**: `none` / `tailwindcss` / `unocss` / `less` / `sass`
+4. **Language**: TypeScript or JavaScript
+5. **Package manager**: pnpm, npm, yarn, or bun
+6. **Entries**: which extension entries to include
+   - Background (Service Worker / background script)
    - Content Script
    - Popup
    - Options Page
    - Side Panel
    - DevTools
-7. **Test setup (optional)** — Choose whether to initialize:
+7. **Test setup (optional)**: whether to initialize tests
    - Unit (rstest)
    - E2E (rstest + Playwright)
-8. **Rsdoctor (optional)** — Choose whether to install `@rsdoctor/rspack-plugin`
-9. **Install Skills** — Optionally install addfox skills to your project
+8. **Rsdoctor (optional)**: whether to install `@rsdoctor/rspack-plugin`
+9. **Skills**: whether to install addfox skills into the project
 
 ### Scaffold Options
 
@@ -82,12 +103,13 @@ addfox create [project-name] [options]
 | `--unit` | Add unit test setup (rstest) |
 | `--e2e` | Add E2E test setup (rstest + Playwright) |
 | `--rsdoctor` | Install `@rsdoctor/rspack-plugin` (then use with `--report`) |
+| `--skills` | Install official Addfox skills (`addfox/skills`) |
 | `--help` | Show help information |
 | `--version` | Show version number |
 
 > Note: `--style`, `--unit`, `--e2e`, and `--rsdoctor` are primarily used in non-interactive mode when `--framework` and `--language` are provided.
 
-**Examples:**
+Examples:
 
 ```bash
 # Create a React + TypeScript project
@@ -108,9 +130,9 @@ pnpm install
 pnpm dev
 ```
 
-## Option 2: Add to an existing project
+## Option 3: Add to an existing project
 
-If you already have a project, you can manually integrate Addfox:
+Already have a project? Wire Addfox in with these steps:
 
 ### 1. Install addfox
 
@@ -221,4 +243,27 @@ bun run build
   </Tab>
 </Tabs>
 
-Default is Chrome when not specified.
+When omitted, the target defaults to Chromium (`chromium`).
+
+## Full config example
+
+```ts
+import { defineConfig } from "addfox";
+import { pluginReact } from "@rsbuild/plugin-react";
+
+export default defineConfig({
+  manifest: {
+    name: "My Extension",
+    version: "1.0.0",
+    manifest_version: 3,
+    permissions: ["storage", "activeTab"],
+  },
+  plugins: [pluginReact()],
+});
+```
+
+## Next steps
+
+- [App directory](/guide/app-dir): how a project is organized
+- [Entry concepts](/guide/entry/concept): configuring extension entries
+- [Manifest config](/config/manifest): every manifest option

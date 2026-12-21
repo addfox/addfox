@@ -92,11 +92,11 @@ if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').match
 
 ## 아이콘 설계 권장사항
 
-1. **간결하고 명확함** — 작은 크기에서도 인식 가능해야 함
-2. **브랜드 일관성** — 확장 기능 또는 브랜드와 관련이 있어야 함
-3. **높은 대비** — 다양한 배경에서 명확하게 보여야 함
-4. **텍스트 피하기** — 작은 크기에서 텍스트는 인식하기 어려움
-5. **PNG 사용** — 투명한 배경 지원
+1. **간결하고 명확함**: 작은 크기에서도 인식 가능해야 함
+2. **브랜드 일관성**: 확장 기능 또는 브랜드와 관련이 있어야 함
+3. **높은 대비**: 다양한 배경에서 명확하게 보여야 함
+4. **텍스트 피하기**: 작은 크기에서 텍스트는 인식하기 어려움
+5. **PNG 사용**: 투명한 배경 지원
 
 ## SVG 아이콘
 
@@ -115,9 +115,9 @@ Chrome은 SVG 아이콘도 지원합니다:
 
 ## 아이콘 생성 도구
 
-- [Figma](https://figma.com/) — 아이콘을 디자인하고 다양한 크기로 낭출
-- [Icon Kitchen](https://icon.kitchen/) — 온라인으로 확장 아이콘 생성
-- [RealFaviconGenerator](https://realfavicongenerator.net/) — 다양한 크기의 아이콘 생성
+- [Figma](https://figma.com/): 아이콘을 디자인하고 다양한 크기로 낭출
+- [Icon Kitchen](https://icon.kitchen/): 온라인으로 확장 아이콘 생성
+- [RealFaviconGenerator](https://realfavicongenerator.net/): 다양한 크기의 아이콘 생성
 
 ## 전체 예시
 

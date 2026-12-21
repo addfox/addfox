@@ -16,6 +16,7 @@ export interface HmrPluginOptions {
   arcPath?: string;
   yandexPath?: string;
   browserosPath?: string;
+  egoPath?: string;
   customPath?: string;
   firefoxPath?: string;
   zenPath?: string;
@@ -29,6 +30,12 @@ export interface HmrPluginOptions {
   /** Per-browser launch config (path / profile / keepBrowserProfile overrides). */
   browserConfig?: BrowserConfig;
   wsPort?: number;
+  /** Optional loopback CDP port exposed for external browser automation tools. */
+  remoteDebuggingPort?: number;
+  /** Run Chromium or Firefox headless in dev. */
+  headless?: boolean;
+  /** Optional local session token used to authenticate browser/dev-server control frames. */
+  sessionToken?: string;
   enableReload?: boolean;
   autoRefreshContentPage?: boolean;
   /**

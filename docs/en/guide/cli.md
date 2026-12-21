@@ -4,9 +4,9 @@ title: CLI
 
 # CLI
 
-This page lists the supported `addfox` CLI commands and options.
+This page lists the `addfox` commands and options.
 
-## Basic Usage
+## Basic usage
 
 ```bash
 addfox <command> [options]
@@ -29,32 +29,39 @@ addfox <command> [options]
 ## Commands
 
 | Command | Description |
-|--------|-------------|
-| `dev` | Start development mode with hot reload support. |
-| `build` | Build production output. |
-| `test` | Run tests (forward args to rstest). |
+|---------|-------------|
+| `dev` | Start development mode with hot reload. |
+| `build` | Build for production. |
+| `test` | Run tests; arguments are passed through to rstest. |
+| `logs` | Query dev session logs (`--json`, `--follow`, `--all`, `--level`, `--context`, `--limit`). |
+| `mcp init` | Write or refresh `.mcp.json` with the local MCP endpoint (reads `.addfox/session.json` when running). |
 
-> `addfox test` reads its config from `rstest.config.*` or the [`test`](/config/test) field in `addfox.config`; when both exist, `rstest.config.*` takes precedence.
+> `addfox test` reads its config from `rstest.config.*` or the [`test`](/config/test) field in `addfox.config`. When both exist, `rstest.config.*` wins.
 
-## Common Options (Defaults + Config Mapping)
+## Common options
 
-| Option | Built-in Default | `addfox.config` Field | Description |
-|--------|------------------|------------------------|-------------|
-| `-b, --browser <browser>` | `chromium` | No direct field (command-level target/launch selection) | Target/launch browser. See [Supported Browsers List](#supported-browsers-list) below. |
+| Option | Built-in default | `addfox.config` field | Description |
+|--------|------------------|-----------------------|-------------|
+| `-b, --browser <browser>` | `chromium` | No direct field (affects target and launch) | Browser to target and launch. See [supported browsers](#supported-browsers) below. |
 | `--port <port>` | `3000` | No direct field | Rsbuild dev server port. Only applies to `dev`. |
-| `--keep-browser-profile` | `false` | `keepBrowserProfile` | Keep browser profile between launches (default: fresh profile each run). |
-| `--no-keep-browser-profile` | `false` (for this run) | `keepBrowserProfile` | Use a fresh browser profile for current run. |
-| `-r, --report` | `false` | `report` | Enable Rsdoctor build report. |
-| `--no-open` | `false` (default is auto-open) | No direct field | Do not auto-open browser. |
-| `--debug` | `false` | `debug` | Enable debug mode (error monitor in dev). |
+| `--keep-browser-profile` | `false` | `keepBrowserProfile` | Keep the browser profile between launches. By default each launch uses a fresh profile. |
+| `--no-keep-browser-profile` | `false` (this run only) | `keepBrowserProfile` | Use a fresh browser profile for this run. |
+| `-r, --report` | `false` | `report` | Enable the Rsdoctor build report. |
+| `--no-open` | `false` (auto-open is the default) | No direct field | Don't open the browser after building or starting dev. |
+| `--debug` | `false` (on with `--mcp`) | `debug` | Print structured AI-ready error blocks in dev and write `.addfox/error.md`. Runtime events are always recorded in dev. |
+| `--mcp` / `--no-mcp` | `false` | [`experiments.mcp`](/config/experiments) | Start the local MCP server on port `23334` by default. Enables verbose errors unless `debug: false` is set. |
+| `--mcp-port <port>` | `23334` | [`experiments.mcp.port`](/config/experiments) | Port for the local MCP server. Implies `--mcp`. |
+| `--cdp` / `--no-cdp` | on with `--mcp` | [`experiments.cdp`](/config/experiments) | Expose a local debugging port for Chromium launched by Addfox, starting at `19222`. Firefox uses RDP. |
+| `--cdp-port <port>` | `19222` | [`experiments.cdp.port`](/config/experiments) | Preferred loopback CDP port (auto-increments if busy). Implies `--cdp`. |
+| `--headless` / `--no-headless` | `false` | [`experiments.headless`](/config/experiments) | Launch Chromium or Firefox without a window. `--no-open` skips browser launch. |
 | `--help` | - | - | Print help. |
-| `--version` | - | - | Print version. |
+| `--version` | - | - | Print the version. |
 
-> `-c, --cache` and `--no-cache` are deprecated aliases of `--keep-browser-profile` / `--no-keep-browser-profile`; they still work but print a deprecation warning in the terminal.
+> `-c, --cache` and `--no-cache` are deprecated aliases of `--keep-browser-profile` / `--no-keep-browser-profile`. They still work, but print a deprecation warning.
 
-## Supported Browsers List
+## Supported browsers
 
-The `-b, --browser` option supports the following browsers:
+`-b, --browser` accepts:
 
 | Browser | Description |
 |---------|-------------|
@@ -68,7 +75,7 @@ The `-b, --browser` option supports the following browsers:
 | `arc` | Arc Browser |
 | `yandex` | Yandex Browser |
 | `browseros` | BrowserOS |
-| `custom` | Custom browser (requires `browser.custom` in config) |
+| `custom` | Custom browser (needs `browser.custom` in config) |
 | `firefox` | Mozilla Firefox |
 
 ## Examples
@@ -80,24 +87,52 @@ addfox dev -b chromium
 # Development on a custom port
 addfox dev --port 3100 -b edge
 
-# Development (Firefox) with debug monitor
+# Development (Firefox) with verbose error blocks and .addfox/error.md
 addfox dev -b firefox --debug
+
+# Development with the local MCP server, CDP endpoint, and headless Chromium
+addfox dev --mcp --headless
+
+# Read dev session logs (works with plain `addfox dev` too)
+addfox logs --json --limit 50
+
+# Write or refresh .mcp.json for the local MCP server
+addfox mcp init
 
 # Production build
 addfox build -b chrome
 
-# Build without opening browser
+# Build without opening a browser
 addfox build -b chrome --no-open
 
-# Build with report
+# Build with a report
 addfox build -r
 ```
 
-## Entry Paths and HTML Templates
+## Entry paths and HTML templates
 
-Entry paths passed to `entry` or discovered by the framework can point to either a **script** (`.ts/.tsx/.js/.jsx`) or an **HTML template** (`.html`).
+An entry path can point to a **script** (`.ts/.tsx/.js/.jsx`) or an **HTML template** (`.html`).
 
-- **Script path**: the framework uses the script as the build entry and auto-generates HTML for entries that need it.
-- **HTML path**: you can write the entry path as `popup/index.html`, but you must still tell the framework which script is the entry. Do this by adding `data-addfox-entry` to a `<script type="module">` tag in the HTML, or by placing a sibling script file (`index.ts` / `index.tsx`) next to the HTML so the framework can resolve it automatically.
+- **Script path**: the framework builds from that script and generates HTML for entries that need a page.
+- **HTML path**: you can write the path as `popup/index.html`, but you still have to point the framework at the real entry script. Do one of these:
+  - add `data-addfox-entry` to a `<script type="module">` tag in the HTML, or
+  - put a sibling script (`index.ts` / `index.tsx`) next to the HTML and let the framework resolve it.
 
-See [Config-based Entry](/guide/entry/config-based) for details and examples.
+See [Config-based Entry](/guide/entry/config-based) for examples.
+
+## Notes
+
+- `--debug` mostly affects `dev`.
+- Dev sessions write `.addfox/session.json` (including a random `sessionToken` used to authenticate local control frames) and `.addfox/logs.ndjson` (5 MB rotation).
+- Interactive shortcuts (`r` to reload, `o` to reopen) require a TTY; in non-TTY/CI environments they are skipped so stdin EOF never terminates the dev server.
+- Each launch uses a fresh profile by default. To keep login state, pass `--keep-browser-profile`, or set `keepBrowserProfile: true` in the config file. `browser.<name>.keepBrowserProfile` overrides it per browser.
+- `-b/--browser` has no config field; it's a per-command choice.
+
+## Terminal output and loading indicator
+
+Addfox shows a spinner in the terminal during the first dev compile, during production builds, and while the browser launches. It turns off automatically in non-TTY environments, under CI (`CI=true`), or when verbose logging is on:
+
+```bash
+ADDFOX_VERBOSE=1 addfox dev
+ADDFOX_VERBOSE=1 addfox build
+```

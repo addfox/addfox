@@ -2,32 +2,27 @@ import { Tab, Tabs, TabLabelPnpm, TabLabelNpm, TabLabelYarn, TabLabelBun } from 
 
 # debug
 
-`debug` 用于启用开发时的错误监控面板。
+`debug` 用于在 `addfox dev` 中开启详细的运行时错误输出：在终端打印适合直接交给 AI 分析的结构化错误块，并生成 `.addfox/error.md` 报告文件。
 
 ## 概述
 
-- **类型**：`boolean`
-- **默认值**：`false`
+- **类型**：`boolean | undefined`
+- **默认值**：`false`（使用 `addfox dev --mcp` 时默认为 `true`，除非显式设置为 `false`）
 - **是否必需**：否
+- **命令行对应**：`--debug` 等价于本次运行设置 `debug: true`，优先级高于配置文件。
 
-## 用法
+## 作用
 
-```ts
-// addfox.config.ts
-import { defineConfig } from "addfox";
+在 `addfox dev` 下，Addfox 始终会注入轻量的运行时事件桥，将控制台日志、未捕获异常、未处理拒绝和失败网络请求记录到 `.addfox/logs.ndjson` 和本地事件存储中。
 
-export default defineConfig({
-  debug: true,  // 启用错误监控
-});
-```
+`debug` 控制的是事件流之上的详细错误报告：
 
-## 功能
-
-启用后，Addfox 会：
-
-1. **捕获错误** — 自动捕获各个入口（background、content、popup 等）的错误
-2. **错误面板** — 在扩展页面中显示监控面板入口
-3. **AI 询问** — 支持一键复制错误、询问 ChatGPT/Cursor
+- 当 `debug` 为 `true`（或传入 `--debug` / `--mcp`）时：
+  - 未捕获的运行时异常会在终端输出结构化的 **AI 提示块**（入口、错误消息、位置、堆栈、构建工具与框架信息）。
+  - 最新的错误报告会写入 `.addfox/error.md`（dev server 重启时清空）。
+- 当 `debug` 为 `false` 或未设置时：
+  - 运行时事件仍会记录到 `.addfox/logs.ndjson`，并可通过 `addfox logs` 查看，只是不输出详细 AI 错误块、不写 `error.md`。
+- 对 `addfox build` **无任何影响**，所有监控代码仅存在于开发构建中。
 
 ## 使用方式
 
@@ -39,7 +34,7 @@ export default defineConfig({
 });
 ```
 
-### CLI 启用
+### CLI 临时启用
 
 <Tabs>
   <Tab label={<TabLabelPnpm />}>
@@ -72,21 +67,13 @@ bun run dev -- --debug
   </Tab>
 </Tabs>
 
-## 监控面板
-
-启用后，访问 `chrome-extension://<id>/_addfox-monitor/` 可以查看：
-
-- 各入口的错误列表
-- 错误堆栈详情
-- 一键复制错误信息
-- 一键询问 AI（ChatGPT / Cursor）
-
 ## 注意事项
 
-- 仅影响开发模式（`addfox dev`）
-- 生产构建会自动移除监控代码
-- 监控面板不会影响扩展性能
+- 仅影响开发模式（`addfox dev`）。
+- 生产构建会自动移除所有监控代码。
+- 事件桥运行在扩展自身上下文中，不会上传任何数据。
 
 ## 相关配置
 
-- [guide/monitor](/guide/monitor) - 错误监控指南
+- [运行时监控](/zh/guide/monitor)：事件采集、日志轮转与 `addfox logs`
+- [MCP 服务](/zh/guide/ai/mcp)：AI Agent 自闭环调试

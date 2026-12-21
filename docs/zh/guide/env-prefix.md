@@ -29,12 +29,12 @@ console.log(process.env.PRIVATE_API_KEY);         // ❌ undefined
 
 环境变量会注入到所有**客户端代码**入口：
 
-- **background** — Service Worker / Background script
-- **content** — Content Script
-- **popup** — 弹窗页面
-- **options** — 选项页
-- **sidepanel** — 侧边栏
-- **devtools** — 开发者工具
+- **background**：Service Worker / 后台脚本
+- **content**：内容脚本
+- **popup**：弹窗页面
+- **options**：选项页
+- **sidepanel**：侧边栏
+- **devtools**：开发者工具
 
 :::tip 服务端与客户端区别
 - `manifest` 配置中的 `process.env.*` 在**构建时**解析（服务端）
@@ -76,10 +76,10 @@ ADDFOX_PUBLIC_DEBUG=false
 
 ### 环境文件优先级
 
-1. `.env.{mode}.local` — 本地特定模式（最高优先级，不提交到 Git）
-2. `.env.{mode}` — 特定模式
-3. `.env.local` — 本地环境（不提交到 Git）
-4. `.env` — 默认（最低优先级）
+1. `.env.{mode}.local`：某个模式的本地文件，优先级最高，不提交到 Git
+2. `.env.{mode}`：某个模式的文件
+3. `.env.local`：本地环境，不提交到 Git
+4. `.env`：默认，优先级最低
 
 ## 完整示例
 

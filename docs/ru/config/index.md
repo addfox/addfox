@@ -11,3 +11,4 @@ title: Конфигурация
 - [appDir](/ru/config/app-dir)
 - [envPrefix](/ru/config/env-prefix)
 - [hotReload](/ru/config/hot-reload)
+- [experiments](/ru/config/experiments) · Экспериментальные функции

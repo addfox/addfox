@@ -13,9 +13,9 @@
 
 - **类型**：`ManifestConfig | ManifestPathConfig | undefined`
 - **默认行为**：不配置时，框架会从 `appDir` 或其子目录 `manifest/` 自动查找：
-  - `manifest.json` — 基础配置（单浏览器或公共部分）
-  - `manifest.chromium.json` — Chrome 覆盖配置
-  - `manifest.firefox.json` — Firefox 覆盖配置
+  - `manifest.json`：基础配置（单浏览器或公共部分）
+  - `manifest.chromium.json`：Chrome 覆盖配置
+  - `manifest.firefox.json`：Firefox 覆盖配置
 
 构建时，框架会根据 CLI 指定的目标浏览器（`-b chrome|firefox`）进行合并，输出到 `outputRoot/outDir/manifest.json`。
 
@@ -189,6 +189,6 @@ export default defineConfig({
 
 ## 相关配置
 
-- [entry](/zh/guide/entry/file-based) — 入口发现规则
-- [appDir](/zh/config/app-dir) — 应用目录配置
-- [outDir](/zh/config/out-dir) — 输出目录配置
+- [entry](/zh/guide/entry/file-based)：入口发现规则
+- [appDir](/zh/config/app-dir)：应用目录配置
+- [outDir](/zh/config/out-dir)：输出目录配置

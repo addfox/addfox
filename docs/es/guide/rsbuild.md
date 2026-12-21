@@ -102,7 +102,7 @@ export default defineConfig({
 });
 ```
 
-Ver [Guía de integración de Sass](/guide/style-integration/sass) para más detalles.
+Ver [Guía de integración de Sass](/es/guide/style-integration/sass) para más detalles.
 
 #### Less
 
@@ -122,11 +122,11 @@ export default defineConfig({
 });
 ```
 
-Ver [Guía de integración de Less](/guide/style-integration/less) para más detalles.
+Ver [Guía de integración de Less](/es/guide/style-integration/less) para más detalles.
 
 #### Tailwind CSS
 
-Ver [Guía de integración de Tailwind CSS](/guide/style-integration/tailwindcss) para más detalles.
+Ver [Guía de integración de Tailwind CSS](/es/guide/style-integration/tailwindcss) para más detalles.
 
 ### Optimización de construcción
 
@@ -250,4 +250,4 @@ export default defineConfig({
 
 ## Configuraciones relacionadas
 
-- [`plugins`](/config/plugins) - Configuración de plugins de Rsbuild
+- [`plugins`](/es/config/plugins) - Configuración de plugins de Rsbuild

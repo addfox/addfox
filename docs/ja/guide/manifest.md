@@ -13,9 +13,9 @@
 
 - **型**: `ManifestConfig | ManifestPathConfig | undefined`
 - **デフォルトの動作**：設定しない場合、フレームワークは `appDir` またはそのサブディレクトリ `manifest/` から自動的に検索します：
-  - `manifest.json` — 基本設定（単一ブラウザまたは共通部分）
-  - `manifest.chromium.json` — Chrome 上書き設定
-  - `manifest.firefox.json` — Firefox 上書き設定
+  - `manifest.json`：基本設定（単一ブラウザまたは共通部分）
+  - `manifest.chromium.json`：Chrome 上書き設定
+  - `manifest.firefox.json`：Firefox 上書き設定
 
 ビルド時に、フレームワークは CLI で指定されたターゲットブラウザ（`-b chrome|firefox`）に基づいてマージし、`outputRoot/outDir/manifest.json` に出力します。
 
@@ -189,6 +189,6 @@ export default defineConfig({
 
 ## 関連設定
 
-- [entry](/ja/guide/entry/file-based) — エントリー検出ルール
-- [appDir](/ja/config/app-dir) — アプリケーションディレクトリ設定
-- [outDir](/ja/config/out-dir) — 出力ディレクトリ設定
+- [entry](/ja/guide/entry/file-based)：エントリー検出ルール
+- [appDir](/ja/config/app-dir)：アプリケーションディレクトリ設定
+- [outDir](/ja/config/out-dir)：出力ディレクトリ設定

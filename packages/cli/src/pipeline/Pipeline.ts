@@ -11,6 +11,7 @@ import { AddfoxError, ADDFOX_ERROR_CODES } from "@addfox/common";
 import {
   resolveAddfoxConfig,
   getManifestRecordForTarget,
+  getResolvedConfigFilePath,
   HMR_WS_PORT,
   toReloadManagerEntries,
   getBrowserOutputDir,
@@ -42,6 +43,14 @@ export interface PipelineOptions {
   open?: boolean;
   /** Rsbuild dev server port from CLI --port. */
   devServerPort?: number;
+  /** Resolved HMR WebSocket port (may be auto-incremented when default is busy). */
+  wsPortOverride?: number;
+  /** Loopback CDP port exposed to external browser automation tools. */
+  cdpPort?: number;
+  /** Launch Chromium headless in dev. */
+  headless?: boolean;
+  /** Local session token used to authenticate dev-server control frames. */
+  sessionToken?: string;
   /** Pre-loaded config to avoid double loading */
   config?: AddfoxResolvedConfig;
   baseEntries?: EntryInfo[];
@@ -135,7 +144,7 @@ export class Pipeline {
     let merged = mergeRsbuildConfig(base, userConfig);
     
     if (ctx.isDev) {
-      const hmrOverrides = this.buildHmrOverrides(ctx);
+      const hmrOverrides = this.buildHmrOverrides(ctx, merged);
       if (hmrOverrides) {
         merged = mergeRsbuildConfig(merged, hmrOverrides);
       }
@@ -150,18 +159,36 @@ export class Pipeline {
 
   private buildBaseRsbuildConfig(ctx: PipelineContext): RsbuildConfig {
     const runtimeEnvConfig = buildRuntimeEnvConfig(ctx.config, ctx.browser, ctx.root, ctx.isDev);
-    const plugins = buildFrameworkPluginList(ctx);
+    const plugins = buildFrameworkPluginList(ctx, {
+      wsPort: this.options.wsPortOverride,
+      sessionToken: this.options.sessionToken,
+    });
     const scopedProcessEnvPlugin = createScopedProcessEnvPlugin(
       runtimeEnvConfig.processEnvBase,
       runtimeEnvConfig.backgroundPrivateEnv
     );
     if (scopedProcessEnvPlugin) plugins.push(scopedProcessEnvPlugin as LoosePlugin);
 
-    // Persistent build cache (Rspack filesystem cache) for faster dev restarts.
+    // Persistent build cache (Rspack filesystem cache, backed by Rspack 2.3+ newCache
+    // in Rsbuild 2.3+) for faster dev restarts and repeated production builds.
     // Default on; cacheDirectory under <outputRoot>/cache/build so all addfox
     // caches live together. cacheDigest covers addfox-injected variability
-    // (resolved manifest + env defines) so config changes invalidate the cache.
+    // (resolved manifest, env defines, private background env, debug/hotReload)
+    // and buildDependencies tracks addfox.config.* so config edits invalidate cleanly.
     const buildCacheOption = ctx.config.buildCache ?? true;
+    const configFilePath = buildCacheOption === false ? null : getResolvedConfigFilePath(ctx.root);
+    const userBuildDeps =
+      typeof buildCacheOption === 'object' && Array.isArray(buildCacheOption.buildDependencies)
+        ? buildCacheOption.buildDependencies.map((p) => resolve(ctx.root, p))
+        : [];
+    const buildDependencies = [
+      ...(configFilePath ? [configFilePath] : []),
+      ...userBuildDeps,
+    ];
+    const userCacheDigest =
+      typeof buildCacheOption === 'object' && Array.isArray(buildCacheOption.cacheDigest)
+        ? buildCacheOption.cacheDigest
+        : [];
     const buildCache = buildCacheOption === false
       ? false
       : {
@@ -169,9 +196,14 @@ export class Pipeline {
             typeof buildCacheOption === 'object' && buildCacheOption.cacheDirectory
               ? resolve(ctx.root, buildCacheOption.cacheDirectory)
               : resolve(ctx.root, ctx.config.outputRoot, 'cache', 'build'),
+          ...(buildDependencies.length > 0 ? { buildDependencies } : {}),
           cacheDigest: [
             JSON.stringify(getManifestRecordForTarget(ctx.config.manifest, ctx.browser) ?? {}),
             JSON.stringify(runtimeEnvConfig.define),
+            JSON.stringify(runtimeEnvConfig.backgroundPrivateEnv),
+            String(ctx.config.debug === true),
+            JSON.stringify(ctx.config.hotReload ?? true),
+            ...userCacheDigest,
           ],
         };
 
@@ -229,7 +261,7 @@ export class Pipeline {
     return (user && typeof user === 'object') ? user : {};
   }
 
-  private buildHmrOverrides(ctx: PipelineContext): RsbuildConfig | undefined {
+  private buildHmrOverrides(ctx: PipelineContext, mergedConfig?: RsbuildConfig): RsbuildConfig | undefined {
     const hotReload = ctx.config.hotReload;
     const hotReloadEnabled = hotReload !== false;
     const hotReloadOpts = typeof hotReload === 'object' && hotReload !== null ? hotReload : undefined;
@@ -256,27 +288,34 @@ export class Pipeline {
       arcPath: browserPathConfig.arc,
       yandexPath: browserPathConfig.yandex,
       browserosPath: browserPathConfig.browseros,
+      egoPath: browserPathConfig.ego,
       customPath: browserPathConfig.custom,
       firefoxPath: browserPathConfig.firefox,
       zenPath: browserPathConfig.zen,
       browserConfig: ctx.config.browser,
       keepBrowserProfile: ctx.keepBrowserProfile ?? false,
-      wsPort: hotReloadOpts?.wsPort ?? HMR_WS_PORT,
+      wsPort: this.options.wsPortOverride ?? hotReloadOpts?.wsPort ?? HMR_WS_PORT,
+      remoteDebuggingPort: this.options.cdpPort,
+      headless: this.options.headless,
+      sessionToken: this.options.sessionToken,
       enableReload: hotReloadEnabled,
       autoRefreshContentPage: hotReloadEnabled ? (hotReloadOpts?.autoRefreshContentPage ?? true) : false,
       reloadManagerEntries,
       devServerInfo: this.options.devServerInfo,
     };
 
+    const { serverHost, clientHost } = resolveDevHmrHosts(mergedConfig);
     const useRsbuildClientHmr = hotReloadEnabled;
     const devConfig = useRsbuildClientHmr
       ? {
+          cliShortcuts: false,
           hmr: true,
-          client: { protocol: 'ws' as const, host: '127.0.0.1', port: '<port>', path: '/rsbuild-hmr' },
+          client: { protocol: 'ws' as const, host: clientHost, port: '<port>', path: '/rsbuild-hmr' },
           liveReload: true,
           writeToDisk: true,
         }
       : {
+          cliShortcuts: false,
           hmr: false,
           liveReload: false,
           writeToDisk: true,
@@ -284,7 +323,7 @@ export class Pipeline {
 
     return {
       dev: devConfig,
-      server: { port: ctx.devServerPort, printUrls: false, cors: { origin: '*' } },
+      server: { host: serverHost, port: ctx.devServerPort, printUrls: false, cors: { origin: '*' } },
       plugins: [hmrPlugin(hmrOpts) as LoosePlugin],
     };
   }
@@ -521,6 +560,59 @@ function stripQuotes(value: string): string {
   const quote = value[0];
   if ((quote !== '"' && quote !== "'") || value[value.length - 1] !== quote) return value;
   return value.slice(1, -1);
+}
+
+const DEFAULT_DEV_HMR_HOST = "127.0.0.1";
+const IPV6_WILDCARD_HOSTS = new Set(["::", "0000:0000:0000:0000:0000:0000:0000:0000"]);
+
+/**
+ * Resolve Rsbuild dev server bind host and HMR client host so they stay aligned.
+ * Defaults both to 127.0.0.1 (IPv4 loopback) to avoid IPv6-only localhost bind
+ * causing ECONNREFUSED on first HMR WebSocket connect, while honoring user overrides.
+ */
+export function resolveDevHmrHosts(mergedConfig?: RsbuildConfig): {
+  serverHost: string;
+  clientHost: string;
+} {
+  const userServerHost = mergedConfig?.server?.host;
+  const serverHost =
+    typeof userServerHost === "string" && userServerHost.trim().length > 0
+      ? userServerHost.trim()
+      : DEFAULT_DEV_HMR_HOST;
+
+  const userClientHost = mergedConfig?.dev?.client?.host;
+  if (typeof userClientHost === "string" && userClientHost.trim().length > 0) {
+    return { serverHost, clientHost: userClientHost.trim() };
+  }
+
+  if (serverHost === "0.0.0.0") {
+    return { serverHost, clientHost: DEFAULT_DEV_HMR_HOST };
+  }
+  if (IPV6_WILDCARD_HOSTS.has(serverHost)) {
+    return { serverHost, clientHost: "localhost" };
+  }
+  return { serverHost, clientHost: serverHost };
+}
+
+/**
+ * Format the dev server URL for terminal display. When bound to 127.0.0.1,
+ * both 127.0.0.1 and localhost are reachable (localhost falls back to IPv4),
+ * so display both URLs side by side.
+ */
+export function formatDevServerDisplayUrl(url: string): string {
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname !== DEFAULT_DEV_HMR_HOST) return url;
+    const localhostUrl = new URL(url);
+    localhostUrl.hostname = "localhost";
+    const stripTrailingSlash = (formatted: string): string =>
+      !url.endsWith("/") && parsed.pathname === "/" && !parsed.search && !parsed.hash
+        ? formatted.replace(/\/$/, "")
+        : formatted;
+    return `${stripTrailingSlash(parsed.href)} / ${stripTrailingSlash(localhostUrl.href)}`;
+  } catch {
+    return url;
+  }
 }
 
 /**

@@ -85,7 +85,7 @@ export default defineConfig({
 
 ## 경로 규칙
 
-- 모든 경로는 [**baseDir**](/config/app-dir)을 기준으로 합니다 (기본값 `app/`)
+- 모든 경로는 [**baseDir**](/ko/config/app-dir)을 기준으로 합니다 (기본값 `app/`)
 - Entry는 `.js`, `.jsx`, `.ts`, `.tsx` 스크립트여야 합니다
 - 사용자 지정 HTML 템플릿을 사용할 때는 `data-addfox-entry`로 Entry 스크립트를 표시해야 합니다
 
@@ -126,7 +126,7 @@ export default defineConfig({
 
 ## 관련 설정
 
-- [`appDir`](/config/app-dir) - 애플리케이션 디렉토리
-- [guide/entry/concept](/guide/entry/concept) - Entry 개념 상세 설명
-- [guide/entry/file-based](/guide/entry/file-based) - 파일 기반 Entry 발견
-- [guide/entry/config-based](/guide/entry/config-based) - 구성 기반 Entry
+- [`appDir`](/ko/config/app-dir) - 애플리케이션 디렉토리
+- [guide/entry/concept](/ko/guide/entry/concept) - Entry 개념 상세 설명
+- [guide/entry/file-based](/ko/guide/entry/file-based) - 파일 기반 Entry 발견
+- [guide/entry/config-based](/ko/guide/entry/config-based) - 구성 기반 Entry

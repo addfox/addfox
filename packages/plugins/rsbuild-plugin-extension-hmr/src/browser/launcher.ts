@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import readline from "node:readline";
 
 import type { LaunchTarget, ChromiumLaunchTarget, BrowserConfig } from "@addfox/core";
-import { log, logRaw, logDoneTimed, warn, error, ANSI_COLORS } from "@addfox/common";
+import { log, logRaw, logDoneTimed, warn, error, startLoading, ANSI_COLORS } from "@addfox/common";
 import { runChromiumRunner } from "./runner";
 import type { ChromiumRunnerOptions } from "./runner";
 import { getBrowserPath, isChromiumBrowser, type LaunchPathOptions } from "./paths";
@@ -37,6 +37,9 @@ export interface LaunchContext {
   browserConfig?: BrowserConfig;
   enableReload: boolean;
   wsPort: number;
+  remoteDebuggingPort?: number;
+  headless?: boolean;
+  sessionToken?: string;
   chromiumRunnerOverride?: ChromiumRunnerOverride;
   ensureDistReadyOverride?: (distPath: string) => Promise<boolean>;
   getBrowserPathOverride?: (b: LaunchTarget, o: LaunchPathOptions) => string | null;
@@ -49,14 +52,20 @@ export interface LaunchContext {
 }
 
 function buildDebugServerOpts(ctx: LaunchContext): DebugServerOpts | undefined {
-  if (!ctx.debug || !ctx.root || !ctx.outputRoot) return undefined;
-  return { debug: true, root: ctx.root, outputRoot: ctx.outputRoot, distPath: ctx.distPath };
+  if (!ctx.root || !ctx.outputRoot) return undefined;
+  return {
+    debug: ctx.debug === true,
+    root: ctx.root,
+    outputRoot: ctx.outputRoot,
+    distPath: ctx.distPath,
+    sessionToken: ctx.sessionToken,
+  };
 }
 
 function computeReloadServerPlan(ctx: LaunchContext): ReloadServerPlan {
   const debugOpts = buildDebugServerOpts(ctx);
   if (ctx.enableReload) return { mode: "full", debugOpts };
-  if (ctx.debug && debugOpts) return { mode: "httpOnly", debugOpts };
+  if (debugOpts) return { mode: "httpOnly", debugOpts };
   return { mode: "none" };
 }
 
@@ -189,8 +198,6 @@ function registerStdinRShortcut(
     terminal: false,
   });
 
-  // stdin may not be a TTY (e.g. launched via pnpm/turbo/bun); resume so line
-  // events flow on a piped stdin as well.
   try { stdin.resume(); } catch { /* ignore */ }
 
   const onLine = (line: string): void => {
@@ -239,8 +246,10 @@ function printShortcutsAndUrlsBlock(ctx: LaunchContext): void {
 
 function registerTerminalShortcuts(ctx: LaunchContext): void {
   if (keyboardReloadCleanup) return;
-  // Do not require a TTY: when addfox dev runs through pnpm/turbo/bun the
-  // stdin is often a non-TTY pipe, yet r/o + enter still work via readline.
+  // Interactive keyboard shortcuts require a TTY. Resuming a non-TTY pipe or
+  // /dev/null delivers EOF to Rsbuild's onStdinEnd and exits the dev server;
+  // non-interactive sessions use HMR or CLI/MCP control commands instead.
+  if (!process.stdin.isTTY) return;
   const stdin = process.stdin;
   if (!stdin || stdin.destroyed) return;
   registerStdinRShortcut(
@@ -262,7 +271,7 @@ async function runGecko(
   distPath: string,
   browserBinary: string | undefined,
   onExit: () => void,
-  opts: { debug: boolean; reloadOnChange: boolean; reloadManagerPath?: string | null }
+  opts: { debug: boolean; headless?: boolean; reloadOnChange: boolean; reloadManagerPath?: string | null }
 ): Promise<void> {
   const userDataDir = resolve(getBrowserProfileDir(distPath), `${browser}-user-data`);
   const extensionPaths = [distPath];
@@ -274,7 +283,7 @@ async function runGecko(
     binaryPath: browserBinary,
     userDataDir,
     extensionPaths,
-    args: opts.debug ? ["-jsconsole"] : [],
+    args: opts.headless ? ["-headless"] : opts.debug ? ["-jsconsole"] : [],
     verbose: false,
     onExit,
   });
@@ -301,7 +310,7 @@ export async function launchBrowserCore(ctx: LaunchContext): Promise<void> {
   // WebSocket server is already started in parallel by CLI, this is idempotent
   await startReloadServersForPlan(ctx, plan);
   if (plan.mode === "full") {
-    reloadManagerPath = await createReloadManagerExtension(ctx.wsPort, ctx.distPath, ctx.browser);
+    reloadManagerPath = await createReloadManagerExtension(ctx.wsPort, ctx.distPath, ctx.browser, ctx.sessionToken);
   }
   registerTerminalShortcuts(ctx);
 
@@ -405,16 +414,23 @@ async function launchChromiumBrowser(
   // Service Worker / login state consistent.
   const extensions = [ctx.distPath, reloadManagerPath].filter(Boolean) as string[];
   const runnerFn = ctx.chromiumRunnerOverride ?? runChromiumRunner;
-  extensionRunner = await runnerFn({
-    target: ctx.browser,
-    chromePath: browserBinary || undefined,
-    userDataDir: chromiumUserDataDirPath,
-    extensions,
-    startUrl: "chrome://extensions",
-    verbose: false,
-    clearHttpCache: ctx.keepBrowserProfile === true,
-    onExit: ctx.onBrowserExit,
-  });
+  const launchLoading = startLoading(`Starting ${ctx.browser}...`);
+  try {
+    extensionRunner = await runnerFn({
+      target: ctx.browser,
+      chromePath: browserBinary || undefined,
+      userDataDir: chromiumUserDataDirPath,
+      extensions,
+      startUrl: "chrome://extensions",
+      verbose: false,
+      remoteDebuggingPort: ctx.remoteDebuggingPort,
+      headless: ctx.headless,
+      clearHttpCache: ctx.keepBrowserProfile === true,
+      onExit: ctx.onBrowserExit,
+    });
+  } finally {
+    launchLoading.stop();
+  }
   logDoneTimed(ctx.browser + " started, extensions loaded.", Math.round(performance.now() - launchStart));
 }
 
@@ -423,11 +439,17 @@ async function launchFirefoxBrowser(
   browserBinary: string | null,
   launchStart: number
 ): Promise<void> {
-  await runGecko(ctx.browser as "firefox" | "zen", ctx.distPath, browserBinary || undefined, ctx.onBrowserExit, {
-    debug: ctx.debug === true,
-    reloadOnChange: ctx.enableReload,
-    reloadManagerPath,
-  });
+  const launchLoading = startLoading(`Starting ${ctx.browser}...`);
+  try {
+    await runGecko(ctx.browser as "firefox" | "zen", ctx.distPath, browserBinary || undefined, ctx.onBrowserExit, {
+      debug: ctx.debug === true,
+      headless: ctx.headless,
+      reloadOnChange: ctx.enableReload,
+      reloadManagerPath,
+    });
+  } finally {
+    launchLoading.stop();
+  }
   logDoneTimed(ctx.browser + " started, extension loaded.", Math.round(performance.now() - launchStart));
 }
 
@@ -444,6 +466,9 @@ export interface HmrPluginOptionsForLaunch {
   /** Per-browser launch config (path / profile / keepBrowserProfile overrides). */
   browserConfig?: BrowserConfig;
   wsPort?: number;
+  remoteDebuggingPort?: number;
+  headless?: boolean;
+  sessionToken?: string;
   enableReload?: boolean;
   debug?: boolean;
   root?: string;
@@ -460,6 +485,7 @@ export interface HmrPluginOptionsForLaunch {
   arcPath?: string;
   yandexPath?: string;
   browserosPath?: string;
+  egoPath?: string;
   customPath?: string;
   firefoxPath?: string;
   zenPath?: string;
@@ -501,6 +527,7 @@ export async function launchBrowser(
       arcPath: options.arcPath,
       yandexPath: options.yandexPath,
       browserosPath: options.browserosPath,
+      egoPath: options.egoPath,
       customPath: options.customPath,
       firefoxPath: options.firefoxPath,
       zenPath: options.zenPath,
@@ -508,6 +535,9 @@ export async function launchBrowser(
     keepBrowserProfile,
     enableReload,
     wsPort,
+    remoteDebuggingPort: options.remoteDebuggingPort,
+    headless: options.headless,
+    sessionToken: options.sessionToken,
     devServerInfo: options.devServerInfo,
     chromiumRunnerOverride,
     ensureDistReadyOverride,
@@ -589,6 +619,7 @@ export async function launchBrowserOnly(
       arcPath: options.arcPath,
       yandexPath: options.yandexPath,
       browserosPath: options.browserosPath,
+      egoPath: options.egoPath,
       customPath: options.customPath,
       firefoxPath: options.firefoxPath,
       zenPath: options.zenPath,
@@ -606,23 +637,33 @@ export async function launchBrowserOnly(
       }
       await mkdir(chromiumUserDataDirPath, { recursive: true });
       const runnerFn = chromiumRunnerOverride ?? runChromiumRunner;
-      extensionRunner = await runnerFn({
-        target: browser,
-        chromePath: browserBinary,
-        userDataDir: chromiumUserDataDirPath,
-        extensions: [distPath],
-        startUrl: "chrome://extensions",
-        verbose: false,
-        clearHttpCache: keepBrowserProfile === true,
-        onExit: onBrowserExit,
-      });
+      const launchLoading = startLoading(`Starting ${browser}...`);
+      try {
+        extensionRunner = await runnerFn({
+          target: browser,
+          chromePath: browserBinary,
+          userDataDir: chromiumUserDataDirPath,
+          extensions: [distPath],
+          startUrl: "chrome://extensions",
+          verbose: false,
+          clearHttpCache: keepBrowserProfile === true,
+          onExit: onBrowserExit,
+        });
+      } finally {
+        launchLoading.stop();
+      }
       logDoneTimed(browser + " started (build launch), extension loaded.", Math.round(performance.now()));
       return;
     }
-    await runGecko(browser as "firefox" | "zen", distPath, browserBinary ?? undefined, onBrowserExit, {
-      debug: options.debug ?? false,
-      reloadOnChange: options.enableReload ?? false,
-    });
+    const launchLoading = startLoading(`Starting ${browser}...`);
+    try {
+      await runGecko(browser as "firefox" | "zen", distPath, browserBinary ?? undefined, onBrowserExit, {
+        debug: options.debug ?? false,
+        reloadOnChange: options.enableReload ?? false,
+      });
+    } finally {
+      launchLoading.stop();
+    }
     logDoneTimed(browser + " started (build launch), extension loaded.", 0);
   };
   return doLaunch().then(() => closedPromise);
@@ -646,6 +687,7 @@ export type LaunchOnlyOptions = Pick<
   | "arcPath"
   | "yandexPath"
   | "browserosPath"
+  | "egoPath"
   | "customPath"
   | "firefoxPath"
   | "zenPath"

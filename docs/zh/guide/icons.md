@@ -1,4 +1,4 @@
-﻿# 图标
+# 图标
 
 浏览器扩展需要一套图标用于工具栏、扩展管理页面和 Web Store。
 
@@ -92,11 +92,11 @@ if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').match
 
 ## 图标设计建议
 
-1. **简洁清晰** — 小尺寸下仍能辨认
-2. **品牌一致** — 与扩展功能或品牌相关
-3. **对比度高** — 在不同背景下清晰可见
-4. **避免文字** — 小尺寸下文字难以辨认
-5. **使用 PNG** — 支持透明背景
+1. **简洁清晰**：小尺寸下也能认出来
+2. **和品牌一致**：能看出是哪个扩展
+3. **对比度高**：深浅背景下都看得清
+4. **别放文字**：小尺寸下文字糊成一团
+5. **用 PNG**：支持透明背景
 
 ## SVG 图标
 
@@ -115,9 +115,9 @@ Chrome 也支持 SVG 图标：
 
 ## 生成图标工具
 
-- [Figma](https://figma.com/) — 设计图标并导出多尺寸
-- [Icon Kitchen](https://icon.kitchen/) — 在线生成扩展图标
-- [RealFaviconGenerator](https://realfavicongenerator.net/) — 生成多尺寸图标
+- [Figma](https://figma.com/)：画好图标后导出多个尺寸
+- [Icon Kitchen](https://icon.kitchen/)：在线生成扩展图标
+- [RealFaviconGenerator](https://realfavicongenerator.net/)：一次生成多尺寸图标
 
 ## 完整示例
 

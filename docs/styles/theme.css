@@ -1,28 +1,54 @@
-/* Theme color: orange */
+/* Theme color: deep refined copper/amber (understated & editorial) */
 :root {
-  --rp-c-brand: #F97316; /* hsl(25deg 95% 53%) */
-  --rp-c-brand-dark: #ef6606; /* hsl(25deg 95% 48%) */
-  --rp-c-brand-darker: #d65b06; /* hsl(25deg 95% 43%) */
-  --rp-c-brand-light: #fa9148; /* hsl(25deg 95% 63%) */
-  --rp-c-brand-lighter: #fcaf79; /* hsl(25deg 95% 73%) */
-  --rp-c-brand-tint: rgba(249, 115, 22, 0.15);
-  /* Horizontal padding aligned with rp-nav / doc content area */
+  --rp-c-brand: #C85A1E;
+  --rp-c-brand-dark: #A84814;
+  --rp-c-brand-darker: #8C3B0E;
+  --rp-c-brand-light: #DC7238;
+  --rp-c-brand-lighter: #EA9563;
+  --rp-c-brand-tint: rgba(200, 90, 30, 0.1);
+
+  /* Softer, translucent dividers across both home and docs pages */
+  --rp-c-divider: rgba(20, 20, 19, 0.085);
+  --rp-c-divider-light: rgba(20, 20, 19, 0.06);
+
+  /* Unified generous horizontal rail for the Home page (navbar, content, footer) */
+  --addfox-container-max: 1140px;
+  --addfox-page-padding-x: max(calc((100vw - var(--addfox-container-max)) / 2), 28px);
   --rp-content-padding-x: 1.5rem;
 }
 
 .dark {
-  --rp-c-brand: #F97316; /* hsl(25deg 95% 53%) */
-  --rp-c-brand-dark: #ef6606; /* hsl(25deg 95% 48%) */
-  --rp-c-brand-darker: #d65b06; /* hsl(25deg 95% 43%) */
-  --rp-c-brand-light: #fa9148; /* hsl(25deg 95% 63%) */
-  --rp-c-brand-lighter: #fcaf79; /* hsl(25deg 95% 73%) */
-  --rp-c-brand-tint: rgba(249, 115, 22, 0.15);
+  --rp-c-brand: #D96B2B;
+  --rp-c-brand-dark: #BA561D;
+  --rp-c-brand-darker: #9C4615;
+  --rp-c-brand-light: #E6854C;
+  --rp-c-brand-lighter: #F0A374;
+  --rp-c-brand-tint: rgba(217, 107, 43, 0.14);
+
+  --rp-c-divider: rgba(255, 255, 255, 0.09);
+  --rp-c-divider-light: rgba(255, 255, 255, 0.06);
 }
 
-/* Align nav horizontal padding with home (same variable) */
+/* Browser surface polish: selection & caret */
+::selection {
+  background: rgba(200, 90, 30, 0.18);
+  color: inherit;
+}
+
+.dark ::selection {
+  background: rgba(217, 107, 43, 0.28);
+  color: inherit;
+}
+
+/* Scope narrow editorial navbar rail ONLY to the Home page so Doc pages stay flush with sidebar + TOC */
+html:has(.addfox-home) .rp-nav {
+  padding-left: var(--addfox-page-padding-x) !important;
+  padding-right: var(--addfox-page-padding-x) !important;
+  border-bottom-color: var(--addfox-home-border) !important;
+}
+
 .rp-nav {
-  padding-left: var(--rp-content-padding-x);
-  padding-right: var(--rp-content-padding-x);
+  border-bottom-color: var(--rp-c-divider-light) !important;
 }
 
 .rspress-logo {

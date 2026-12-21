@@ -9,6 +9,10 @@ import {
   FeatureZip,
   FeatureAiTerminal,
   FeatureAiMetadataTerminal,
+  FeatureMcpFlow,
+  FeatureEntryDiscovery,
+  FeatureCacheProfile,
+  FeatureSingleConfig,
 } from "./FeatureAnimations";
 
 function FeatureCardWrapper({
@@ -24,12 +28,20 @@ function FeatureCardWrapper({
 }) {
   const t = useI18n();
   return (
-    <div className="addfox-feature-card p-3.5 border border-[var(--addfox-home-border)] flex flex-col">
-      <div className="mb-3 relative z-10">
-        <h3 className="text-[1.0625rem] font-semibold text-[var(--addfox-home-text)] mb-1 text-left">{t(titleKey)}</h3>
-        <p className="text-[0.9375rem] text-[var(--addfox-home-muted)] m-0 leading-snug text-left">{t(detailsKey)}</p>
+    <div className="addfox-feature-card p-5 flex flex-col">
+      <div className="mb-4 relative z-10">
+        <h3 className="text-[1rem] font-semibold tracking-[-0.01em] text-[var(--addfox-home-text)] mb-1.5 text-left">
+          {t(titleKey)}
+        </h3>
+        <p className="text-[0.875rem] text-[var(--addfox-home-muted)] m-0 leading-relaxed text-left">
+          {t(detailsKey)}
+        </p>
       </div>
-      <div className={`addfox-feature-content flex items-center justify-center overflow-hidden shrink-0 ${contentClassName ?? "h-[220px]"}`}>{children}</div>
+      <div
+        className={`addfox-feature-content flex items-center justify-center overflow-hidden shrink-0 mt-auto ${contentClassName ?? "h-[216px]"}`}
+      >
+        {children}
+      </div>
     </div>
   );
 }
@@ -68,6 +80,9 @@ const ROW1_ITEMS: FeatureItem[] = [
   { titleKey: "homeFeature6Title", detailsKey: "homeFeature6Details", render: () => <FeatureContentUi /> },
   { titleKey: "homeFeatureBundleAnalysisTitle", detailsKey: "homeFeatureBundleAnalysisDetails", render: () => <FeatureBundleAnalysis /> },
   { titleKey: "homeFeature8Title", detailsKey: "homeFeature8Details", render: () => <FeatureZip /> },
+  { titleKey: "homeFeatureEntryAutoTitle", detailsKey: "homeFeatureEntryAutoDetails", render: () => <FeatureEntryDiscovery /> },
+  { titleKey: "homeFeatureCacheProfileTitle", detailsKey: "homeFeatureCacheProfileDetails", render: () => <FeatureCacheProfile /> },
+  { titleKey: "homeFeatureSingleConfigTitle", detailsKey: "homeFeatureSingleConfigDetails", render: () => <FeatureSingleConfig /> },
 ];
 
 const SKILL_NAMES = [
@@ -76,13 +91,19 @@ const SKILL_NAMES = [
   "extension-functions-best-practices",
   "addfox-debugging",
   "addfox-testing",
+  "addfox-store-publishing",
+  "addfox-performance-and-bundle",
+  "addfox-security-hardening",
 ];
 
 /** Shuffled order for row 2 so content is distributed differently (staggered look) */
 const SKILL_NAMES_ROW2 = [
   "addfox-debugging",
+  "addfox-store-publishing",
   "addfox-testing",
+  "addfox-performance-and-bundle",
   "addfox-best-practices",
+  "addfox-security-hardening",
   "migrate-to-addfox",
   "extension-functions-best-practices",
 ];
@@ -113,26 +134,27 @@ function SkillsList() {
 }
 
 const ROW2_ITEMS: FeatureItem[] = [
-  { titleKey: "homeFeatureAiMetadataTitle", detailsKey: "homeFeatureAiMetadataDetails", render: () => <FeatureAiMetadataTerminal />, contentClassName: "h-[320px]" },
-  { titleKey: "homeFeature7Title", detailsKey: "homeFeature7Details", render: () => <FeatureAiTerminal />, contentClassName: "h-[320px]" },
-  { titleKey: "homeFeatureSkillsTitle", detailsKey: "homeFeatureSkillsDetails", render: () => <SkillsList />, contentClassName: "h-[200px]" },
+  { titleKey: "homeFeatureMcpTitle", detailsKey: "homeFeatureMcpDetails", render: () => <FeatureMcpFlow />, contentClassName: "h-[252px]" },
+  { titleKey: "homeFeatureAiMetadataTitle", detailsKey: "homeFeatureAiMetadataDetails", render: () => <FeatureAiMetadataTerminal />, contentClassName: "h-[252px]" },
+  { titleKey: "homeFeature7Title", detailsKey: "homeFeature7Details", render: () => <FeatureAiTerminal />, contentClassName: "h-[252px]" },
+  { titleKey: "homeFeatureSkillsTitle", detailsKey: "homeFeatureSkillsDetails", render: () => <SkillsList />, contentClassName: "h-[252px]" },
 ];
 
 function FeatureRow({ titleKey, subtitleKey, items }: { titleKey: string; subtitleKey?: string; items: FeatureItem[] }) {
   const t = useI18n();
   return (
-    <div className="mt-12 first:mt-0">
+    <div>
       <div className="text-center">
-        <h2 className={`addfox-section-title inline-block text-[clamp(1.5rem,3.5vw,2.25rem)] font-bold tracking-tight text-[var(--addfox-home-text)] ${subtitleKey ? "mb-4" : "mb-6"}`}>
+        <h2 className={`addfox-section-title inline-block text-[clamp(1.5rem,3vw,2rem)] font-bold tracking-[-0.02em] text-[var(--addfox-home-text)] ${subtitleKey ? "mb-5" : "mb-7"}`}>
           {t(titleKey)}
         </h2>
       </div>
       {subtitleKey && (
-        <p className="text-center text-[var(--addfox-home-muted)] text-[clamp(0.9375rem,2vw,1.0625rem)] max-w-2xl mx-auto mb-8">
+        <p className="text-center text-[var(--addfox-home-muted)] text-[0.96875rem] max-w-2xl mx-auto mb-9 leading-relaxed">
           {t(subtitleKey)}
         </p>
       )}
-      <div className={`grid grid-cols-1 gap-5 ${items.length === 2 ? "lg:grid-cols-2" : "lg:grid-cols-3"}`}>
+      <div className={`grid grid-cols-1 gap-5 ${items.length === 2 || items.length === 4 ? "md:grid-cols-2" : "md:grid-cols-2 lg:grid-cols-3"}`}>
         {items.map((f, i) =>
           "render" in f ? (
             <FeatureCardWrapper
@@ -184,35 +206,29 @@ function CreatorSaysContent() {
 function CreatorSays() {
   const t = useI18n();
   return (
-    <div className="mt-16">
-      <div className="text-center mb-8">
-        <h2 className="addfox-section-title inline-block text-[clamp(1.5rem,3.5vw,2.25rem)] font-bold tracking-tight text-[var(--addfox-home-text)]">
+    <div>
+      <div className="text-center mb-9">
+        <h2 className="addfox-section-title inline-block text-[clamp(1.5rem,3vw,2rem)] font-bold tracking-[-0.02em] text-[var(--addfox-home-text)]">
           {t("creatorSaysTitle")}
         </h2>
       </div>
       <div className="max-w-3xl mx-auto">
-        <div className="addfox-feature-card p-8 relative overflow-hidden">
-          {/* Quote mark decoration */}
-          <div className="absolute top-4 left-6 text-[6rem] leading-none text-[var(--rp-c-brand)] opacity-10 font-serif select-none">
-            "
-          </div>
-          
-          {/* Author avatar and name */}
-          <div className="flex items-center gap-4 mb-6 relative z-10">
-            <img 
-              src="/creator.jpg" 
+        <div className="addfox-feature-card p-7 sm:p-8 relative overflow-hidden">
+          <div className="flex items-center gap-4 mb-5 relative z-10">
+            <img
+              src="/creator.jpg"
               alt="Gomi"
-              className="w-14 h-14 rounded-full object-cover shadow-lg border-2 border-[var(--addfox-home-border)]"
+              className="w-12 h-12 rounded-full object-cover border border-[var(--addfox-home-border)]"
             />
             <div>
-              <div className="font-semibold text-[var(--addfox-home-text)] text-lg">Gomi</div>
+              <div className="font-semibold text-[var(--addfox-home-text)] text-base">Gomi</div>
               <div className="text-[var(--addfox-home-muted)] text-sm">
                 Creator of{" "}
-                <a 
-                  href="https://videoroll.app" 
-                  target="_blank" 
+                <a
+                  href="https://videoroll.app"
+                  target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[var(--rp-c-brand)] hover:underline font-medium"
+                  className="text-[var(--rp-c-brand)] hover:underline underline-offset-4 font-medium"
                 >
                   VideoRoll
                 </a>
@@ -220,12 +236,7 @@ function CreatorSays() {
               </div>
             </div>
           </div>
-          
-          {/* Quote content with Video Roll link */}
           <CreatorSaysContent />
-          
-          {/* Decorative gradient line */}
-          <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[var(--rp-c-brand)] to-transparent opacity-30" />
         </div>
       </div>
     </div>
@@ -234,9 +245,11 @@ function CreatorSays() {
 
 export function FeaturesGrid() {
   return (
-    <section className="w-full mt-10">
+    <section className="w-full">
       <FeatureRow titleKey="homeFeaturesRow1Title" subtitleKey="homeFeaturesRow1Subtitle" items={ROW1_ITEMS} />
+      <div className="addfox-section-divider" aria-hidden="true" />
       <FeatureRow titleKey="homeFeaturesRow2Title" subtitleKey="homeFeaturesRow2Subtitle" items={ROW2_ITEMS} />
+      <div className="addfox-section-divider" aria-hidden="true" />
       <CreatorSays />
     </section>
   );

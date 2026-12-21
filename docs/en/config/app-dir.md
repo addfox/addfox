@@ -1,12 +1,21 @@
-﻿# appDir
+# appDir
 
-`appDir` is the **app directory**, defaulting to `app/`. It is used as **baseDir for [entry](/config/entry)** and as the **root for manifest auto-load**.
+`appDir` is the app directory, `app/` by default. It serves as the baseDir for [entry](/config/entry) and the root for manifest auto-loading.
 
 ## Type and default
 
 - **Type**: `string | undefined`
 - **Default**: `"app"` (framework convention)
 - **Resolved**: Framework resolves to an absolute path, e.g. `appDir: "src"` → `path.resolve(root, "src")`.
+
+## Usage
+
+```ts
+// addfox.config.ts
+export default defineConfig({
+  appDir: "src",
+});
+```
 
 ## Role
 
@@ -48,6 +57,12 @@ export default defineConfig({
   entry: { background: "background/index.ts", popup: "popup/index.ts" },
 });
 ```
+
+## Notes
+
+- `appDir` is resolved to an absolute path relative to the project root.
+- Keeping the default `"app"` or the common `"src"` makes collaboration easier.
+- After changing `appDir`, update the paths in `entry` to match.
 
 ## Related
 

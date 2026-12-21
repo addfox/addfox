@@ -1,10 +1,31 @@
-import { Tab, Tabs, TabLabelPnpm, TabLabelNpm, TabLabelYarn, TabLabelBun } from '@rspress/core/theme';
+import { Tab, Tabs, TabLabelPnpm, TabLabelNpm, TabLabelYarn, TabLabelBun, AgentInstallPrompt } from '@rspress/core/theme';
 
 # Instalación
 
-## Método 1: Crear con Scaffolding (Recomendado)
+## Método 1: Instalación y configuración con un agente de IA (recomendado)
 
-Utiliza el scaffolding oficial para crear un proyecto rápidamente con el entorno de desarrollo configurado automáticamente:
+Edita el ejemplo, elige las tecnologías y pega el prompt en tu agente de programación para que implemente la extensión y la pruebe en el navegador.
+
+<AgentInstallPrompt showHeader={false} />
+
+<details>
+<summary>Prompt por defecto en texto plano (que lee AI / llms.txt)</summary>
+
+```text
+Implementa y prueba en el navegador una extensión con Addfox que cumpla este objetivo.
+
+Crea una lista de lectura. Desde el panel emergente, guarda el título y la URL de la pestaña actual con un clic y sin duplicados. Permite eliminar entradas y conserva la lista al volver a abrir el panel.
+
+1. Si no existe `my-extension`, ejecuta `npx addfox@latest create my-extension --framework react --language ts --style none --unit --skills` e `npm install` y trabaja dentro de `my-extension`. No sobrescribas proyectos existentes. El scaffold ya genera AGENTS.md, .mcp.json y las Skills oficiales.
+2. Lee AGENTS.md y sigue la Skill addfox-best-practices instalada. Inicia `npx addfox dev --mcp` en segundo plano y conéctate a MCP mediante .mcp.json (o mcpUrl en .addfox/session.json). Si cambió el puerto, ejecuta `npx addfox mcp init` y vuelve a conectar. No reveles sessionToken.
+3. Implementa el flujo completo con los permisos mínimos, verifícalo en el navegador con el ciclo de Addfox MCP, añade pruebas y ejecuta `npx addfox test` y `npx addfox build --no-open`. Corrige los fallos y repite la prueba (si MCP no está disponible, usa `npx addfox logs --follow --all --json`). Explica cómo probar la extensión, qué verificaste y qué quedó pendiente.
+```
+
+</details>
+
+## Método 2: Crear con Scaffolding
+
+Utiliza el scaffolding oficial para crear un proyecto rápidamente con el entorno de desarrollo configurado automáticamente y los archivos `AGENTS.md` y `.mcp.json` ya generados:
 
 <Tabs>
   <Tab label={<TabLabelPnpm />}>
@@ -41,15 +62,51 @@ bunx addfox@latest create
 
 El scaffolding te guiará a través de los siguientes pasos:
 
-1. **Nombre del proyecto** — Ingresa el nombre del directorio del proyecto (por defecto: `my-extension`)
-2. **Selección de framework** — Elige tu framework frontend preferido: Vanilla / Vue / React / Preact / Svelte / Solid
-3. **Motor de estilos** — Selecciona la solución de estilos: `none` / `tailwindcss` / `unocss` / `less` / `sass`
-4. **Selección de lenguaje** — Elige TypeScript o JavaScript
-5. **Gestor de paquetes** — Selecciona pnpm, npm, yarn o bun
-6. **Selección de entry points** — Elige los entry points de extensión a incluir: Background / Content Script / Popup / Options Page / Side Panel / DevTools
-7. **Capacidades de testing (opcional)** — Selecciona si deseas inicializar Unit (rstest) o E2E (rstest + Playwright)
-8. **Rsdoctor (opcional)** — Selecciona si deseas instalar `@rsdoctor/rspack-plugin`
-9. **Instalar Skills** — Selecciona si deseas instalar addfox skills para el proyecto
+1. **Nombre del proyecto**: nombre del directorio (por defecto `my-extension`)
+2. **Framework**: Vanilla / Vue / React / Preact / Svelte / Solid
+3. **Motor de estilos**: `none` / `tailwindcss` / `unocss` / `less` / `sass`
+4. **Lenguaje**: TypeScript o JavaScript
+5. **Gestor de paquetes**: pnpm, npm, yarn o bun
+6. **Entradas**: qué entradas incluir (Background / Content Script / Popup / Options Page / Side Panel / DevTools)
+7. **Tests (opcional)**: inicializar Unit (rstest) o E2E (rstest + Playwright)
+8. **Rsdoctor (opcional)**: instalar `@rsdoctor/rspack-plugin`
+9. **Skills**: instalar addfox skills en el proyecto
+
+### Opciones del scaffolding
+
+Puedes saltar parte de las preguntas con argumentos (según el `create-addfox-app` actual).
+
+```bash
+addfox create [nombre-del-proyecto] [opciones]
+```
+
+| Opción | Descripción |
+|------|------|
+| `[nombre-del-proyecto]` | Nombre del directorio del proyecto (por defecto `my-extension`) |
+| `--framework <name>` | Framework: `vanilla` \| `vue` \| `react` \| `preact` \| `svelte` \| `solid` |
+| `--language <lang>` | Lenguaje: `ts` \| `js` |
+| `--style <name>` | Motor de estilos: `none` \| `tailwindcss` \| `unocss` \| `less` \| `sass` (por defecto `tailwindcss`) |
+| `--unit` | Añadir inicialización de tests unitarios (rstest) |
+| `--e2e` | Añadir inicialización de tests E2E (rstest + Playwright) |
+| `--rsdoctor` | Instalar `@rsdoctor/rspack-plugin` (luego se usa con `--report`) |
+| `--skills` | Instalar las Skills oficiales de Addfox (`addfox/skills`) |
+| `--help` | Mostrar ayuda |
+| `--version` | Mostrar versión |
+
+> Nota: `--style`, `--unit`, `--e2e` y `--rsdoctor` se usan en modo no interactivo, cuando pasas `--framework` y `--language` a la vez.
+
+Ejemplos:
+
+```bash
+# Proyecto React + TypeScript
+pnpm dlx addfox@latest create my-extension --framework react --language ts
+
+# Vue + JavaScript + UnoCSS, con inicialización de tests unitarios
+npx addfox@latest create my-vue-ext --framework vue --language js --style unocss --unit
+
+# Solid + TypeScript, con E2E y Rsdoctor
+pnpm dlx addfox@latest create my-solid-ext --framework solid --language ts --e2e --rsdoctor
+```
 
 Una vez completada la creación, el CLI mostrará los siguientes pasos:
 
@@ -59,7 +116,7 @@ pnpm install
 pnpm dev
 ```
 
-## Método 2: Integración Manual en Proyecto Existente
+## Método 3: Integración Manual en Proyecto Existente
 
 ### 1. Instalar Dependencias
 
@@ -171,6 +228,6 @@ export default defineConfig({
 
 ## Próximos Pasos
 
-- [Estructura de Directorios](/es/guide/app-dir) — Conoce cómo se organizan los archivos del proyecto
-- [Configuración de Entry Points](/es/guide/entry/concept) — Aprende a configurar los entry points de extensión
-- [Configuración de Manifest](/es/config/manifest) — Consulta las opciones completas de configuración del manifest
+- [Estructura de Directorios](/es/guide/app-dir): conoce cómo se organizan los archivos del proyecto
+- [Configuración de Entry Points](/es/guide/entry/concept): aprende a configurar los entry points de extensión
+- [Configuración de Manifest](/es/config/manifest): consulta las opciones completas de configuración del manifest

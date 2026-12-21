@@ -1,0 +1,109 @@
+import { AgentInstallPrompt } from '@rspress/core/theme';
+
+# 소개
+
+**Addfox**는 [Rsbuild](https://rsbuild.dev) 기반의 브라우저 확장 개발 프레임워크입니다. 하나의 프로젝트에서 Chrome과 Firefox 확장을 개발하고 빌드할 수 있습니다.
+
+![Addfox 아키텍처 개요](/addfox-architecture.png)
+
+## Addfox를 쓰는 이유
+
+확장은 결국 HTML, JavaScript, CSS로 만듭니다. 시작 자체는 어렵지 않습니다. 시간을 잡아먹는 건 그 주변입니다. 핫 리로드, 오류 디버깅, 프론트엔드 프레임워크 연결, 이 세 가지는 여전히 손이 많이 갑니다.
+
+Addfox는 그 부분을 채우는 프레임워크입니다. AI로 확장을 만드는 사람이 늘어서, AI에게 넘길 문맥도 함께 준비합니다.
+
+- **AI 친화적인 프로젝트 구조**: `llms.txt`, `meta.md` 같은 구조화 문서를 자동 생성해서 AI 어시스턴트가 프로젝트 구조와 설정을 파악할 수 있습니다
+- **터미널로 나오는 오류**: 개발 중 오류를 브라우저 DevTools를 열지 않고 터미널에서 바로 보니, 어느 에디터에서든 그대로 Ask AI에 넘길 수 있습니다
+- **Skills 지원**: migrate-to-addfox, addfox-debugging 같은 스킬을 내장해 AI가 Addfox 방식대로 마이그레이션하고 디버깅합니다
+- **코드 제약이 적음**: 파일 구성을 강제하지 않으므로 AI가 만든 코드를 그대로 넣을 수 있습니다
+
+## 기능
+
+### 개발자용
+
+| 기능 | 설명 |
+|------|------|
+| **빠른 HMR** | 전용 Reloader가 확장 업데이트를 제어하며, content_script와 background 모두 핫 업데이트됩니다 |
+| **여러 브라우저 지원** | 주요 Chromium 계열 브라우저와 Firefox를 지원하고, 설정 없이 기본 설치 경로를 찾아 실행합니다 |
+| **프레임워크 비종속** | Vanilla든 Vue, React, Preact, Svelte, Solid든 그대로 씁니다 |
+| **Content UI** | `@addfox/utils`의 `defineContentUI`, `defineShadowContentUI`, `defineIframeContentUI`로 Iframe, Shadow DOM, 일반 콘텐츠를 다룹니다 |
+| **Rstack 생태계** | Rsdoctor와 Rstest를 내장해 번들 분석과 단위·e2e 테스트에 쓸 수 있습니다 |
+| **Zip 출력** | 빌드할 때 확장 zip도 함께 만들어 배포가 간단합니다 |
+
+### AI용
+
+| 기능 | 설명 |
+|------|------|
+| **llms.txt와 markdown 메타데이터** | 플러그인 정보, 오류 정보, 프롬프트를 제공해 AI agent 개발을 돕습니다 |
+| **통합 이벤트 버스** | dev에서 콘솔·예외·네트워크 실패를 `.addfox/logs.ndjson`에 기록(`addfox logs --json`)하며, `--debug`는 AI 오류 블록과 `.addfox/error.md`도 생성합니다 |
+| **로컬 MCP + CDP** | 토큰 인증 5개 도구(`get_session`, `query_events`, `inspect_extension`, `control_extension`, `query_extension_docs`)와 CDP로 실제 브라우저 검증 |
+
+## 기본 개념
+
+확장 개발에서 자주 걸리는 부분은 프레임워크가 처리합니다.
+
+- **엔트리 자동 탐색**: 규칙대로 파일을 두면 되고 entry 설정은 필요 없습니다
+- **Manifest 처리**: 빌드된 경로를 자동으로 주입합니다
+- **개발 중 자동 리로드**: WebSocket으로 빌드 완료를 감지해 확장을 새로 고칩니다
+
+## 다른 솔루션과 비교
+
+이 영역에는 이미 성숙한 프레임워크가 있습니다. WXT는 Vite를 기반으로 잘 만든 플러그인 시스템과 규약 중심 개발을 제공합니다. Plasmo는 클라우드 연동과 설정 없이 쓰는 경험을 내세웁니다. Extension.js는 일부러 최소한으로 두어 프로토타입에 어울립니다. 나란히 비교하면 다음과 같습니다.
+
+| 솔루션 | 빌드 도구 | 버전 | 개발 경험 | 유연성 |
+|------|----------|---------|----------|--------|
+| Webpack/Vite 직접 설정 | 직접 구성 | - | HMR을 직접 처리 | 완전히 제어 가능 |
+| Plasmo | Parcel | latest | 바로 사용 가능 | 규약 기반, 클라우드 연동 포함 |
+| WXT | Vite | ^0.20.18 | 바로 사용 가능 | 규약 기반, 플러그인 생태계 풍부 |
+| Extension.js | Rspack | latest | 바로 사용 가능 | 제로 설정, 최소 구성 |
+| **Addfox** | **Rsbuild 2.3.8** | **0.2.10** | **바로 사용 가능** | **최소 규약 + AI 네이티브** |
+
+Addfox가 다른 점은 다음과 같습니다.
+
+- **빠른 콜드 스타트와 HMR**: 기반이 Rsbuild라 Vite나 Parcel 구성보다 시작과 재빌드가 빠릅니다
+- **AI 지원 개발을 염두에 둔 설계**: `llms.txt`, 구조화된 오류 출력, Skills를 내장했습니다
+- **규약이 적음**: 파일 구조를 강제하지 않고 자체 API도 없습니다
+- **실질적으로 프레임워크 비종속**: 래퍼 컴포넌트나 어댑터 없이 UI 프레임워크를 그대로 씁니다
+
+## 빠른 시작
+
+### AI Agent에게 생성과 설정을 맡기기
+
+<AgentInstallPrompt showHeader={false} />
+
+<details>
+<summary>기본 일반 텍스트 Prompt (AI / llms.txt가 그대로 읽습니다)</summary>
+
+```text
+다음 요구사항에 맞는 브라우저 확장 프로그램을 Addfox로 구현하고 직접 테스트하세요.
+
+나중에 읽을 목록을 만들어 주세요. 팝업에서 클릭 한 번으로 현재 탭의 제목과 URL을 저장하고 중복 URL은 제외하세요. 항목 삭제가 가능하고 팝업을 다시 열어도 목록이 유지되어야 합니다.
+
+1. `my-extension` 디렉터리가 없으면 `npx addfox@latest create my-extension --framework react --language ts --style none --unit --skills`와 `npm install`을 실행한 뒤 `my-extension`에서 작업하세요. 기존 프로젝트를 덮어쓰지 마세요. AGENTS.md, .mcp.json, 공식 Skills는 스캐폴드가 자동으로 생성합니다.
+2. AGENTS.md를 읽고 설치된 addfox-best-practices Skill을 따르세요. `npx addfox dev --mcp`를 백그라운드에서 시작하고 .mcp.json(또는 .addfox/session.json의 mcpUrl)으로 MCP에 연결하세요. 포트가 바뀌면 `npx addfox mcp init`을 실행한 뒤 다시 연결하세요. sessionToken은 공개하지 마세요.
+3. 최소 권한으로 기능을 구현하고 Addfox MCP 루프로 브라우저에서 검증하세요. 테스트를 추가하고 `npx addfox test`와 `npx addfox build --no-open`를 실행하세요. 문제가 있으면 수정 후 다시 테스트하세요(MCP를 사용할 수 없다면 `npx addfox logs --follow --all --json` 사용). 사용법, 통과한 검사, 검증하지 못한 항목을 보고하세요.
+```
+
+</details>
+
+### 또는 스캐폴드로 만들기
+
+```bash
+# 프로젝트 생성
+npx addfox@latest create
+# 또는: pnpm dlx addfox@latest create
+
+# 프로젝트로 이동
+cd my-extension
+
+# 개발 서버 시작
+pnpm dev
+```
+
+`app/popup/index.tsx`를 고치고 저장하면 확장이 자동으로 리로드됩니다.
+
+## 다음 단계
+
+- [설치](/ko/guide/install): 프로젝트 생성 절차
+- [디렉토리 구조](/ko/guide/app-dir): 프로젝트 구성 방식
+- [설정 레퍼런스](/ko/config/manifest): 모든 설정 항목

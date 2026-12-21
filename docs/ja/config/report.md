@@ -84,6 +84,22 @@ CLI パラメータは設定の `report` 値を上書きします。
 - ビルド問題の調査時に有効にすることをお勧めします
 - 本番ビルドでも使用可能です
 
+## 既知の問題：Bundle Size タブ
+
+複数エントリーの拡張（popup、options、content、background など）をビルドすると、Rsdoctor の **Bundle Size** タブで次のエラーが出ることがあります。
+
+```
+TypeError: Cannot destructure property 'size' of 'en.find(...)' as it is undefined.
+```
+
+原因は Rsdoctor のクライアント側です。レポートデータに該当 chunk のサイズ情報がないときに発生します。Addfox のコードではなく、上流のクライアントの不具合です。
+
+**回避策：**
+
+- 他のタブ（Overview、Modules、Compilation）で分析します。
+- `@rsdoctor/rspack-plugin` / `@rsdoctor/core` のアップグレードを試します。
+- それでも直らない場合は [web-infra-dev/rsdoctor](https://github.com/web-infra-dev/rsdoctor) で issue を立ててください。
+
 ## 関連リンク
 
 - [Rsdoctor 公式ドキュメント](https://rsdoctor.rs/)

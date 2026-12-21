@@ -51,7 +51,7 @@ addfox test
 
 ## 测试配置
 
-你可以通过 `addfox.config` 的 [`test`](/config/test) 字段配置测试 —— 无需新建单独的配置文件：
+测试可以直接写在 `addfox.config` 的 [`test`](/zh/config/test) 字段里，不用另外建配置文件：
 
 ```ts
 // addfox.config.ts
@@ -77,7 +77,7 @@ export default defineConfig({
 });
 ```
 
-两者同时存在时，`rstest.config.*` 优先，`test` 字段被忽略（并打印警告）。详见 [test](/config/test)。
+两者同时存在时，`rstest.config.*` 优先，`test` 字段被忽略（并打印警告）。详见 [test](/zh/config/test)。
 
 ## 建议脚本
 

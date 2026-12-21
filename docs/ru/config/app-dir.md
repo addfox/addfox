@@ -23,9 +23,9 @@ export default defineConfig({
 
 После установки `appDir` изменяется следующее поведение:
 
-1. **Обнаружение entry** — entry автоматически обнаруживаются из директории `appDir`
-2. **Разрешение путей entry** — пути в конфигурации `entry` относительны к `appDir`
-3. **Загрузка manifest** — файлы manifest загружаются из `appDir` или его поддиректорий
+1. **Обнаружение entry**: entry автоматически обнаруживаются из директории `appDir`
+2. **Разрешение путей entry**: пути в конфигурации `entry` относительны к `appDir`
+3. **Загрузка manifest**: файлы manifest загружаются из `appDir` или его поддиректорий
 
 ## Примеры
 
@@ -71,6 +71,6 @@ export default defineConfig({
 
 ## Связанная конфигурация
 
-- [`entry`](/config/entry) — конфигурация entry
-- [`manifest`](/config/manifest) — конфигурация манифеста расширения
-- [guide/app-dir](/guide/app-dir) — руководство по структуре директорий
+- [`entry`](/ru/config/entry): конфигурация entry
+- [`manifest`](/ru/config/manifest): конфигурация манифеста расширения
+- [guide/app-dir](/ru/guide/app-dir): руководство по структуре директорий

@@ -102,7 +102,7 @@ export default defineConfig({
 });
 ```
 
-Подробнее см. [Руководство по интеграции Sass](/guide/style-integration/sass).
+Подробнее см. [Руководство по интеграции Sass](/ru/guide/style-integration/sass).
 
 #### Less
 
@@ -122,11 +122,11 @@ export default defineConfig({
 });
 ```
 
-Подробнее см. [Руководство по интеграции Less](/guide/style-integration/less).
+Подробнее см. [Руководство по интеграции Less](/ru/guide/style-integration/less).
 
 #### Tailwind CSS
 
-Подробнее см. [Руководство по интеграции Tailwind CSS](/guide/style-integration/tailwindcss).
+Подробнее см. [Руководство по интеграции Tailwind CSS](/ru/guide/style-integration/tailwindcss).
 
 ### Оптимизация сборки
 
@@ -250,4 +250,4 @@ export default defineConfig({
 
 ## Связанная конфигурация
 
-- [`plugins`](/config/plugins) — конфигурация плагинов Rsbuild
+- [`plugins`](/ru/config/plugins): конфигурация плагинов Rsbuild

@@ -1,4 +1,5 @@
 export {
+  buildReloadEntryTest,
   transformCodeToDisableHmr,
   normalizePathForCompare,
   clearPathCache,

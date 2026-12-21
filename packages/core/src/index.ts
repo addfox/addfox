@@ -115,6 +115,7 @@ export {
 
 // Types
 export type {
+  AddfoxExperiments,
   AddfoxUserConfig,
   AddfoxResolvedConfig,
   ManifestConfig,

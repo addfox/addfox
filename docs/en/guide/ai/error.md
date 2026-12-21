@@ -33,4 +33,4 @@ Provides the full JavaScript error call stack. AI uses this section to quickly t
 
 ---
 
-> **Note**: This file only keeps information about the most recent error. When the dev server restarts or a new error occurs, the old content will be cleared.
+> **Note**: Only the most recent error is kept. Restarting the dev server or hitting a new error clears the previous content.

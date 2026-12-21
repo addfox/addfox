@@ -51,7 +51,7 @@ CI 또는 릴리스 전에 완전한 E2E를 한 번 실행하는 것이 좋습�
 
 ## 테스트 구성
 
-`addfox.config`의 [`test`](/config/test) 필드로 테스트를 구성할 수 있습니다 — 별도의 설정 파일이 필요 없습니다:
+테스트는 `addfox.config`의 [`test`](/ko/config/test) 필드에 쓰면 되고, 별도 설정 파일은 필요 없습니다:
 
 ```ts
 // addfox.config.ts
@@ -77,7 +77,7 @@ export default defineConfig({
 });
 ```
 
-둘 다 존재하면 `rstest.config.*`가 우선하고 `test` 필드는 무시됩니다(경고가 출력됨). 자세한 내용은 [test](/config/test)를 참조하세요.
+둘 다 존재하면 `rstest.config.*`가 우선하고 `test` 필드는 무시됩니다(경고가 출력됨). 자세한 내용은 [test](/ko/config/test)를 참조하세요.
 
 ## 권장 scripts
 

@@ -1,5 +1,5 @@
 ---
-description: '최신 아키텍처 리팩토링 심층 분석. 새로운 @addfox/launcher, 의존성 감소, 공급망 리스크 완화, 성능 개선에 대해 알아봅니다.'
+description: '0.2.0 아키텍처 재구성을 정리합니다. 새로운 @addfox/launcher, 의존성 축소, 공급망 위험 감소, 성능 개선을 다룹니다.'
 date: 2026-05-25 12:00:00
 sidebar: false
 authors:
@@ -10,81 +10,81 @@ authors:
 
 import { BlogAuthors } from '@theme';
 
-# Addfox 0.2.0: 아키텍처 리팩토링 및 의존성 경량화
+# Addfox 0.2.0: 아키텍처 재구성과 의존성 축소
 
 _2026년 5월 25일_
 
 <BlogAuthors />
 
-Addfox 프레임워크의 최신 진행 상황을 공유하게 되어 기쁩니다. `0.2.0` 버전이 정식으로 릴리즈되었으며, 이는 중요한 아키텍처 리팩토링을 포함하고 있습니다. 이번 업데이트는 세 가지 핵심 목표를 중심으로 이루어졌습니다: **의존성 줄이기**, **블랙박스 도구를 내장 대체 솔루션으로 교체하기**, 그리고 **브라우저 확장 프로그램 개발 경험 향상**입니다.
+Addfox `0.2.0`을 릴리스했습니다. 이번 버전의 중심은 구조를 다시 짜는 일이었고, 목표는 세 가지입니다. 의존성을 줄이고, 블랙박스 도구를 직접 만든 구현으로 바꾸고, 확장 개발 경험을 한 단계 올리는 것.
 
-## 의존성 대폭 경량화와 공급망 보안
+## 의존성 축소와 공급망
 
-이번 리팩토링에서 가장 큰 변화 중 하나는 방대한 전이 의존성을 끌어안던 서드파티 패키지를 과감히 제거한 것입니다. 모든 외부 의존성은 잠재적인 공급망 리스크입니다. 폐기, 악의적 인수, 또는 전이 패키지의 하위 호환성이 깨지는 변경 등이 그것입니다. 대규모 서드파티 도구를 집중적인 내장 대체 유틸리티로 교체함으로써 Addfox 사용자의 공격 표면을 크게 줄였습니다.
+이번 변경에서 가장 눈에 띄는 부분은 전이 의존성을 많이 끌고 오던 서드파티 패키지를 걷어낸 것입니다. 외부 의존성은 모두 공급망 위험이 됩니다. 유지가 중단되거나, 탈취되거나, 전이 패키지가 깨지는 업데이트를 내놓을 수 있습니다. 큰 도구를 작은 자체 구현으로 바꾸면서 Addfox 사용자의 공격 표면도 그만큼 줄었습니다.
 
-제거한 의존성은 다음과 같습니다:
+걷어낸 목록은 다음과 같습니다.
 
-- **`web-ext`** (약 586KB + **26개 전이 의존성**) — 완전히 제거.
-- **`chrome-launcher`** — 제거.
-- **`archiver`** (약 40KB + **9개 전이 의존성**) — 내장 대체 zip 유틸리티로 교체.
-- **`cli-table3`** (약 46KB + 1개 전이 의존성) — `@addfox/core`에서 제거.
-- **`chalk`** (약 44KB), **`kolorist`**, **`minimist`** — `create-addfox-app`에서 제거하고 경량 내장 대체 유틸리티로 교체.
+- **`web-ext`**(약 586 KB + **전이 의존성 26개**): 완전히 제거했습니다.
+- **`chrome-launcher`**: 제거했습니다.
+- **`archiver`**(약 40 KB + **전이 의존성 9개**): 자체 zip 구현으로 대체했습니다.
+- **`cli-table3`**(약 46 KB + 전이 의존성 1개): `@addfox/core`에서 제거했습니다.
+- **`chalk`**(약 44 KB), **`kolorist`**, **`minimist`**: `create-addfox-app`에서 제거하고 가벼운 자체 헬퍼로 바꿨습니다.
 
-그 결과 `pnpm-lock.yaml`은 약 **2,156줄** 감소하여 사용자의 설치 속도가 빨라지고, `node_modules`가 작아지며, 최종 사용자의 공급망 리스크도 줄었습니다.
+`pnpm-lock.yaml`은 약 **2,156줄** 줄었고, 설치가 빨라지고 `node_modules`가 작아지고 공급망 위험도 낮아졌습니다.
 
 ### 전후 비교: 서드파티 런타임 의존성
 
-| 패키지 | 0.1.1 서드파티 의존성 | 0.2.0 서드파티 의존성 |
+| 패키지 | 0.1.1의 서드파티 의존성 | 0.2.0의 서드파티 의존성 |
 |---|---|---|
-| `@addfox/cli` | `archiver` | *（없음）* |
+| `@addfox/cli` | `archiver` | *(없음)* |
 | `@addfox/core` | `cli-table3`, `jiti` | `jiti` |
 | `create-addfox-app` | `chalk`, `kolorist`, `minimist`, `prompts` | `prompts` |
-| `@addfox/rsbuild-plugin-extension-hmr` | `chrome-launcher`, `web-ext` | *（없음）* |
-| `@addfox/launcher` | *N/A（신규 패키지）* | *（없음）* |
-| `@addfox/common` | *（없음）* | *（없음）* |
-| `@addfox/pkg-manager` | *（없음）* | *（없음）* |
+| `@addfox/rsbuild-plugin-extension-hmr` | `chrome-launcher`, `web-ext` | *(없음)* |
+| `@addfox/launcher` | *N/A (신규 패키지)* | *(없음)* |
+| `@addfox/common` | *(없음)* | *(없음)* |
+| `@addfox/pkg-manager` | *(없음)* | *(없음)* |
 | `@addfox/utils` | `@addfox/common` | `@addfox/common` |
 | `rsbuild-plugin-extension-entry` | `@addfox/core` | `@addfox/core` |
 | `rsbuild-plugin-extension-manifest` | `@addfox/core` | `@addfox/core` |
 | `rsbuild-plugin-extension-monitor` | `@addfox/common`, `@addfox/core` | `@addfox/common`, `@addfox/core` |
 
-**남아있는 것은 무엇인가?** 성숙하고 극도로 작은 서드파티 런타임 의존성은 단 2개뿐입니다:
+**남은 것은 무엇인가.** 서드파티 런타임 의존성은 두 개뿐입니다. 둘 다 작고 안정적입니다.
 
-- **`jiti`** — 경량 TypeScript 설정 로더 (약 50KB, 전이 의존성 제로).
-- **`prompts`** — 최소한의 CLI 프롬프트 라이브러리 (약 30KB, 전이 의존성 제로).
+- **`jiti`**: 가벼운 TypeScript 설정 로더(약 50 KB, 전이 의존성 없음).
+- **`prompts`**: 최소한의 CLI 프롬프트 라이브러리(약 30 KB, 전이 의존성 없음).
 
-나머지는 모두 내장 모듈 (`@addfox/*`)이거나 빌드 툴체인에 의해 처리됩니다 (`@rspack/core`는 개발 의존성).
+나머지는 내부 모듈(`@addfox/*`)이거나 빌드 툴체인이 처리합니다(`@rspack/core`는 개발 의존성).
 
-## `@addfox/launcher` 소개
+## `@addfox/launcher` 도입
 
-기존에는 Firefox 개발에 `web-ext run`에 의존했는데, 이는 강력하지만 의존성이 많은 도구였습니다. 우리는 **`@addfox/launcher`**를 처음부터 구축했습니다:
+지금까지 Firefox 개발은 `web-ext run`에 의존했습니다. 기능은 충분하지만 의존이 무거운 도구입니다. 이를 **`@addfox/launcher`**로 새로 만들었습니다.
 
-- **런타임 의존성 제로**.
-- **Chromium 계열** (Chrome, Edge 등)과 **Gecko 계열** (Firefox, Zen 등)을 통합 지원.
-- Firefox HMR은 이제 **RDP 프로토콜**을 통해 임시 부가 기능을 직접 다시 로드하므로, `web-ext`의 복잡한 프로세스 관리가 필요 없습니다.
-- `web-ext.d.ts`, `web-ext-logger.d.ts`, `web-ext-console-stream-hook.ts` 등의 호환 파일 제거.
+- 런타임 의존성 없음.
+- **Chromium 계열**(Chrome, Edge 등)과 **Gecko 계열**(Firefox, Zen 등)을 모두 다룹니다.
+- Firefox의 HMR은 **RDP 프로토콜**로 임시 애드온을 직접 리로드하므로 `web-ext`의 프로세스 관리가 필요 없어졌습니다.
+- `web-ext.d.ts`, `web-ext-logger.d.ts`, `web-ext-console-stream-hook.ts` 같은 호환 파일은 삭제했습니다.
 
-이제 개발 서버가 더 빠르게 시작되고, 디버깅이 쉬워지며, 완전히 우리의 통제 아래 있습니다.
+개발 서버가 빨리 뜨고, 디버깅이 쉬워지고, 경로 전체가 직접 관리 범위에 들어왔습니다.
 
-## HMR 플러그인 리팩토링
+## HMR 플러그인 재작성
 
-`@addfox/rsbuild-plugin-extension-hmr` 패키지에서 가장 큰 코드 감소가 이루어졌습니다:
+`@addfox/rsbuild-plugin-extension-hmr`는 코드가 가장 많이 줄어든 패키지입니다.
 
-- `web-ext`를 제거한 후 `launcher.ts`와 `runner.ts`가 대폭 간소화되었습니다.
-- 확장 프로그램 관리자가 프로필 디렉터리와 리로드 로직을 더 깔끔하게 처리합니다.
-- 키보드 리로드와 WebSocket 서버 경로도 최적화되었습니다.
+- `web-ext`를 걷어내면서 `launcher.ts`와 `runner.ts`가 크게 단순해졌습니다.
+- 확장 관리자는 프로필 디렉토리와 리로드 로직을 더 깔끔하게 다룹니다.
+- 키보드 리로드와 WebSocket 서버 경로도 정리했습니다.
 
-전체적으로 워크스페이스 diff는 약 **50개 파일 변경**, **순 감소 약 1,641줄**의 코드입니다. 유지보수 부담이 줄고, 엣지 케이스가 줄며, 신뢰성이 높아졌습니다.
+워크스페이스 전체로는 약 **50개 파일**이 바뀌고 **순감 약 1,641줄**입니다. 관리할 코드가 줄고, 예외 상황도 줄고, 결과적으로 신뢰성이 올라갔습니다.
 
-## 테스트 커버리지 강화
+## 테스트 보강
 
-코드를 삭제하는 데만 집중한 것이 아니라 품질에도 투자했습니다:
+코드를 줄인 것과 별개로 테스트도 추가했습니다.
 
-- `rsbuild-plugin-extension-entry`: 테스트 +260줄
-- `rsbuild-plugin-extension-hmr`: 테스트 +114줄
-- `rsbuild-plugin-extension-manifest`: 테스트 +101줄
-- `rsbuild-plugin-extension-monitor`: 테스트 +112줄
+- `rsbuild-plugin-extension-entry`: +260줄
+- `rsbuild-plugin-extension-hmr`: +114줄
+- `rsbuild-plugin-extension-manifest`: +101줄
+- `rsbuild-plugin-extension-monitor`: +112줄
 
-## 정식 릴리즈
+## 릴리스
 
-위에서 설명한 아키텍처 리팩토링과 의존성 경량화는 `0.2.0` 버전으로 정식 릴리즈되었습니다. 업그레이드해 보시고 Addfox를 사용해 주셔서 감사합니다!
+위 변경은 모두 `0.2.0`에 포함되어 있습니다.

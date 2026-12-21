@@ -164,4 +164,4 @@ export default defineConfig({
 
 ## 관련 설정
 
-- [`plugins`](/config/plugins) - Rsbuild 플러그인 구성
+- [`plugins`](/ko/config/plugins) - Rsbuild 플러그인 구성

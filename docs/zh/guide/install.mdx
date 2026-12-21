@@ -1,10 +1,31 @@
-import { Tab, Tabs, TabLabelPnpm, TabLabelNpm, TabLabelYarn, TabLabelBun } from '@rspress/core/theme';
+import { Tab, Tabs, TabLabelPnpm, TabLabelNpm, TabLabelYarn, TabLabelBun, AgentInstallPrompt } from '@rspress/core/theme';
 
 # 安装
 
-## 方式一：脚手架创建（推荐）
+## 方式一：让 AI Agent 安装并配置（推荐）
 
-使用官方脚手架快速创建项目，自动配置好开发环境：
+把示例改成你的需求，选好技术栈，再将提示词复制给编程 Agent，让它实现功能并在浏览器中验证。
+
+<AgentInstallPrompt showHeader={false} />
+
+<details>
+<summary>查看默认纯文本 Prompt（供 AI / llms.txt 直接读取）</summary>
+
+```text
+请用 Addfox 实现并实测一个浏览器扩展。我的需求是
+
+做一个稍后阅读扩展。在弹窗中一键保存当前标签页的标题和网址，同一网址不重复收藏。支持删除，关闭再打开弹窗后仍能看到已保存的内容。
+
+1. 若 `my-extension` 目录不存在，运行 `npx addfox@latest create my-extension --framework react --language ts --style none --unit --skills` 和 `npm install`，后续都在 `my-extension` 中操作。不要覆盖已有项目。脚手架已自动生成 AGENTS.md、.mcp.json 和官方 Skills。
+2. 阅读 AGENTS.md 并遵循已安装的 addfox-best-practices Skill。在后台启动 `npx addfox dev --mcp`，通过 .mcp.json（或 .addfox/session.json 中的 mcpUrl）连接 MCP；若端口变化，运行 `npx addfox mcp init` 后重连。不要输出 sessionToken。
+3. 以最少权限实现完整功能，用 Addfox MCP 闭环在浏览器中验证，补充测试并运行 `npx addfox test` 和 `npx addfox build --no-open`。发现问题就修复并复测（MCP 不可用时改用 `npx addfox logs --follow --all --json`）。最后说明如何试用、哪些检查已通过、哪些尚未验证。
+```
+
+</details>
+
+## 方式二：用脚手架创建
+
+脚手架会为你准备好项目和开发环境，并自动生成 `AGENTS.md` 与 `.mcp.json`：
 
 <Tabs>
   <Tab label={<TabLabelPnpm />}>
@@ -37,37 +58,37 @@ bunx addfox@latest create
   </Tab>
 </Tabs>
 
-### 交互式安装流程
+### 交互过程
 
-脚手架会引导你完成以下步骤：
+脚手架会依次问你：
 
-1. **项目名称** — 输入项目目录名（默认：`my-extension`）
-2. **框架选择** — 选择你偏好的前端框架：
+1. **项目名称**：项目目录名，默认 `my-extension`
+2. **框架**：从下面这些里选
    - Vanilla
    - Vue
    - React
    - Preact
    - Svelte
    - Solid
-3. **样式引擎** — 选择样式方案：`none` / `tailwindcss` / `unocss` / `less` / `sass`
-4. **语言选择** — 选择 TypeScript 或 JavaScript
-5. **包管理器** — 选择 pnpm、npm、yarn 或 bun
-6. **入口选择** — 选择需要包含的扩展入口：
+3. **样式方案**：`none` / `tailwindcss` / `unocss` / `less` / `sass`
+4. **语言**：TypeScript 或 JavaScript
+5. **包管理器**：pnpm、npm、yarn 或 bun
+6. **入口**：要包含哪些扩展入口
    - Background（Service Worker / 后台脚本）
    - Content Script（内容脚本）
    - Popup（弹窗页面）
    - Options Page（选项页面）
    - Side Panel（侧边栏）
    - DevTools（开发者工具）
-7. **测试能力（可选）** — 选择是否初始化：
+7. **测试（可选）**：是否初始化测试
    - Unit（rstest）
    - E2E（rstest + Playwright）
-8. **Rsdoctor（可选）** — 选择是否安装 `@rsdoctor/rspack-plugin`
-9. **安装 Skills** — 选择是否为项目安装 addfox skills
+8. **Rsdoctor（可选）**：是否安装 `@rsdoctor/rspack-plugin`
+9. **Skills**：是否为项目安装 addfox skills
 
 ### 脚手架选项
 
-你也可以通过参数跳过部分交互（以最新 `create-addfox-app` 为准）：
+也可以用参数跳过部分交互（以最新的 `create-addfox-app` 为准）：
 
 ```bash
 addfox create [项目名] [选项]
@@ -82,12 +103,13 @@ addfox create [项目名] [选项]
 | `--unit` | 添加 Unit 测试初始化（rstest） |
 | `--e2e` | 添加 E2E 测试初始化（rstest + Playwright） |
 | `--rsdoctor` | 安装 `@rsdoctor/rspack-plugin`（后续配合 `--report` 使用） |
+| `--skills` | 安装官方 Addfox Skills（`addfox/skills`） |
 | `--help` | 显示帮助信息 |
 | `--version` | 显示版本号 |
 
 > 注意：`--style`、`--unit`、`--e2e`、`--rsdoctor` 主要用于你同时传入 `--framework` 与 `--language` 的非交互场景。
 
-**示例：**
+示例：
 
 ```bash
 # 创建 React + TypeScript 项目
@@ -108,9 +130,9 @@ pnpm install
 pnpm dev
 ```
 
-## 方式二：手动集成到现有项目
+## 方式三：手动集成到现有项目
 
-如果你已有项目，可以手动集成 Addfox：
+已有项目的话，按下面几步接进来：
 
 ### 1. 安装依赖
 
@@ -236,7 +258,7 @@ bun run build
   </Tab>
 </Tabs>
 
-不指定时默认为 Chrome。
+不指定时默认按 Chromium 处理（`chromium`）。
 
 ## 完整配置示例
 
@@ -257,6 +279,6 @@ export default defineConfig({
 
 ## 下一步
 
-- [目录结构](/guide/app-dir) — 了解项目文件组织方式
-- [入口配置](/guide/entry/concept) — 学习如何配置扩展入口
-- [Manifest 配置](/config/manifest) — 查看完整的 manifest 配置选项
+- [目录结构](/zh/guide/app-dir)：项目文件怎么组织
+- [入口概念](/zh/guide/entry/concept)：怎么配置扩展入口
+- [Manifest 配置](/zh/config/manifest)：完整的 manifest 配置项

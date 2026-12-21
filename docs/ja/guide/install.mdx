@@ -1,10 +1,31 @@
-import { Tab, Tabs, TabLabelPnpm, TabLabelNpm, TabLabelYarn, TabLabelBun } from '@rspress/core/theme';
+import { Tab, Tabs, TabLabelPnpm, TabLabelNpm, TabLabelYarn, TabLabelBun, AgentInstallPrompt } from '@rspress/core/theme';
 
 # インストール
 
-## 方法1：Scaffold で作成（推奨）
+## 方法1：AI Agent にインストールしてもらう（推奨）
 
-公式の scaffold を使用してプロジェクトを素早く作成し、開発環境を自動的に構成します：
+例を編集して技術構成を選び、プロンプトをコーディングエージェントに貼り付けると、拡張機能を実装してブラウザで検証します。
+
+<AgentInstallPrompt showHeader={false} />
+
+<details>
+<summary>既定のプレーンテキスト Prompt（AI / llms.txt がそのまま読めます）</summary>
+
+```text
+次の要件を満たすブラウザ拡張機能を Addfox で実装し、実際にテストしてください。
+
+後で読むリストを作る。ポップアップからワンクリックで現在のタブのタイトルと URL を保存する。同じ URL は重複させず、削除もでき、開き直してもリストを保持する。
+
+1. `my-extension` がなければ `npx addfox@latest create my-extension --framework react --language ts --style none --unit --skills` と `npm install` を実行し、以降は `my-extension` で作業してください。既存プロジェクトは上書きしないでください。AGENTS.md、.mcp.json、公式 Skills は雛形が自動生成します。
+2. AGENTS.md を読み、インストール済みの addfox-best-practices Skill に従ってください。`npx addfox dev --mcp` をバックグラウンドで起動し、.mcp.json（または .addfox/session.json の mcpUrl）で MCP に接続します。ポートが変わった場合は `npx addfox mcp init` を実行して再接続してください。sessionToken は公開しないでください。
+3. 最小限の権限で機能を実装し、Addfox MCP のループでブラウザ検証し、テストを追加して `npx addfox test` と `npx addfox build --no-open` を実行してください。問題があれば修正して再テストします（MCP が使えない場合は `npx addfox logs --follow --all --json` を使用）。試し方、確認結果、未検証の項目を報告してください。
+```
+
+</details>
+
+## 方法2：Scaffold で作成
+
+公式の scaffold を使用してプロジェクトを素早く作成し、開発環境を自動的に構成します（`AGENTS.md` と `.mcp.json` も自動生成されます）：
 
 <Tabs>
   <Tab label={<TabLabelPnpm />}>
@@ -41,15 +62,51 @@ bunx addfox@latest create
 
 Scaffold は以下のステップをガイドします：
 
-1. **プロジェクト名** — プロジェクトディレクトリ名を入力（デフォルト：`my-extension`）
-2. **フレームワーク選択** — 好みのフロントエンドフレームワークを選択：Vanilla / Vue / React / Preact / Svelte / Solid
-3. **スタイルエンジン** — スタイル方案を選択：`none` / `tailwindcss` / `unocss` / `less` / `sass`
-4. **言語選択** — TypeScript または JavaScript を選択
-5. **パッケージマネージャー** — pnpm、npm、yarn、bun のいずれかを選択
-6. **エントリ選択** — 含める拡張エントリを選択：Background / Content Script / Popup / Options Page / Side Panel / DevTools
-7. **テスト機能（オプション）** — Unit（rstest）または E2E（rstest + Playwright）を初期化するかどうかを選択
-8. **Rsdoctor（オプション）** — `@rsdoctor/rspack-plugin` をインストールするかどうかを選択
-9. **Skills のインストール** — プロジェクトに addfox skills をインストールするかどうかを選択
+1. **プロジェクト名**：プロジェクトディレクトリ名（既定は `my-extension`）
+2. **フレームワーク**：Vanilla / Vue / React / Preact / Svelte / Solid から選択
+3. **スタイルエンジン**：`none` / `tailwindcss` / `unocss` / `less` / `sass`
+4. **言語**：TypeScript または JavaScript
+5. **パッケージマネージャー**：pnpm、npm、yarn、bun
+6. **エントリー**：含めるエントリーを選択（Background / Content Script / Popup / Options Page / Side Panel / DevTools）
+7. **テスト（任意）**：Unit（rstest）または E2E（rstest + Playwright）を初期化するか
+8. **Rsdoctor（任意）**：`@rsdoctor/rspack-plugin` を入れるか
+9. **Skills**：プロジェクトに addfox skills を入れるか
+
+### スキャフォールドのオプション
+
+引数で一部の対話を飛ばせます（最新の `create-addfox-app` に準拠）。
+
+```bash
+addfox create [プロジェクト名] [オプション]
+```
+
+| オプション | 説明 |
+|------|------|
+| `[プロジェクト名]` | プロジェクトディレクトリ名（既定：`my-extension`） |
+| `--framework <name>` | フレームワークを指定：`vanilla` \| `vue` \| `react` \| `preact` \| `svelte` \| `solid` |
+| `--language <lang>` | 言語を指定：`ts` \| `js` |
+| `--style <name>` | スタイルエンジンを指定：`none` \| `tailwindcss` \| `unocss` \| `less` \| `sass`（既定：`tailwindcss`） |
+| `--unit` | Unit テスト（rstest）の初期化を追加 |
+| `--e2e` | E2E テスト（rstest + Playwright）の初期化を追加 |
+| `--rsdoctor` | `@rsdoctor/rspack-plugin` をインストール（あとで `--report` と組み合わせます） |
+| `--skills` | 公式 Addfox Skills（`addfox/skills`）をインストール |
+| `--help` | ヘルプを表示 |
+| `--version` | バージョンを表示 |
+
+> 補足：`--style`、`--unit`、`--e2e`、`--rsdoctor` は、`--framework` と `--language` を同時に渡す非対話の場面で使います。
+
+例：
+
+```bash
+# React + TypeScript のプロジェクトを作成
+pnpm dlx addfox@latest create my-extension --framework react --language ts
+
+# Vue + JavaScript + UnoCSS で作成し、ユニットテストも初期化
+npx addfox@latest create my-vue-ext --framework vue --language js --style unocss --unit
+
+# Solid + TypeScript で作成し、E2E と Rsdoctor を有効化
+pnpm dlx addfox@latest create my-solid-ext --framework solid --language ts --e2e --rsdoctor
+```
 
 作成完了後、CLI は次のステップを表示します：
 
@@ -59,7 +116,7 @@ pnpm install
 pnpm dev
 ```
 
-## 方法2：既存プロジェクトへの手動統合
+## 方法3：既存プロジェクトへの手動統合
 
 ### 1. 依存関係のインストール
 
@@ -171,6 +228,6 @@ export default defineConfig({
 
 ## 次のステップ
 
-- [ディレクトリ構造](/ja/guide/app-dir) — プロジェクトファイルの構成方法を理解する
-- [エントリ設定](/ja/guide/entry/concept) — 拡張エントリの設定方法を学ぶ
-- [Manifest 設定](/ja/config/manifest) — 完全な manifest 設定オプションを確認
+- [ディレクトリ構造](/ja/guide/app-dir)：プロジェクトファイルの構成方法を理解する
+- [エントリ設定](/ja/guide/entry/concept)：拡張エントリの設定方法を学ぶ
+- [Manifest 設定](/ja/config/manifest)：完全な manifest 設定オプションを確認

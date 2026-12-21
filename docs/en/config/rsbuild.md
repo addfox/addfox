@@ -1,15 +1,17 @@
 # rsbuild
 
-`rsbuild` **overrides or extends Rsbuild config** (similar to Vite's `build.rollupOptions`, `esbuild`, etc.). It supports **object** (deep-merged with base) or **function** (full control, with `helpers.merge` for deep merge).
+`rsbuild` overrides or extends the Rsbuild config. It takes an object (deep-merged into the base) or a function (full control, with `helpers.merge`).
 
 ## Type and default
 
 - **Type**: `RsbuildConfig | ((base: RsbuildConfig, helpers?: RsbuildConfigHelpers) => RsbuildConfig | Promise<RsbuildConfig>) | undefined`
-- **Default**: Omitted → only framework base config (entry, HTML, output, manifest write are set by built-in plugins).
+- **Default**: omitted, so only the framework base config applies. Entry, HTML, output, and manifest writing are set by built-in plugins.
 
-## Object form: deep merge
+## Configuration forms
 
-An object is **deep-merged** with the framework base. Use for adding or overriding fields (e.g. `source.define`, `resolve.alias`).
+### Object form: deep merge
+
+An object is deep-merged with the framework base. Use it to add or override fields.
 
 ```ts
 // addfox.config.ts
@@ -18,57 +20,155 @@ import { defineConfig } from "addfox";
 export default defineConfig({
   rsbuild: {
     source: {
-      define: { __APP_NAME__: JSON.stringify("my-ext") },
+      alias: {
+        "@": "./app",
+      },
     },
-    resolve: {
-      alias: { "@": "/src" },
+    output: {
+      distPath: {
+        root: "./dist",
+      },
     },
   },
 });
 ```
 
-## Function form: full control
+### Function form: full control
 
-A function receives `(base, helpers)`:
-- **base**: Framework-generated Rsbuild config.
-- **helpers.merge(base, overrides)**: Deep-merge overrides into base and return.
+A function receives `(base, helpers)` and returns the final config:
 
-Use when you need env, async logic, or complex conditions.
+- **base**: the config the framework generated
+- **helpers.merge(base, overrides)**: deep-merges overrides into base and returns it
+
+Use it when you need environment checks, async work, or complex conditions.
 
 ```ts
+// addfox.config.ts
+import { defineConfig } from "addfox";
+
 export default defineConfig({
-  rsbuild(base, helpers) {
-    return helpers!.merge(base, {
-      source: { define: { __ENV__: JSON.stringify(process.env.NODE_ENV) } },
+  rsbuild: (base, helpers) => {
+    // Deep-merge instead of replacing the base config
+    return helpers.merge(base, {
+      source: {
+        alias: {
+          "@": "./app",
+        },
+      },
     });
   },
 });
 ```
 
-Async:
+## Common settings
+
+### Path aliases
 
 ```ts
 export default defineConfig({
-  async rsbuild(base, helpers) {
-    const overrides = await loadSomeConfig();
-    return helpers!.merge(base, overrides);
+  rsbuild: {
+    source: {
+      alias: {
+        "@": "./app",
+        "@/components": "./app/components",
+        "@/utils": "./app/utils",
+      },
+    },
   },
 });
 ```
 
-## Common use cases
+Then import through the alias:
 
-| Need | Example |
-|------|---------|
-| **define** | `rsbuild: { source: { define: { __BUILD_TIME__: JSON.stringify(Date.now()) } } }` |
-| **alias** | `rsbuild: { resolve: { alias: { "@": "/src" } } }` |
-| **Extra plugins** | In function form: `base.plugins = [...(base.plugins ?? []), myPlugin()]` or merge |
-| **output** | Prefer merging in function form so you don't override framework `distPath`, `assetPrefix`, etc. |
+```ts
+import { Button } from "@/components/Button";
+import { formatDate } from "@/utils/date";
+```
+
+### Global constants
+
+```ts
+export default defineConfig({
+  rsbuild: {
+    source: {
+      define: {
+        __VERSION__: JSON.stringify(process.env.npm_package_version),
+        __DEV__: JSON.stringify(process.env.NODE_ENV === "development"),
+      },
+    },
+  },
+});
+```
+
+### CSS
+
+```ts
+export default defineConfig({
+  rsbuild: {
+    css: {
+      modules: {
+        localIdentName: "[local]--[hash:base64:5]",
+      },
+    },
+  },
+});
+```
+
+### Dev server
+
+```ts
+export default defineConfig({
+  rsbuild: {
+    server: {
+      port: 3000,
+    },
+  },
+});
+```
+
+## Full example
+
+```ts
+import { defineConfig } from "addfox";
+import { pluginReact } from "@rsbuild/plugin-react";
+
+export default defineConfig({
+  plugins: [pluginReact()],
+  rsbuild: {
+    source: {
+      alias: {
+        "@": "./app",
+      },
+      define: {
+        __VERSION__: JSON.stringify("1.0.0"),
+      },
+    },
+    output: {
+      polyfill: "usage",
+    },
+    performance: {
+      chunkSplit: {
+        strategy: "split-by-experience",
+      },
+    },
+  },
+});
+```
 
 ## Notes
 
-- The framework sets `output.distPath`, `output.cleanDistPath`, `output.assetPrefix`, and entry output filenames. Overriding `output` in rsbuild can break manifest paths; prefer incremental merge.
+- An object is deep-merged into the base config.
+- A function replaces the config entirely unless you merge, so handle the merge yourself.
+- Prefer `helpers.merge` so the framework defaults survive.
+- The framework sets `output.distPath`, `output.cleanDistPath`, `output.assetPrefix`, and entry output filenames. Overriding `output` wholesale can break manifest paths.
 
 ## Related
 
-- [plugins](/config/plugins).
+- [plugins](/config/plugins): Rsbuild plugin config.
+- [Rsbuild config docs](https://rsbuild.dev/config/) and the [plugin list](https://rsbuild.dev/plugins/list).
+
+## Related config
+
+- [`plugins`](/config/plugins): framework plugin config.
+- [`rsbuild`](/config/rsbuild): this config field.
+- [`entry`](/config/entry), [`manifest`](/config/manifest): the framework-managed parts.

@@ -1,0 +1,109 @@
+import { AgentInstallPrompt } from '@rspress/core/theme';
+
+# Introduction
+
+**Addfox** is a browser extension development framework built on [Rsbuild](https://rsbuild.dev). It lets you develop and build Chrome and Firefox extensions from a single project.
+
+![Addfox Architecture](/addfox-architecture.png)
+
+## Why Addfox
+
+Extensions are built with ordinary HTML, JavaScript, and CSS, so getting started isn't the hard part. The hard part is everything around them: hot reload, error debugging, and wiring in a frontend framework.
+
+Addfox fills in those gaps. Because more people now write extensions with AI, it also prepares the context an AI agent needs:
+
+- **AI-friendly project structure**: generates `llms.txt`, `meta.md`, and other structured docs so an assistant can see how the project is wired
+- **Errors in the terminal**: dev-time errors print straight to your terminal instead of browser DevTools, so you can hand them to Ask AI from any editor
+- **Skills support**: a reusable skill library (for example migrate-to-addfox and addfox-debugging) that teaches an agent how Addfox expects code to be migrated and debugged
+- **Few code constraints**: no imposed way to organize files, so AI-generated code drops in as-is
+
+## Features
+
+### For developers
+
+| Feature | Description |
+|---------|-------------|
+| **Fast HMR** | A dedicated Reloader drives extension updates, so both content_script and background hot-update |
+| **Multiple browsers** | Supports mainstream Chromium-based browsers and Firefox, and finds each browser's default install path to launch it without configuration |
+| **Framework agnostic** | Vanilla, Vue, React, Preact, Svelte, or Solid: pick what you already use |
+| **Content UI** | Built-in `defineContentUI`, `defineShadowContentUI`, and `defineIframeContentUI` in `@addfox/utils` for Iframe, Shadow DOM, or inline UI |
+| **Rstack ecosystem** | Built-in support for Rsdoctor and Rstest for bundle analysis and unit/e2e tests |
+| **Zip output** | Every build also produces a zip of the extension for distribution |
+
+### For AI
+
+| Feature | Description |
+|---------|-------------|
+| **llms.txt and markdown metadata** | Plugin information, error details, and prompts that an AI agent can read |
+| **Unified runtime event bus** | Dev records console, errors, and failed requests to `.addfox/logs.ndjson` (`addfox logs --json`); `--debug` adds AI-ready terminal blocks and `.addfox/error.md` |
+| **Local MCP + CDP** | Token-authenticated tools (`get_session`, `query_events`, `inspect_extension`, `control_extension`, `query_extension_docs`) plus CDP for real browser checks |
+
+## Core concepts
+
+A few common extension chores are handled for you:
+
+- **Entry auto-discovery**: drop files in the conventional place, no entry config needed
+- **Manifest handling**: built paths are injected automatically
+- **Auto reload in dev**: a WebSocket watches for build completion and refreshes the extension
+
+## Compared to other solutions
+
+Several mature frameworks already cover this ground. WXT puts Vite behind a well-built plugin system and convention-based setup; Plasmo offers cloud integration and a batteries-included experience; Extension.js is deliberately minimal and works well for prototypes. Side by side:
+
+| Solution | Build tool | Version | Dev experience | Flexibility |
+|----------|------------|---------|----------------|-------------|
+| Hand-rolled Webpack/Vite | Your own setup | - | HMR is manual | Fully controllable |
+| Plasmo | Parcel | latest | Works out of the box | Convention-based, cloud features |
+| WXT | Vite | ^0.20.18 | Works out of the box | Convention-based, rich plugin ecosystem |
+| Extension.js | Rspack | latest | Works out of the box | Zero config, minimal setup |
+| **Addfox** | **Rsbuild 2.3.8** | **0.2.10** | **Works out of the box** | **Few conventions + AI-native** |
+
+Where Addfox differs:
+
+- **Faster cold start and HMR**: Rsbuild underneath, so dev startup and rebuilds beat Vite- and Parcel-based setups
+- **Built for AI-assisted work**: `llms.txt`, structured error output, and Skills support
+- **Very few conventions**: no enforced file layout and no custom API of its own
+- **Framework agnostic in practice**: no wrapper components or adapters, so any UI framework works directly
+
+## Quick start
+
+### Let an AI agent set it up
+
+<AgentInstallPrompt showHeader={false} />
+
+<details>
+<summary>Default plain-text prompt (readable by AI / llms.txt)</summary>
+
+```text
+Build and test a working Addfox browser extension for this goal.
+
+Build a reading list. In the popup, save the current tab’s title and URL in one click. Avoid duplicates, let me remove items and keep the list when I reopen the popup.
+
+1. If `my-extension` is new, run `npx addfox@latest create my-extension --framework react --language ts --style none --unit --skills` and `npm install`, then work inside `my-extension`. Never overwrite an existing project. The scaffold already generates AGENTS.md, .mcp.json, and official Skills.
+2. Read AGENTS.md and follow the installed addfox-best-practices skill. Start `npx addfox dev --mcp` in the background and connect via .mcp.json (or mcpUrl in .addfox/session.json). If the MCP port changed, run `npx addfox mcp init` and reload the MCP connection. Keep sessionToken private.
+3. Implement the complete flow with minimal permissions, verify it in the browser using the Addfox MCP loop, add tests, and run `npx addfox test` and `npx addfox build --no-open`. Fix any errors and retest (if MCP is unavailable, use `npx addfox logs --follow --all --json`). Report how to try it, what passed, and what remains unverified.
+```
+
+</details>
+
+### Or scaffold by hand
+
+```bash
+# Create the project
+npx addfox@latest create
+# or: pnpm dlx addfox@latest create
+
+# Move into it
+cd my-extension
+
+# Start the dev server
+pnpm dev
+```
+
+Edit `app/popup/index.tsx` and the extension reloads on save.
+
+## Next steps
+
+- [Installation](/guide/install): full project setup
+- [App directory](/guide/app-dir): how a project is organized
+- [Config reference](/config/manifest): every config option

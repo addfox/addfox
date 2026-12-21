@@ -1,5 +1,17 @@
 # @addfox/rsbuild-plugin-vue
 
+## 0.2.7
+
+### Patch Changes
+
+- feat: upgrade Rstack (Rsbuild 2.3.8, Rspack 2.3.6, Rslib 1.1.1, Rstest 0.12.6), terminal loading indicator, and dev/build performance optimizations
+
+  - Upgrade Rstack toolchain to Rsbuild 2.3.8 (enabling Rspack 2.3.6 `experiments.newCache` by default), Rslib 1.1.1, and Rstest 0.12.6
+  - Add terminal loading spinner (`@addfox/common`) integrated into dev first-compile, production build, and browser launch
+  - Scope HMR `api.transform` to exact reload-manager entry paths in Rust so non-entry project files and `node_modules` skip N-API JS transform crossings
+  - Track `addfox.config.*` in `buildCache.buildDependencies` and include private background env, `debug`, and `hotReload` in `cacheDigest`
+  - Skip redundant `manifest.json` disk writes during dev rebuilds when content is unchanged
+
 ## 0.2.6
 
 ### Patch Changes

@@ -4,8 +4,7 @@ title: Framework support
 
 # Framework Support
 
-Addfox supports mainstream frontend frameworks and provides dedicated examples and guidance.
-Choose your stack below:
+Addfox works with the main frontend frameworks. Each page below covers setup and examples for one of them. Pick the one you're using:
 
 - [React](/guide/framework/react)
 - [Vue](/guide/framework/vue)

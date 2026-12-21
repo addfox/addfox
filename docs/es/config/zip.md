@@ -67,5 +67,5 @@ El archivo zip empaquetado se puede usar para:
 
 ## Configuraciones relacionadas
 
-- [`outDir`](/config/out-dir) - Configuración del directorio de salida
-- [guide/zip](/guide/zip) - Guía de empaquetado
+- [`outDir`](/es/config/out-dir) - Configuración del directorio de salida
+- [guide/zip](/es/guide/zip) - Guía de empaquetado

@@ -24,9 +24,9 @@ WebSocket이 리로드 신호 전송
 
 브라우저 확장은 일반 웹 애플리케이션과 다륾며, 코드 변경 후 다음이 필요합니다:
 
-1. **확장 다시 로드** — manifest 변경을 적용하기 위해
-2. **Content Script 다시 주입** — 페이지의 스크립트 업데이트
-3. **Service Worker 재시작** — 백그라운드 스크립트 업데이트
+1. **확장 다시 로드**: manifest 변경을 적용하기 위해
+2. **Content Script 다시 주입**: 페이지의 스크립트 업데이트
+3. **Service Worker 재시작**: 백그라운드 스크립트 업데이트
 
 브라우저 자체는 이를 자동으로 처리하지 않으므로 Addfox는 이 프로세스를 자동화하기 위해 리로드 관리자를 제공합니다.
 
@@ -69,8 +69,8 @@ bun run dev
 
 리로드 관리자는 주 확장과 함께 로드되는 **보조 확장**입니다:
 
-1. 주 확장 — 개발 중인 확장
-2. 리로드 관리자 확장 — WebSocket을 수신하고 주 확장을 제어
+1. 주 확장: 개발 중인 확장
+2. 리로드 관리자 확장: WebSocket을 수신하고 주 확장을 제어
 
 리로드 관리자 확장:
 - 개발 모드에서 자동으로 설치
@@ -115,5 +115,5 @@ export default defineConfig({
 
 ## 관련 설정
 
-- [`hotReload`](/config/hot-reload) - 핫 리로드 구성
-- [guide/hmr](/guide/hmr) - 핫 업데이트 가이드
+- [`hotReload`](/ko/config/hot-reload) - 핫 리로드 구성
+- [guide/hmr](/ko/guide/hmr) - 핫 업데이트 가이드

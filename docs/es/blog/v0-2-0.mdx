@@ -1,5 +1,5 @@
 ---
-description: 'Un análisis profundo de la última refactorización de arquitectura, incluyendo el nuevo @addfox/launcher, reducción de dependencias, mitigación de riesgos en la cadena de suministro y mejoras de rendimiento.'
+description: 'Análisis de la reestructuración de la arquitectura en 0.2.0: nuevo @addfox/launcher, menos dependencias, menos riesgo en la cadena de suministro y mejor rendimiento.'
 date: 2026-05-25 12:00:00
 sidebar: false
 authors:
@@ -10,37 +10,37 @@ authors:
 
 import { BlogAuthors } from '@theme';
 
-# Addfox 0.2.0: Refactorización de Arquitectura y Reducción de Dependencias
+# Addfox 0.2.0: reestructuración de la arquitectura y menos dependencias
 
 _25 de mayo de 2026_
 
 <BlogAuthors />
 
-Nos complace compartir los últimos avances del framework Addfox. La versión `0.2.0` ya está oficialmente lanzada, un lanzamiento importante que incluye una refactorización arquitectónica. Esta actualización se centra en tres objetivos principales: **reducir dependencias**, **reemplazar herramientas de caja negra con alternativas integradas** y **mejorar la experiencia del desarrollador** para el desarrollo de extensiones de navegador.
+Ya está disponible Addfox `0.2.0`. Lo principal de esta versión es una reescritura de la arquitectura con tres objetivos: menos dependencias, implementaciones propias en lugar de cajas negras y una mejor experiencia al desarrollar extensiones.
 
-## Reducción de Dependencias y Seguridad en la Cadena de Suministro
+## Menos dependencias y cadena de suministro
 
-Uno de los cambios más impactantes de esta refactorización es la eliminación agresiva de dependencias de terceros que arrastraban grandes árboles transitivos. Cada dependencia externa es un riesgo potencial en la cadena de suministro, ya sea por obsolescencia, toma de control maliciosa o cambios disruptivos en paquetes transitivos. Al reemplazar grandes herramientas de terceros con utilidades integradas enfocadas, hemos reducido drásticamente la superficie de ataque para los usuarios de Addfox.
+El cambio más visible es que hemos quitado paquetes de terceros que arrastraban árboles grandes de dependencias transitivas. Toda dependencia externa es un riesgo: pueden abandonarla, pueden secuestrarla, o un paquete transitivo puede publicar una actualización que rompa algo. Al sustituir herramientas grandes por implementaciones propias y pequeñas, la superficie de ataque para quien usa Addfox se reduce.
 
-Esto es lo que eliminamos:
+Lo que salió:
 
-- **`web-ext`** (~586 KB + **26 dependencias transitivas**) — eliminado por completo.
-- **`chrome-launcher`** — eliminado.
-- **`archiver`** (~40 KB + **9 dependencias transitivas**) — reemplazado por una utilidad zip integrada.
-- **`cli-table3`** (~46 KB + 1 dependencia transitiva) — eliminado de `@addfox/core`.
-- **`chalk`** (~44 KB), **`kolorist`**, **`minimist`** — eliminados de `create-addfox-app` y reemplazados por utilidades ligeras integradas.
+- **`web-ext`** (~586 KB + **26 dependencias transitivas**): eliminado por completo.
+- **`chrome-launcher`**: eliminado.
+- **`archiver`** (~40 KB + **9 dependencias transitivas**): sustituido por una implementación propia de zip.
+- **`cli-table3`** (~46 KB + 1 dependencia transitiva): eliminado de `@addfox/core`.
+- **`chalk`** (~44 KB), **`kolorist`**, **`minimist`**: eliminados de `create-addfox-app` y sustituidos por utilidades propias ligeras.
 
-El resultado: `pnpm-lock.yaml` se redujo en aproximadamente **2.156 líneas**, lo que significa instalaciones más rápidas, `node_modules` más pequeños y menos riesgos en la cadena de suministro para los usuarios finales.
+El `pnpm-lock.yaml` bajó unas **2.156 líneas**: instalación más rápida, `node_modules` más pequeño y menos riesgo en la cadena de suministro.
 
-### Antes vs. Después: Dependencias de Terceros en Tiempo de Ejecución
+### Antes y después: dependencias de terceros en tiempo de ejecución
 
-| Paquete | Dependencias de Terceros (0.1.1) | Dependencias de Terceros (Dev-Launch) |
+| Paquete | Terceros en 0.1.1 | Terceros en 0.2.0 |
 |---|---|---|
 | `@addfox/cli` | `archiver` | *(ninguna)* |
 | `@addfox/core` | `cli-table3`, `jiti` | `jiti` |
 | `create-addfox-app` | `chalk`, `kolorist`, `minimist`, `prompts` | `prompts` |
 | `@addfox/rsbuild-plugin-extension-hmr` | `chrome-launcher`, `web-ext` | *(ninguna)* |
-| `@addfox/launcher` | *N/A (nuevo paquete)* | *(ninguna)* |
+| `@addfox/launcher` | *N/A (paquete nuevo)* | *(ninguna)* |
 | `@addfox/common` | *(ninguna)* | *(ninguna)* |
 | `@addfox/pkg-manager` | *(ninguna)* | *(ninguna)* |
 | `@addfox/utils` | `@addfox/common` | `@addfox/common` |
@@ -48,43 +48,43 @@ El resultado: `pnpm-lock.yaml` se redujo en aproximadamente **2.156 líneas**, l
 | `rsbuild-plugin-extension-manifest` | `@addfox/core` | `@addfox/core` |
 | `rsbuild-plugin-extension-monitor` | `@addfox/common`, `@addfox/core` | `@addfox/common`, `@addfox/core` |
 
-**¿Qué permanece?** Solo dos dependencias de terceros en tiempo de ejecución, maduras y diminutas:
+**¿Qué queda?** Solo dos dependencias de terceros en tiempo de ejecución, ambas pequeñas y maduras:
 
-- **`jiti`** — un cargador de configuración TypeScript ligero (~50 KB, cero dependencias transitivas).
-- **`prompts`** — una biblioteca mínima de prompts CLI (~30 KB, cero dependencias transitivas).
+- **`jiti`**: cargador ligero de configuración TypeScript (~50 KB, sin dependencias transitivas).
+- **`prompts`**: librería mínima de preguntas para CLI (~30 KB, sin dependencias transitivas).
 
-Todo lo demás es interno (`@addfox/*`) o gestionado por la cadena de herramientas de compilación (`@rspack/core` como dependencia de desarrollo).
+El resto son módulos internos (`@addfox/*`) o cosas que resuelve la cadena de build (`@rspack/core` como dependencia de desarrollo).
 
-## Presentación de `@addfox/launcher`
+## Llega `@addfox/launcher`
 
-Anteriormente, el desarrollo en Firefox dependía de `web-ext run`, una herramienta potente pero con muchas dependencias. Hemos construido **`@addfox/launcher`** desde cero:
+Antes, el desarrollo para Firefox dependía de `web-ext run`: capaz, pero con muchas dependencias. Lo hemos sustituido por **`@addfox/launcher`**, escrito desde cero.
 
-- **Cero dependencias en tiempo de ejecución**.
-- Soporte unificado para **Chromium** (Chrome, Edge, etc.) y **Gecko** (Firefox, Zen, etc.).
-- El HMR de Firefox ahora utiliza el **protocolo RDP** para recargar complementos temporales directamente, eliminando la necesidad de la compleja gestión de procesos de `web-ext`.
+- Sin dependencias en tiempo de ejecución.
+- Cubre la familia **Chromium** (Chrome, Edge, etc.) y la familia **Gecko** (Firefox, Zen, etc.).
+- El HMR de Firefox recarga el complemento temporal directamente por **RDP**, así que ya no hace falta la gestión de procesos de `web-ext`.
 - Se eliminaron archivos de compatibilidad como `web-ext.d.ts`, `web-ext-logger.d.ts` y `web-ext-console-stream-hook.ts`.
 
-Esto hace que el servidor de desarrollo se inicie más rápido, sea más fácil de depurar y esté completamente bajo nuestro control.
+El servidor de desarrollo arranca antes, depurar es más simple y todo el recorrido queda bajo nuestro control.
 
-## Refactorización del Plugin HMR
+## Reescritura del plugin de HMR
 
-El paquete `@addfox/rsbuild-plugin-extension-hmr` experimentó la mayor reducción de código:
+`@addfox/rsbuild-plugin-extension-hmr` es el paquete que más código perdió:
 
-- `launcher.ts` y `runner.ts` se simplificaron considerablemente tras eliminar `web-ext`.
-- El administrador de extensiones ahora maneja los directorios de perfiles y la lógica de recarga de forma más limpia.
-- Las rutas de recarga por teclado y el servidor WebSocket se optimizaron.
+- Al quitar `web-ext`, `launcher.ts` y `runner.ts` quedaron mucho más simples.
+- El gestor de extensiones maneja mejor los directorios de perfil y la lógica de recarga.
+- La recarga por teclado y las rutas del servidor WebSocket también se ordenaron.
 
-En general, el diff del workspace muestra cambios en aproximadamente **50 archivos**, con una **reducción neta de ~1.641 líneas** de código: menos código que mantener, menos casos extremos y mayor fiabilidad.
+En todo el workspace cambian unos **50 archivos**, con una **reducción neta de unas 1.641 líneas**. Menos código que mantener, menos casos límite y más fiabilidad.
 
-## Mayor Cobertura de Pruebas
+## Más pruebas
 
-No solo eliminamos código; también invertimos en calidad:
+Además de borrar código, añadimos pruebas:
 
-- `rsbuild-plugin-extension-entry`: +260 líneas de pruebas
-- `rsbuild-plugin-extension-hmr`: +114 líneas de pruebas
-- `rsbuild-plugin-extension-manifest`: +101 líneas de pruebas
-- `rsbuild-plugin-extension-monitor`: +112 líneas de pruebas
+- `rsbuild-plugin-extension-entry`: +260 líneas
+- `rsbuild-plugin-extension-hmr`: +114 líneas
+- `rsbuild-plugin-extension-manifest`: +101 líneas
+- `rsbuild-plugin-extension-monitor`: +112 líneas
 
-## Lanzamiento Oficial
+## Publicación
 
-La refactorización arquitectónica y la reducción de dependencias descritas anteriormente ya están oficialmente lanzadas en la versión `0.2.0`. Actualízate hoy y gracias por usar Addfox!
+Todo lo anterior viene en `0.2.0`.

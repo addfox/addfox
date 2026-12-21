@@ -7,6 +7,7 @@ import {
 } from "@rspress/core/theme-original";
 import { getLocalePrefix } from "./utils";
 import { HeroSection } from "./HeroSection";
+import { AgentPromptSection } from "./AgentPromptSection";
 import { ReallyFastSection } from "./ReallyFastSection";
 import { FeaturesGrid } from "./FeaturesGrid";
 import { FAQSection } from "./FAQSection";
@@ -23,14 +24,18 @@ function CustomHomeContent() {
 
   return (
     <>
-      <div className="addfox-home min-h-screen bg-[var(--addfox-home-bg)] py-12 pb-24 box-border">
+      <div className="addfox-home min-h-screen bg-[var(--addfox-home-bg)] py-10 pb-24 box-border">
         <HeroSection
           getStartedLink={getStartedLink}
           configLink={configLink}
           githubLink="https://github.com/addfox/addfox"
         />
+        <AgentPromptSection />
+        <div className="addfox-section-divider" aria-hidden="true" />
         <ReallyFastSection />
+        <div className="addfox-section-divider" aria-hidden="true" />
         <FeaturesGrid />
+        <div className="addfox-section-divider" aria-hidden="true" />
         <FAQSection />
       </div>
       <HomeFooter />
@@ -71,3 +76,4 @@ export { Tab, TabLabelPnpm, TabLabelNpm, TabLabelYarn, TabLabelBun } from "./Pac
 export { BlogList } from "./components/BlogList";
 export { BlogAuthors } from "./components/BlogAuthors";
 export { Gallery } from "./components/Gallery";
+export { AgentInstallPrompt } from "./AgentInstallPrompt";

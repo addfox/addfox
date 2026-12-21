@@ -35,10 +35,10 @@
 
 | 框架 | 构建工具 | dev 启动 | 生产构建 | 产物体积 |
 | ---- | -------- | -------- | -------- | -------- |
-| **Addfox 0.2.9** | **Rsbuild 2.2.1** | **1.56s** | **1.04s** | **837KB** |
-| WXT 0.21.4 | Vite 8.1.2 | 1.99s | 1.64s | 810KB |
-| Extension.js 4.1.5 | Rspack 2.2.1 | 2.86s | 1.61s | 1.91MB |
-| Plasmo 0.90.5 | Parcel 2.9.3 | 2.91s | 2.54s | 1.37MB |
+| **Addfox 0.2.10** | **Rsbuild 2.3.8** | **1.89s** | **1.11s** | **837KB** |
+| WXT 0.21.5 | Vite 8.1.2 | 2.59s | 1.97s | 810KB |
+| Extension.js 4.4.2 | Rspack 2.3.3 | 3.96s | 2.84s | 1.03MB |
+| Plasmo 0.90.5 | Parcel 2.9.3 | 3.60s | 3.55s | 1.36MB |
 
 <sub>在相同项目上进行的基准测试,结果可能因项目复杂度而异。测试方法与复现步骤见 [addfox/benchmark](https://github.com/addfox/benchmark)。</sub>
 

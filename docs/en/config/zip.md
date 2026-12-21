@@ -1,16 +1,34 @@
-﻿# zip
+# zip
 
-`zip` controls whether `addfox build` packs the output directory into a zip file (e.g. for store upload or distribution). Only affects **build**; **dev** does not produce a zip.
+`zip` controls whether `addfox build` packs the output directory into a zip file, for example for store upload or distribution. It only affects **build**; **dev** never produces a zip.
 
 ## Type and default
 
 - **Type**: `boolean | undefined`
-- **Default**: `true` (zip is produced)
+- **Default**: `true` (a zip is produced)
 
 ## Behavior
 
-- **`true` or omitted**: After build, creates `{outDir}.zip` under [outputRoot](/config/out-dir), e.g. `.addfox/extension.zip`, containing the full [outDir](/config/out-dir) contents.
-- **`false`**: Only outputs the directory, no zip.
+- **`true` or omitted**: after the build, `outDir.zip` is written under [outputRoot](/config/out-dir), containing everything in [outDir](/config/out-dir).
+- **`false`**: only the directory is written, no zip.
+
+```ts
+// addfox.config.ts
+import { defineConfig } from "addfox";
+
+export default defineConfig({
+  zip: true,    // pack after build
+  // zip: false, // skip packing
+});
+```
+
+## Output location
+
+```
+{outputRoot}/{outDir}.zip
+```
+
+By default that is `.addfox/extension.zip`.
 
 ## Examples
 
@@ -18,21 +36,35 @@
 
 ```ts
 export default defineConfig({
-  outDir: "extension",
-  outputRoot: ".addfox",
-  // zip true → .addfox/extension.zip
+  zip: true,
 });
 ```
+
+Leaving the field out does the same thing.
 
 ### Disable zip
 
 ```ts
 export default defineConfig({
   zip: false,
-  // only .addfox/extension, no zip
 });
 ```
+
+## What goes into the zip
+
+Everything in the build output:
+
+- `manifest.json`
+- every entry script and page
+- static assets from `public/`
+
+## What it's for
+
+- uploading to Chrome Web Store
+- uploading to Firefox Add-ons
+- distribution and backups
 
 ## Related
 
 - [outDir](/config/out-dir), [outputRoot](/config/out-dir).
+- [Zip packaging](/guide/zip): the full walkthrough.

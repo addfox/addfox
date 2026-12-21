@@ -2,7 +2,7 @@ import { Tab, Tabs } from '@rspress/core/theme';
 
 # 基于文件的入口
 
-当你**不配置** `addfox.config.ts` 中的 `entry` 字段时，Addfox 会根据约定自动发现入口文件。这是推荐的开发方式，让你专注于业务代码而非配置。
+当你**不配置** `addfox.config.ts` 里的 `entry` 字段时，Addfox 会按约定自动发现入口文件。这是推荐的方式，时间可以花在业务代码上而不是配置上。
 
 ## 核心原则
 
@@ -62,7 +62,7 @@ app/
 
 :::tip 自动生成 HTML 的页面约定
 
-当**没有**提供 `index.html` 等模板、由构建自动生成 HTML 时，Addfox / Rsbuild 会约定：
+没有提供 `index.html` 之类的模板、由构建自动生成 HTML 时，约定是这样的：
 
 - **挂载节点**：页面内会包含 **`<div id="root"></div>`**，供 React / Vue 等 `createRoot` / `mount` 使用。
 - **`<title>`**：与扩展清单 **`manifest.name`** 一致（随 manifest 变更而更新）。
@@ -257,6 +257,6 @@ root.render(<Popup />);
 
 ## 下一步
 
-- [基于配置的入口](/guide/entry/config-based) — 学习如何显式配置入口路径
-- [appDir 配置](/config/app-dir) — 修改源代码目录
-- [manifest 配置](/config/manifest) — 配置扩展清单
+- [基于配置的入口](/zh/guide/entry/config-based)：怎么显式配置入口路径
+- [appDir 配置](/zh/config/app-dir)：换一个源代码目录
+- [manifest 配置](/zh/config/manifest)：配置扩展清单

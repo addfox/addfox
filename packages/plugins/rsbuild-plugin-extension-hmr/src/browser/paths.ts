@@ -85,6 +85,27 @@ const BROWSER_DEFAULT_PATHS: Record<LaunchTarget, PlatformPaths> = {
     darwin: ["/Applications/BrowserOS.app/Contents/MacOS/BrowserOS"],
     linux: ["/usr/bin/browseros", "/opt/BrowserOS/browseros"],
   },
+  ego: {
+    win32: [
+      "C:\\Program Files\\Citro Labs\\ego lite\\Application\\ego.exe",
+      "C:\\Program Files (x86)\\Citro Labs\\ego lite\\Application\\ego.exe",
+      "C:\\Program Files\\Citro Labs\\ego\\Application\\ego.exe",
+      "C:\\Program Files (x86)\\Citro Labs\\ego\\Application\\ego.exe",
+    ],
+    darwin: [
+      "/Applications/ego lite.app/Contents/MacOS/ego lite",
+      "/Applications/ego lite.app/Contents/MacOS/ego",
+      "/Applications/Ego.app/Contents/MacOS/Ego",
+      "/Applications/ego.app/Contents/MacOS/ego",
+    ],
+    linux: [
+      "/usr/bin/ego-lite",
+      "/usr/bin/ego",
+      "/opt/ego-lite/ego",
+      "/opt/ego/ego",
+      "/opt/citro-labs/ego-lite/ego",
+    ],
+  },
   custom: { win32: [], darwin: [], linux: [] },
   firefox: {
     win32: [
@@ -109,7 +130,7 @@ const BROWSER_DEFAULT_PATHS: Record<LaunchTarget, PlatformPaths> = {
 
 export type LaunchPathOptions = Pick<
   Record<string, string | undefined>,
-  "chromePath" | "chromiumPath" | "edgePath" | "bravePath" | "vivaldiPath" | "operaPath" | "santaPath" | "arcPath" | "yandexPath" | "browserosPath" | "customPath" | "firefoxPath" | "zenPath"
+  "chromePath" | "chromiumPath" | "edgePath" | "bravePath" | "vivaldiPath" | "operaPath" | "santaPath" | "arcPath" | "yandexPath" | "browserosPath" | "egoPath" | "customPath" | "firefoxPath" | "zenPath"
 >;
 
 export function getLaunchPathFromOptions(browser: LaunchTarget, options: LaunchPathOptions): string | undefined {
@@ -124,6 +145,7 @@ export function getLaunchPathFromOptions(browser: LaunchTarget, options: LaunchP
     arc: options.arcPath,
     yandex: options.yandexPath,
     browseros: options.browserosPath,
+    ego: options.egoPath,
     custom: options.customPath,
     firefox: options.firefoxPath,
     zen: options.zenPath,
@@ -144,6 +166,13 @@ export function buildDefaultPaths(browser: LaunchTarget, platform: string): stri
     }
     if (browser === "yandex" && localAppData) {
       return [resolve(localAppData, "Yandex\\YandexBrowser\\Application\\browser.exe"), ...(basePaths ?? [])];
+    }
+    if (browser === "ego" && localAppData) {
+      return [
+        resolve(localAppData, "Citro Labs\\ego lite\\Application\\ego.exe"),
+        resolve(localAppData, "Citro Labs\\ego\\Application\\ego.exe"),
+        ...(basePaths ?? []),
+      ];
     }
     if (browser === "zen" && localAppData) {
       return [

@@ -14,8 +14,8 @@ export interface ChromiumLaunchOptions extends CommonLaunchOptions {
   userDataDir?: string;
   /** Enable developer mode in extensions */
   devtools?: boolean;
-  /** @deprecated No longer used; pipe mode is always used for CDP. */
-  remoteDebuggingPort?: number;
+  /** Run Chromium in headless mode (--headless=new). */
+  headless?: boolean;
   /** Options for browser path resolution */
   pathOptions?: import("../types").PathOptions;
   /**
@@ -177,9 +177,16 @@ export function buildChromeFlags(
   if (opts.devtools) {
     flags.push("--auto-open-devtools-for-tabs");
   }
+  if (opts.headless) {
+    flags.push("--headless=new");
+  }
 
   // User data dir
   flags.push(`--user-data-dir=${userDataDir}`);
+
+  if (opts.remoteDebuggingPort != null) {
+    flags.push(`--remote-debugging-port=${opts.remoteDebuggingPort}`, "--remote-allow-origins=*");
+  }
 
   // Start URL
   if (opts.startUrl) {

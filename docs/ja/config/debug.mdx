@@ -2,36 +2,30 @@ import { Tab, Tabs, TabLabelPnpm, TabLabelNpm, TabLabelYarn, TabLabelBun } from 
 
 # debug
 
-`debug` は開発時のエラーモニタリングパネルを有効にするために使用されます。
+`debug` は `addfox dev` で詳細な実行時エラー出力を有効にします。ターミナルに AI 向けの構造化エラーブロックを表示し、`.addfox/error.md` レポートファイルを生成します。
 
-## 概要
+## 型とデフォルト
 
-- **型**: `boolean`
-- **デフォルト値**: `false`
-- **必須**: いいえ
+- **型**: `boolean | undefined`
+- **デフォルト**: `false`（`addfox dev --mcp` 使用時は `false` を明示しない限り `true`）
+- **CLI 相当**: CLI フラグ `--debug` はその実行で `debug: true` を設定するのと同等で、優先度が高くなります。
 
-## 使い方
+## 役割
 
-```ts
-// addfox.config.ts
-import { defineConfig } from "addfox";
+`addfox dev` では、Addfox は常に軽量な実行時イベントブリッジを注入し、コンソールログ、未捕捉エラー、未処理拒否、失敗したネットワークリクエストを `.addfox/logs.ndjson` とローカルイベントストアに記録します。
 
-export default defineConfig({
-  debug: true,  // エラーモニタリングを有効にする
-});
-```
+`debug` オプションは、そのイベントストリーム上の詳細なエラーレポートを制御します：
 
-## 機能
+- `debug` が `true` の場合（または `--debug` / `--mcp` を指定した場合）:
+  - 未捕捉の実行時エラーが、構造化された **AI プロンプトブロック**（エントリー、メッセージ、位置、スタック、bundler、フレームワーク）をターミナルに出力します。
+  - 最新のエラーレポートが `.addfox/error.md` に書き込まれます（dev サーバー再起動時にクリア）。
+- `debug` が `false` または省略された場合:
+  - 実行時イベントは引き続き `.addfox/logs.ndjson` に記録され `addfox logs` で確認できますが、詳細な AI ブロックや `error.md` は出力されません。
+- `addfox build` には**一切影響せず**、すべてのモニターコードは開発専用です。
 
-有効にすると、Addfox は以下を行います：
+## 例
 
-1. **エラーのキャプチャ** — background、content、popup などの各エントリーのエラーを自動的にキャプチャ
-2. **エラーパネル** — 拡張機能ページにモニタリングパネルエントリーを表示
-3. **AI への問い合わせ** — エラーのコピー、ChatGPT/Cursor への問い合わせをワンクリックでサポート
-
-## 使用方法
-
-### 設定で有効にする
+### 開発時に詳細エラーレポートを常に有効にする
 
 ```ts
 export default defineConfig({
@@ -39,7 +33,7 @@ export default defineConfig({
 });
 ```
 
-### CLI で有効にする
+### CLI で一時的に有効にする
 
 <Tabs>
   <Tab label={<TabLabelPnpm />}>
@@ -72,21 +66,13 @@ bun run dev -- --debug
   </Tab>
 </Tabs>
 
-## モニタリングパネル
-
-有効にすると、`chrome-extension://<id>/_addfox-monitor/` にアクセスすると以下が表示されます：
-
-- 各エントリーのエラーリスト
-- エラースタックの詳細
-- エラー情報のワンクリックコピー
-- AI へのワンクリック問い合わせ（ChatGPT / Cursor）
-
 ## 注意事項
 
-- 開発モード（`addfox dev`）にのみ影響します
-- 本番ビルドではモニタリングコードが自動的に削除されます
-- モニタリングパネルは拡張機能のパフォーマンスに影響しません
+- 開発モード（`addfox dev`）のみ。
+- 本番ビルドではすべてのモニターコードが削除されます。
+- イベントブリッジは拡張機能のコンテキスト内で動作し、データをアップロードすることはありません。
 
-## 関連設定
+## 関連項目
 
-- [guide/monitor](/ja/guide/monitor) - エラーモニタリングガイド
+- [実行時モニター](/ja/guide/monitor) — イベント収集、ログローテーション、`addfox logs`
+- [MCP サーバー](/ja/guide/ai/mcp) — AI エージェントのクローズドループデバッグ

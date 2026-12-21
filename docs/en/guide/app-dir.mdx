@@ -2,11 +2,11 @@ import { Tab, Tabs } from '@rspress/core/theme';
 
 # App Directory
 
-Addfox follows a convention-over-configuration design philosophy. Understanding the standard directory structure helps you get started quickly and follow best practices.
+Addfox leans on conventions: put files where they belong and you rarely need to write config. Here's the default layout.
 
-## Project Root
+## Project root
 
-A typical Addfox project structure looks like this:
+A typical Addfox project looks like this:
 
 ```
 my-extension/
@@ -17,20 +17,20 @@ my-extension/
 └── package.json        # Project dependencies
 ```
 
-## .addfox Directory
+## The .addfox directory
 
-`.addfox` is **auto-generated** by the framework and contains:
+The framework generates `.addfox` for you. It holds two subdirectories:
 
-- **`extension/`** — Default build output directory (can be changed via `outDir`)
-- **`cache/`** — Persistent build cache (`cache/build/`), plus dev browser profiles (`cache/browser-profile/`) when `keepBrowserProfile` is enabled
+- **`extension/`**: the default build output directory, changeable via `outDir`
+- **`cache/`**: the persistent build cache (`cache/build/`), plus the dev browser profile (`cache/browser-profile/`) when `keepBrowserProfile` is on
 
 :::tip
-Avoid deleting the `cache` directory unless necessary — it speeds up subsequent builds. If you enabled `keepBrowserProfile`, it also holds the dev browser profile (login sessions, extension state).
+Don't delete `cache` unless you have a reason to; it makes later builds faster. With `keepBrowserProfile` enabled it also stores the dev browser profile, including login sessions and extension state.
 :::
 
-## app Directory
+## The app directory
 
-`app/` is the default application source directory, containing all extension entries and manifest files. You can change it via the `appDir` config option:
+`app/` is the default source directory and holds every extension entry plus the manifest files. Point `appDir` somewhere else if you prefer:
 
 ```ts
 // addfox.config.ts
@@ -39,7 +39,7 @@ export default defineConfig({
 });
 ```
 
-### Recommended Directory Structure
+### Recommended structure
 
 <Tabs>
   <Tab label="Multi-file structure (recommended)">
@@ -82,12 +82,12 @@ app/
 </Tabs>
 
 :::info
-For more about entry discovery rules, see [File-based Entry](/guide/entry/file-based) and [`entry` config](/config/entry).
+For the discovery rules, see [File-based Entry](/guide/entry/file-based) and the [`entry` config](/config/entry).
 :::
 
-## public Directory
+## The public directory
 
-`public/` is for **static assets**, which are copied as-is to the output directory during build without processing:
+`public/` holds static assets. They're copied to the output directory as-is and skip the bundler:
 
 ```
 public/
@@ -101,43 +101,43 @@ public/
 └── welcome.html          # Welcome page
 ```
 
-When referencing these resources in code, use paths relative to the output root:
+Paths to these files are relative to the output root:
 
 ```ts
 // Reference public/icons/icon16.png
 const iconPath = "icons/icon16.png";
 ```
 
-## Entry Types
+## Entry types
 
-Addfox supports the following built-in entries:
+The framework ships with these entries:
 
-| Entry Name | Type | Description | Generates HTML |
+| Entry name | Type | Description | Generates HTML |
 |------------|------|-------------|----------------|
 | `background` | Script only | Service Worker / background script | No |
 | `content` | Script only | Content script | No |
-| `popup` | Script + Page | Toolbar popup | Yes |
-| `options` | Script + Page | Extension options page | Yes |
-| `sidepanel` | Script + Page | Side panel | Yes |
-| `devtools` | Script + Page | Developer tools | Yes |
-| `offscreen` | Script + Page | Offscreen document | Yes |
+| `popup` | Script + page | Toolbar popup | Yes |
+| `options` | Script + page | Extension options page | Yes |
+| `sidepanel` | Script + page | Side panel | Yes |
+| `devtools` | Script + page | Developer tools | Yes |
+| `offscreen` | Script + page | Offscreen document | Yes |
 
 :::warning
-Built-in entry names **cannot be changed**, as Addfox relies on them for automatic recognition.
+Built-in entry names are fixed. Addfox uses them for auto-discovery.
 :::
 
-## Configuration Files
+## Configuration files
 
 ### addfox.config.ts / addfox.config.js
 
-This is the **required configuration file** for Addfox, used to declare:
+The required Addfox config file. It declares:
 
-- Extension manifest
-- Entry files
-- Output directory
-- Rsbuild plugins and configuration
+- the extension manifest
+- entry files
+- the output directory
+- Rsbuild plugins and config
 
-### Minimal Configuration Example
+### Minimal config
 
 ```ts
 import { defineConfig } from "addfox";
@@ -147,9 +147,9 @@ export default defineConfig({
 });
 ```
 
-## Related Configuration
+## Related config
 
-- [`appDir`](/config/app-dir) — Customize application directory
-- [`entry`](/config/entry) — Manually configure entries
-- [`outDir`](/config/out-dir) — Customize output directory
-- [`manifest`](/config/manifest) — Manifest configuration methods
+- [`appDir`](/config/app-dir): use a different source directory
+- [`entry`](/config/entry): configure entries by hand
+- [`outDir`](/config/out-dir): use a different output directory
+- [`manifest`](/config/manifest): the ways to configure the manifest

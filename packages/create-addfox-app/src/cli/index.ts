@@ -54,6 +54,8 @@ import {
   getExecCommand,
 } from "@addfox/pkg-manager";
 import { applyStyleEngine } from "../scaffold/style.ts";
+import { writeAgentsMd } from "../scaffold/agents.ts";
+import { writeMcpJson } from "../scaffold/mcp.ts";
 
 const SKILLS_REPO = "addfox/skills";
 
@@ -145,13 +147,16 @@ function printHelp(): void {
 
   Steps: 1) framework  2) style engine  3) language  4) package manager  5) entries
           6) test setup (optional unit / e2e)  7) Rsdoctor (optional)
-          8) install skills
+          8) install official skills (optional)
+
+  AGENTS.md and .mcp.json are always generated for the project.
 
   Options (non-interactive / skip prompts when used with --framework + --language):
     --style <name>       none | tailwindcss | unocss | less | sass (default: tailwindcss)
     --unit               Add rstest unit setup (with --framework and --language)
     --e2e                Add rstest E2E (Playwright browser) setup
     --rsdoctor           Add @rsdoctor/rspack-plugin (use addfox dev/build --report)
+    --skills             Install official Addfox skills (addfox/skills)
 `);
 }
 
@@ -485,20 +490,35 @@ export async function runCreateApp(rawArgv: string[] = process.argv.slice(2)): P
 
   applyTestAndReportSetup(root, options.language, testSelection);
 
+  writeAgentsMd(root, {
+    projectName: targetDir,
+    framework: options.framework,
+    language: options.language,
+    styleEngine: options.styleEngine,
+    packageManager: pm,
+    entries: effectiveEntries,
+    hasTests: testSelection.testKinds.length > 0,
+  });
+  writeMcpJson(root);
+
   const installCmd = getInstallCommand(pm);
   const devCmd = getRunCommand(pm, "dev");
 
-  const { installSkills } = await prompts({
-    type: "select",
-    name: "installSkills",
-    message: "Install addfox skills?",
-    choices: [
-      { title: "Yes", value: true },
-      { title: "No", value: false },
-    ],
-    initial: 0,
-    hint: PROMPT_SELECT_HINT,
-  });
+  const installSkills = argv.skills === true
+    ? true
+    : cliFramework && cliLanguage
+      ? false
+      : (await prompts({
+          type: "select",
+          name: "installSkills",
+          message: "Install addfox skills?",
+          choices: [
+            { title: "Yes", value: true },
+            { title: "No", value: false },
+          ],
+          initial: 0,
+          hint: PROMPT_SELECT_HINT,
+        })).installSkills;
 
   if (installSkills === true) {
     const execCmd = getExecCommand(pm);

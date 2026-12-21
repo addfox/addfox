@@ -21,11 +21,11 @@ my-extension/
 
 `.addfox` **автоматически генерируется** фреймворком и содержит:
 
-- **`extension/`** — директория выходных файлов сборки по умолчанию (можно изменить через `outDir`)
-- **`cache/`** — постоянный кэш сборки (`cache/build/`), а также профили браузера разработки (`cache/browser-profile/`) при включенном `keepBrowserProfile`
+- **`extension/`**: директория выходных файлов сборки по умолчанию (можно изменить через `outDir`)
+- **`cache/`**: постоянный кэш сборки (`cache/build/`), а также профили браузера разработки (`cache/browser-profile/`) при включенном `keepBrowserProfile`
 
 :::tip
-Не удаляйте директорию `cache` без необходимости — она ускоряет последующие сборки. Если включен `keepBrowserProfile`, в ней также хранится профиль браузера разработки (сессии входа, состояние расширения).
+Не удаляйте директорию `cache` без необходимости: она ускоряет последующие сборки. Если включен `keepBrowserProfile`, в ней также хранится профиль браузера разработки (сессии входа, состояние расширения).
 :::
 
 ## Директория app
@@ -82,7 +82,7 @@ app/
 </Tabs>
 
 :::info
-Подробнее о правилах обнаружения entry points см. [File-based entry](/guide/entry/file-based) и [конфигурация `entry`](/config/entry).
+Подробнее о правилах обнаружения entry points см. [File-based entry](/ru/guide/entry/file-based) и [конфигурация `entry`](/ru/config/entry).
 :::
 
 ## Директория public
@@ -142,7 +142,7 @@ export default defineConfig({
 
 ## Связанная конфигурация
 
-- [`appDir`](/config/app-dir) — настройка директории приложения
-- [`entry`](/config/entry) — ручная настройка entry points
-- [`outDir`](/config/out-dir) — настройка выходной директории
-- [`manifest`](/config/manifest) — способы конфигурации manifest
+- [`appDir`](/ru/config/app-dir): настройка директории приложения
+- [`entry`](/ru/config/entry): ручная настройка entry points
+- [`outDir`](/ru/config/out-dir): настройка выходной директории
+- [`manifest`](/ru/config/manifest): способы конфигурации manifest

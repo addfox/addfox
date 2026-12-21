@@ -4,44 +4,44 @@ title: create-addfox-app
 
 # create-addfox-app
 
-Interactive scaffolder that generates a new Addfox-based browser extension project from a few prompts.
+몇 가지 질문에 답하면 Addfox 기반 브라우저 확장 프로젝트를 만들어 주는 대화형 스캐폴드입니다.
 
-## Usage
+## 사용법
 
-Use it as an `addfox` subcommand:
+`addfox`의 하위 명령으로 실행합니다:
 
 ```bash
 addfox create [project-name]
-# or
+# 또는
 npx addfox@latest create [project-name]
 ```
 
-Or use the legacy package name:
+기존 패키지 이름으로도 실행할 수 있습니다:
 
 ```bash
 npx create-addfox-app [project-name]
-# or
+# 또는
 pnpm create addfox-app [project-name]
 ```
 
-## Flow
+## 진행 순서
 
-1. Select a framework: `vanilla`, `vue`, `react`, `preact`, `svelte`, or `solid`
-2. Choose language: **TypeScript** or **JavaScript**
-3. Choose package manager: `pnpm`, `npm`, `yarn`, or `bun`
-4. Select entries to include (multi-select)
-5. Decide whether to install Addfox skills
+1. 프레임워크 선택: `vanilla`, `vue`, `react`, `preact`, `svelte`, `solid`
+2. 언어 선택: **TypeScript** 또는 **JavaScript**
+3. 패키지 매니저 선택: `pnpm`, `npm`, `yarn`, `bun`
+4. 포함할 엔트리 선택(여러 개 선택 가능)
+5. Addfox skills 설치 여부
 
-The project is written to the current directory or to the directory you specify.
+프로젝트는 현재 디렉토리 또는 지정한 디렉토리에 생성됩니다.
 
-## Output
+## 출력물
 
-The generated project includes:
+생성된 프로젝트에는 다음이 들어 있습니다.
 
-- `addfox.config.ts` (or `.js`) with minimal manifest and entry discovery
-- A scaffold matching your selected framework and entries
-- No hard-coded entry paths in the manifest by default
+- 최소 구성의 manifest와 엔트리 자동 탐색이 설정된 `addfox.config.ts`(또는 `.js`)
+- 선택한 프레임워크와 엔트리에 맞춘 스캐폴드
+- 기본적으로 manifest에 엔트리 경로를 직접 적지 않음
 
-## Templates
+## 템플릿
 
-Templates ship inside the package under `templates/` (e.g. `template-vanilla-ts`, `template-react-ts`). The chosen folder is copied into your new project without remote downloads. The template's `addfox.config` is preserved; the CLI only merges Rsbuild Less/Sass plugins when those style engines are selected.
+템플릿은 패키지 안 `templates/`에 함께 들어 있습니다(예: `template-vanilla-ts`, `template-react-ts`). 선택한 폴더는 원격에서 내려받지 않고 새 프로젝트로 그대로 복사됩니다. 템플릿의 `addfox.config`는 유지되며, CLI가 손대는 부분은 Less/Sass 같은 스타일 엔진을 골랐을 때의 Rsbuild 플러그인 병합뿐입니다.

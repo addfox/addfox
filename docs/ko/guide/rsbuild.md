@@ -102,7 +102,7 @@ export default defineConfig({
 });
 ```
 
-자세한 내용은 [Sass 통합 가이드](/guide/style-integration/sass)를 참조하세요.
+자세한 내용은 [Sass 통합 가이드](/ko/guide/style-integration/sass)를 참조하세요.
 
 #### Less
 
@@ -122,11 +122,11 @@ export default defineConfig({
 });
 ```
 
-자세한 내용은 [Less 통합 가이드](/guide/style-integration/less)를 참조하세요.
+자세한 내용은 [Less 통합 가이드](/ko/guide/style-integration/less)를 참조하세요.
 
 #### Tailwind CSS
 
-자세한 내용은 [Tailwind CSS 통합 가이드](/guide/style-integration/tailwindcss)를 참조하세요.
+자세한 내용은 [Tailwind CSS 통합 가이드](/ko/guide/style-integration/tailwindcss)를 참조하세요.
 
 ### 빌드 최적화
 
@@ -250,4 +250,4 @@ export default defineConfig({
 
 ## 관련 설정
 
-- [`plugins`](/config/plugins) - Rsbuild 플러그인 구성
+- [`plugins`](/ko/config/plugins) - Rsbuild 플러그인 구성

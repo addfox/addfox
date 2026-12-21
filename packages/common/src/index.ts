@@ -33,3 +33,6 @@ export * from './hooks/index.js';
 
 // Process output origin (web-ext embedded run)
 export * from './webExtStdoutOrigin.js';
+
+// Dev session event store, port allocation, and session file
+export * from './session/index.js';

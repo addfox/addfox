@@ -1,5 +1,11 @@
 ﻿# @addfox/pkg-manager
 
+## 0.2.6
+
+### Patch Changes
+
+- Align the package manager with the Addfox 0.2.10 release.
+
 ## 0.2.5
 
 ### Patch Changes

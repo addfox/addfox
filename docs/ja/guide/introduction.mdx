@@ -1,0 +1,109 @@
+import { AgentInstallPrompt } from '@rspress/core/theme';
+
+# はじめに
+
+**Addfox** は [Rsbuild](https://rsbuild.dev) ベースのブラウザ拡張機能開発フレームワークです。1 つのプロジェクトで Chrome と Firefox の拡張機能を開発・ビルドできます。
+
+![Addfox アーキテクチャ概要](/addfox-architecture.png)
+
+## なぜ Addfox か
+
+拡張機能を作るのに使うのは HTML、JavaScript、CSS で、入り口の敷居は高くありません。時間を食うのはその周辺です。ホットリロード、エラーのデバッグ、フロントエンドフレームワークの組み込み。この 3 つは今も手間がかかります。
+
+Addfox はそこを埋めるためのフレームワークです。AI で拡張機能を書く人が増えたので、AI に渡す文脈もあわせて用意しています。
+
+- **AI フレンドリーなプロジェクト構造**：`llms.txt`、`meta.md` などの構造化ドキュメントを自動生成し、AI アシスタントがプロジェクトの構成と設定を把握できます
+- **エラーをターミナルに出力**：開発中のエラーはブラウザの DevTools を開かずターミナルに出るので、どのエディターからでもそのまま Ask AI に渡せます
+- **Skills サポート**：migrate-to-addfox、addfox-debugging などのスキルを内蔵し、AI が Addfox のやり方で移行やデバッグを進められます
+- **コードの縛りが少ない**：ファイル構成を強制しないので、AI が生成したコードをそのまま置けます
+
+## 機能
+
+### 開発者向け
+
+| 機能 | 説明 |
+|------|------|
+| **高速 HMR** | 専用の Reloader が拡張機能の更新を制御し、content_script と background の両方がホットアップデートされます |
+| **複数ブラウザ対応** | 主要な Chromium 系ブラウザと Firefox をサポート。設定なしで既定のインストール先を検出して起動します |
+| **フレームワーク非依存** | Vanilla でも、Vue、React、Preact、Svelte、Solid でも構いません |
+| **Content UI** | `@addfox/utils` の `defineContentUI`・`defineShadowContentUI`・`defineIframeContentUI` で Iframe、Shadow DOM、通常のコンテンツを扱えます |
+| **Rstack エコシステム** | Rsdoctor と Rstest を内蔵し、バンドル分析やユニット・e2e テストに使えます |
+| **Zip 出力** | ビルド時に拡張機能の zip も出力するので、配布がそのままできます |
+
+### AI 向け
+
+| 機能 | 説明 |
+|------|------|
+| **llms.txt と markdown のメタ情報** | プラグイン情報、エラー情報、プロンプトを出力し、AI agent の開発を助けます |
+| **統一イベントバス** | dev では console・例外・ネットワーク失敗を `.addfox/logs.ndjson` に記録（`addfox logs --json`）。`--debug` で AI 向けブロックと `.addfox/error.md` も出力 |
+| **ローカル MCP + CDP** | トークン認証付きの 5 ツール（`get_session`・`query_events`・`inspect_extension`・`control_extension`・`query_extension_docs`）と CDP で実ブラウザ検証 |
+
+## 基本コンセプト
+
+拡張機能開発でよく引っかかる部分は、フレームワーク側で処理します。
+
+- **エントリーの自動検出**：規約どおりにファイルを置けばよく、entry の設定は不要です
+- **Manifest の処理**：ビルド後のパスを自動で注入します
+- **開発時の自動リロード**：WebSocket でビルド完了を監視し、拡張機能を更新します
+
+## 他のソリューションとの比較
+
+この領域にはすでに成熟したフレームワークがあります。WXT は Vite を土台に、よくできたプラグインシステムと規約ベースの開発を提供しています。Plasmo はクラウド連携と、設定なしで使える体験が特徴です。Extension.js はあえて最小限で、プロトタイプに向いています。並べてみると次のようになります。
+
+| ソリューション | ビルドツール | バージョン | 開発体験 | 柔軟性 |
+|------|----------|---------|----------|--------|
+| Webpack/Vite を手で設定 | 自前で設定 | - | HMR を自分で扱う | 完全に制御可能 |
+| Plasmo | Parcel | latest | すぐに使える | 規約ベース、クラウド連携あり |
+| WXT | Vite | ^0.20.18 | すぐに使える | 規約ベース、プラグインが豊富 |
+| Extension.js | Rspack | latest | すぐに使える | ゼロ設定、最小構成 |
+| **Addfox** | **Rsbuild 2.3.8** | **0.2.10** | **すぐに使える** | **規約は最小限 + AI ネイティブ** |
+
+Addfox が他と違うのは次の点です。
+
+- **コールドスタートと HMR が速い**：土台が Rsbuild なので、Vite や Parcel を使う構成より起動と再ビルドが速くなります
+- **AI 支援開発を前提にした作り**：`llms.txt`、構造化されたエラー出力、Skills を内蔵しています
+- **規約が少ない**：ファイル構成を強制せず、独自 API もありません
+- **実質フレームワーク非依存**：ラッパーコンポーネントもアダプターも不要で、UI フレームワークをそのまま使えます
+
+## クイックスタート
+
+### AI Agent に作成と設定を任せる
+
+<AgentInstallPrompt showHeader={false} />
+
+<details>
+<summary>既定のプレーンテキスト Prompt（AI / llms.txt がそのまま読めます）</summary>
+
+```text
+次の要件を満たすブラウザ拡張機能を Addfox で実装し、実際にテストしてください。
+
+後で読むリストを作る。ポップアップからワンクリックで現在のタブのタイトルと URL を保存する。同じ URL は重複させず、削除もでき、開き直してもリストを保持する。
+
+1. `my-extension` がなければ `npx addfox@latest create my-extension --framework react --language ts --style none --unit --skills` と `npm install` を実行し、以降は `my-extension` で作業してください。既存プロジェクトは上書きしないでください。AGENTS.md、.mcp.json、公式 Skills は雛形が自動生成します。
+2. AGENTS.md を読み、インストール済みの addfox-best-practices Skill に従ってください。`npx addfox dev --mcp` をバックグラウンドで起動し、.mcp.json（または .addfox/session.json の mcpUrl）で MCP に接続します。ポートが変わった場合は `npx addfox mcp init` を実行して再接続してください。sessionToken は公開しないでください。
+3. 最小限の権限で機能を実装し、Addfox MCP のループでブラウザ検証し、テストを追加して `npx addfox test` と `npx addfox build --no-open` を実行してください。問題があれば修正して再テストします（MCP が使えない場合は `npx addfox logs --follow --all --json` を使用）。試し方、確認結果、未検証の項目を報告してください。
+```
+
+</details>
+
+### またはスキャフォールドで作成
+
+```bash
+# プロジェクトを作成
+npx addfox@latest create
+# または: pnpm dlx addfox@latest create
+
+# プロジェクトに移動
+cd my-extension
+
+# 開発サーバーを起動
+pnpm dev
+```
+
+`app/popup/index.tsx` を編集して保存すると、拡張機能が自動でリロードされます。
+
+## 次のステップ
+
+- [インストール](/ja/guide/install)：プロジェクト作成の詳しい手順
+- [ディレクトリ構造](/ja/guide/app-dir)：プロジェクトの構成
+- [設定リファレンス](/ja/config/manifest)：すべての設定項目

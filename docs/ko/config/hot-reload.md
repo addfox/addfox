@@ -67,4 +67,4 @@ export default defineConfig({
 
 ## 관련 설정
 
-- [guide/hmr](/guide/hmr) - 핫 업데이트 가이드
+- [guide/hmr](/ko/guide/hmr) - 핫 업데이트 가이드

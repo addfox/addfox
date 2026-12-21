@@ -107,5 +107,5 @@ Los siguientes plugins son inyectados automáticamente por Addfox, no es necesar
 
 ## Configuraciones relacionadas
 
-- [`rsbuild`](/config/rsbuild) - Configuración de Rsbuild
+- [`rsbuild`](/es/config/rsbuild) - Configuración de Rsbuild
 - [Lista de plugins de Rsbuild](https://rsbuild.dev/plugins/list)

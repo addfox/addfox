@@ -47,4 +47,4 @@ const apiUrl = process.env.ADDFOX_PUBLIC_API_URL;
 
 ## Связанная документация
 
-- [guide/env-prefix](/guide/env-prefix) — руководство по использованию переменных окружения
+- [guide/env-prefix](/ru/guide/env-prefix): руководство по использованию переменных окружения

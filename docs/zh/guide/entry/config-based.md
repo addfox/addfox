@@ -5,14 +5,14 @@
 - 覆盖自动发现的结果
 - 添加**自定义入口**（如 `capture`、`my-page` 等）
 
-未在 `entry` 中列出的入口仍会通过[基于文件的规则](/guide/entry/file-based)自动发现。
+未在 `entry` 中列出的入口仍会通过[基于文件的规则](/zh/guide/entry/file-based)自动发现。
 
 ## 核心原则
 
 与基于文件的入口一致：
 - **入口必须是 JS/TS**：构建基于 Rsbuild，真实入口只能是脚本文件
 - **HTML 的处理**：内置 HTML 入口（popup/options 等）自动生成；使用自定义 HTML 模板时，必须通过 `data-addfox-entry` 标明入口脚本
-- **自动生成 HTML 时**（无自定义模板）：页面含 **`<div id="root"></div>`**；**`<title>`** 使用 **`manifest.name`**；**favicon** 通过 **`<link rel="icon">`** 使用 **`manifest.icons`** 中的路径。自定义 `index.html` 时上述两项不会自动注入，需自行编写。
+- **自动生成 HTML 时**（没有自定义模板）：页面带上 `<div id="root"></div>`，`<title>` 取自 `manifest.name`，favicon 通过 `<link rel="icon">` 指向 `manifest.icons` 里的路径。自己写 `index.html` 时这两项不会自动注入，要自己写。
 
 ## 配置写法
 
@@ -157,7 +157,7 @@ export default defineConfig({
 
 ### 相对于 baseDir
 
-`entry` 中所有路径均**相对于 baseDir**，baseDir 由 [`appDir`](/config/app-dir) 决定（默认 `app`）：
+`entry` 中所有路径都**相对于 baseDir**，baseDir 由 [`appDir`](/zh/config/app-dir) 决定（默认 `app`）：
 
 ```ts
 export default defineConfig({
@@ -179,6 +179,6 @@ export default defineConfig({
 
 ## 下一步
 
-- [基于文件的入口](/zh/guide/entry/file-based) — 了解自动发现规则
-- [appDir 配置](/zh/config/app-dir) — 修改源代码目录
-- [manifest 配置](/zh/config/manifest) — 配置扩展清单
+- [基于文件的入口](/zh/guide/entry/file-based)：自动发现的规则
+- [appDir 配置](/zh/config/app-dir)：换一个源代码目录
+- [manifest 配置](/zh/config/manifest)：配置扩展清单

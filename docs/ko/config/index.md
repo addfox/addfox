@@ -11,3 +11,4 @@ title: 설정
 - [appDir](/ko/config/app-dir)
 - [envPrefix](/ko/config/env-prefix)
 - [hotReload](/ko/config/hot-reload)
+- [experiments](/ko/config/experiments) · 실험적 기능

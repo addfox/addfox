@@ -74,7 +74,7 @@ export default defineConfig({
 });
 ```
 
-路径相对于 [`appDir`](/config/app-dir)。
+路径相对于 [`appDir`](/zh/config/app-dir)。
 
 ### 4. 自动加载（推荐）
 
@@ -142,9 +142,9 @@ export default defineConfig({
 
 框架解析入口的优先级如下：
 
-1. **最高**：`config.entry` 中显式配置的入口
-2. **第二**：manifest 中指定的源文件路径
-3. **第三**：自动发现（基于文件约定）
+1. `config.entry` 里显式配置的入口，优先级最高
+2. manifest 里指定的源文件路径
+3. 自动发现（按文件约定）
 
 这意味着：
 - 如果你在 `config.entry` 中指定了入口，manifest 中的源文件路径会被忽略
@@ -181,7 +181,7 @@ type ManifestPathConfig = {
 
 ## 注意事项
 
-1. 入口路径（如 `popup/index.html`）由框架根据 [`entry`](/config/entry) 和 [`outDir`](/config/out-dir) 自动计算
+1. 入口路径（如 `popup/index.html`）由框架根据 [`entry`](/zh/config/entry) 和 [`outDir`](/zh/config/out-dir) 自动计算
 2. 使用 CLI `-b chrome|firefox` 选择对应分支进行构建
 3. 框架会自动注入 `background`、`content_scripts`、`action` 等入口路径到 manifest
 4. 当在 manifest 中使用源文件路径时，确保文件存在，否则构建会失败
@@ -247,6 +247,6 @@ export default defineConfig({
 
 ## 相关配置
 
-- [`entry`](/config/entry) - 入口配置
-- [`appDir`](/config/app-dir) - 应用目录
-- [`outDir`](/config/out-dir) - 输出目录
+- [`entry`](/zh/config/entry)：入口配置
+- [`appDir`](/zh/config/app-dir)：应用目录
+- [`outDir`](/zh/config/out-dir)：输出目录

@@ -25,9 +25,12 @@ export const test = base.extend<ExtensionFixtures>({
       ],
     });
     // Wait for service worker to be ready
-    await context.waitForEvent("serviceworker");
-    await use(context);
-    await context.close();
+    try {
+      if (!context.serviceWorkers().length) await context.waitForEvent("serviceworker");
+      await use(context);
+    } finally {
+      await context.close();
+    }
   },
 
   extensionId: async ({ context }, use) => {

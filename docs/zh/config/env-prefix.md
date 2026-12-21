@@ -47,4 +47,4 @@ const apiUrl = process.env.ADDFOX_PUBLIC_API_URL;
 
 ## 相关文档
 
-- [guide/env-prefix](/guide/env-prefix) - 环境变量使用指南
+- [环境变量](/zh/guide/env-prefix)：环境变量的使用说明

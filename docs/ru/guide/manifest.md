@@ -13,9 +13,9 @@
 
 - **Тип**: `ManifestConfig | ManifestPathConfig | undefined`
 - **Поведение по умолчанию**: Без конфигурации фреймворк автоматически ищет в `appDir` или её поддиректории `manifest/`:
-  - `manifest.json` — базовая конфигурация (один браузер или общая часть)
-  - `manifest.chromium.json` — переопределение для Chrome
-  - `manifest.firefox.json` — переопределение для Firefox
+  - `manifest.json`: базовая конфигурация (один браузер или общая часть)
+  - `manifest.chromium.json`: переопределение для Chrome
+  - `manifest.firefox.json`: переопределение для Firefox
 
 При сборке фреймворк объединяет в соответствии с целевым браузером, указанным в CLI (`-b chrome|firefox`), и выводит в `outputRoot/outDir/manifest.json`.
 
@@ -189,6 +189,6 @@ export default defineConfig({
 
 ## Связанная конфигурация
 
-- [entry](/ru/guide/entry/file-based) — правила автообнаружения entry
-- [appDir](/ru/config/app-dir) — конфигурация директории приложения
-- [outDir](/ru/config/out-dir) — конфигурация директории вывода
+- [entry](/ru/guide/entry/file-based): правила автообнаружения entry
+- [appDir](/ru/config/app-dir): конфигурация директории приложения
+- [outDir](/ru/config/out-dir): конфигурация директории вывода

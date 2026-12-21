@@ -61,11 +61,8 @@ Content Script 运行在网页环境中，重载后会在匹配的页面重新�
 2. 如果 HMR 成功 → 页面局部更新，状态保留
 3. 如果 HMR 失败 → 自动回退到页面刷新
 
-:::tip HMR 优势
-- 更快的更新速度
-- 保留组件状态（如表单输入）
-- 更流畅的开发体验
-
+:::tip 为什么优先用 HMR
+页面能局部更新，组件状态（比如表单里填了一半的内容）不会丢。只有 HMR 失败时才回退到整页刷新。
 :::
 
 :::warning HTML 模板限制
@@ -121,6 +118,6 @@ export default defineConfig({
 
 ## 下一步
 
-- [browser 配置](/guide/launch) — 配置开发时自动打开浏览器
-- [monitor 调试](/guide/monitor) — 使用错误监控面板调试
-- [config/hot-reload](/config/hot-reload) — 热重载的完整配置选项
+- [浏览器启动](/zh/guide/launch)：配置开发时自动打开浏览器
+- [错误监控](/zh/guide/monitor)：用监控面板排查错误
+- [config/hot-reload](/zh/config/hot-reload)：热重载的全部配置项

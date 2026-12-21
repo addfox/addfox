@@ -8,6 +8,8 @@ export type ChromiumRunnerOptions = {
   userDataDir?: string;
   args?: string[];
   verbose?: boolean;
+  remoteDebuggingPort?: number;
+  headless?: boolean;
   extensionLoadMode?: "cdp" | "load-extension";
   /** Clear the HTTP disk cache after extensions load (reused profiles only). */
   clearHttpCache?: boolean;
@@ -25,6 +27,8 @@ export async function runChromiumRunner(
     userDataDir: options.userDataDir,
     args: options.args,
     verbose: options.verbose,
+    remoteDebuggingPort: options.remoteDebuggingPort,
+    headless: options.headless,
     extensionLoadMode: options.extensionLoadMode,
     clearHttpCache: options.clearHttpCache,
     onExit: options.onExit,

@@ -5,7 +5,7 @@
 - 자동 발견 결과 덮어쓰기
 - **사용자 지정 Entry** 추가 (예: `capture`, `my-page` 등)
 
-`entry`에 나열되지 않은 Entry는 여전히 [파일 기반 규칙](/guide/entry/file-based)을 통해 자동으로 발견됩니다.
+`entry`에 나열되지 않은 Entry는 여전히 [파일 기반 규칙](/ko/guide/entry/file-based)을 통해 자동으로 발견됩니다.
 
 ## 핵심 원칙
 
@@ -157,7 +157,7 @@ export default defineConfig({
 
 ### baseDir 기준
 
-`entry`의 모든 경로는 **baseDir**을 기준으로 하며, baseDir은 [`appDir`](/config/app-dir)에 의해 결정됩니다 (기본값 `app`):
+`entry`의 모든 경로는 **baseDir**을 기준으로 하며, baseDir은 [`appDir`](/ko/config/app-dir)에 의해 결정됩니다 (기본값 `app`):
 
 ```ts
 export default defineConfig({
@@ -179,6 +179,6 @@ export default defineConfig({
 
 ## 다음 단계
 
-- [파일 기반 Entry](/ko/guide/entry/file-based) — 자동 발견 규칙 알아보기
-- [appDir 구성](/ko/config/app-dir) — 소스 코드 디렉토리 수정
-- [manifest 구성](/ko/config/manifest) — 확장 매니페스트 구성
+- [파일 기반 Entry](/ko/guide/entry/file-based): 자동 발견 규칙 알아보기
+- [appDir 구성](/ko/config/app-dir): 소스 코드 디렉토리 수정
+- [manifest 구성](/ko/config/manifest): 확장 매니페스트 구성

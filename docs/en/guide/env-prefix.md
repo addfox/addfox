@@ -27,14 +27,14 @@ console.log(process.env.PRIVATE_API_KEY);         // ❌ undefined
 
 ## Scope
 
-Environment variables are injected into all **client code** entries:
+Environment variables are injected into every **client code** entry:
 
-- **background** — Service Worker / Background script
-- **content** — Content Script
-- **popup** — Popup page
-- **options** — Options page
-- **sidepanel** — Side panel
-- **devtools** — Developer tools
+- **background**: Service Worker / background script
+- **content**: content script
+- **popup**: popup page
+- **options**: options page
+- **sidepanel**: side panel
+- **devtools**: developer tools
 
 :::tip Server vs Client
 - `process.env.*` in `manifest` config is resolved at **build time** (server-side)
@@ -76,10 +76,10 @@ ADDFOX_PUBLIC_DEBUG=false
 
 ### Environment File Priority
 
-1. `.env.{mode}.local` — Local specific mode (highest priority, not committed to Git)
-2. `.env.{mode}` — Specific mode
-3. `.env.local` — Local environment (not committed to Git)
-4. `.env` — Default (lowest priority)
+1. `.env.{mode}.local`: local file for one mode, highest priority, not committed to Git
+2. `.env.{mode}`: file for one mode
+3. `.env.local`: local environment, not committed to Git
+4. `.env`: default, lowest priority
 
 ## Complete Example
 

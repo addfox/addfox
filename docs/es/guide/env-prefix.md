@@ -29,12 +29,12 @@ console.log(process.env.PRIVATE_API_KEY);         // ❌ undefined
 
 Las variables de entorno se inyectan en todas las entradas de **código del cliente**:
 
-- **background** — Service Worker / Background script
-- **content** — Content Script
-- **popup** — Página emergente
-- **options** — Página de opciones
-- **sidepanel** — Panel lateral
-- **devtools** — Herramientas de desarrollador
+- **background**: Service Worker / script en segundo plano
+- **content**: content script
+- **popup**: página emergente
+- **options**: página de opciones
+- **sidepanel**: panel lateral
+- **devtools**: herramientas de desarrollo
 
 :::tip Diferencia entre servidor y cliente
 - `process.env.*` en la configuración `manifest` se resuelve en **tiempo de construcción** (servidor)
@@ -76,10 +76,10 @@ ADDFOX_PUBLIC_DEBUG=false
 
 ### Prioridad de archivos de entorno
 
-1. `.env.{mode}.local` — Local modo específico (máxima prioridad, no enviar a Git)
-2. `.env.{mode}` — Modo específico
-3. `.env.local` — Entorno local (no enviar a Git)
-4. `.env` — Predeterminado (mínima prioridad)
+1. `.env.{mode}.local`: archivo local de un modo, máxima prioridad, no se envía a Git
+2. `.env.{mode}`: archivo de un modo
+3. `.env.local`: entorno local, no se envía a Git
+4. `.env`: predeterminado, mínima prioridad
 
 ## Ejemplo completo
 

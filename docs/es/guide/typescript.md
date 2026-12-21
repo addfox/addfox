@@ -4,9 +4,9 @@ Addfox se basa en Rsbuild, proporciona capacidad de TypeScript de forma predeter
 
 ## Capacidades de soporte integradas
 
-- **Compilación lista para usar**: Procesa automáticamente archivos `.ts`, `.tsx`.
-- **Verificación de tipos separada**: El flujo de construcción se enfoca en compilación y empaquetado; Puedes usar `tsc --noEmit` o IDE para verificación de tipos durante desarrollo.
-- **Colaboración con múltiples entradas**: Se puede usar TypeScript directamente en entradas como `background`, `content`, `popup`, `options`.
+- **Compilación lista para usar**: procesa automáticamente archivos `.ts`, `.tsx`.
+- **Verificación de tipos separada**: el flujo de construcción se enfoca en compilación y empaquetado; Puedes usar `tsc --noEmit` o IDE para verificación de tipos durante desarrollo.
+- **Colaboración con múltiples entradas**: se puede usar TypeScript directamente en entradas como `background`, `content`, `popup`, `options`.
 
 ## Alias de rutas (reconocimiento directo de tsconfig)
 

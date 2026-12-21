@@ -2,36 +2,30 @@ import { Tab, Tabs, TabLabelPnpm, TabLabelNpm, TabLabelYarn, TabLabelBun } from 
 
 # debug
 
-`debug`는 개발 시 오류 모니터링 패널을 활성화하는 데 사용됩니다.
+`debug`는 `addfox dev`에서 상세한 런타임 오류 출력을 활성화합니다. 터미널에 AI용 구조화된 오류 블록을 출력하고 `.addfox/error.md` 보고서 파일을 생성합니다.
 
-## 개요
+## 타입 및 기본값
 
-- **타입**: `boolean`
-- **기본값**: `false`
-- **필수 여부**: 아니오
+- **타입**: `boolean | undefined`
+- **기본값**: `false`(`addfox dev --mcp` 사용 시 `false`로 명시하지 않는 한 `true`)
+- **CLI 동등성**: CLI 플래그 `--debug`는 해당 실행에서 `debug: true`와 동일하며 우선순위가 더 높습니다.
 
-## 사용법
+## 역할
 
-```ts
-// addfox.config.ts
-import { defineConfig } from "addfox";
+`addfox dev`에서 Addfox는 항상 경량 런타임 이벤트 브리지를 주입하여 콘솔 로그, 처리되지 않은 오류, 처리되지 않은 거부, 실패한 네트워크 요청을 `.addfox/logs.ndjson`과 로컬 이벤트 저장소에 기록합니다.
 
-export default defineConfig({
-  debug: true,  // 오류 모니터링 활성화
-});
-```
+`debug` 옵션은 이 이벤트 스트림 위의 상세 오류 보고서를 제어합니다:
 
-## 기능
+- `debug`가 `true`일 때(또는 `--debug` / `--mcp` 전달 시):
+  - 처리되지 않은 런타임 오류가 구조화된 **AI 프롬프트 블록**(Entry, 메시지, 위치, 스택, bundler, 프레임워크)을 터미널에 출력합니다.
+  - 최신 오류 보고서가 `.addfox/error.md`에 기록됩니다(dev 서버 재시작 시 삭제).
+- `debug`가 `false`이거나 생략된 경우:
+  - 런타임 이벤트는 여전히 `.addfox/logs.ndjson`에 기록되고 `addfox logs`로 확인할 수 있지만, 상세 AI 블록이나 `error.md`는 생성되지 않습니다.
+- `addfox build`에는 **영향을 주지 않으며** 모든 모니터 코드는 개발 전용입니다.
 
-활성화되면 Addfox는 다음을 수행합니다:
+## 예시
 
-1. **오류 캡처** — background, content, popup 등 각 Entry의 오류를 자동으로 캡처
-2. **오류 패널** — 확장 페이지에 모니터링 패널 Entry 표시
-3. **AI 문의** — 오류를 한 번에 복사하여 ChatGPT/Cursor에 문의 가능
-
-## 사용 방식
-
-### 설정으로 활성화
+### 개발 시 상세 오류 보고서 항상 활성화
 
 ```ts
 export default defineConfig({
@@ -39,7 +33,7 @@ export default defineConfig({
 });
 ```
 
-### CLI로 활성화
+### CLI로 임시 활성화
 
 <Tabs>
   <Tab label={<TabLabelPnpm />}>
@@ -72,21 +66,13 @@ bun run dev -- --debug
   </Tab>
 </Tabs>
 
-## 모니터링 패널
+## 참고 사항
 
-활성화되면 `chrome-extension://<id>/_addfox-monitor/`에 접속하여 확인할 수 있습니다:
+- 개발 모드(`addfox dev`) 전용입니다.
+- 프로덕션 빌드에서는 모든 모니터 코드가 제거됩니다.
+- 이벤트 브리지는 확장 프로그램 컨텍스트에서 실행되며 데이터를 업로드하지 않습니다.
 
-- 각 Entry의 오류 목록
-- 오류 스택 상세 정보
-- 오류 정보 한 번에 복사
-- AI(ChatGPT / Cursor)에 한 번에 문의
+## 관련 항목
 
-## 주의사항
-
-- 개발 모드(`addfox dev`)에만 영향을 줍니다
-- 프로덕션 빌드는 모니터링 코드를 자동으로 제거합니다
-- 모니터링 패널은 확장 성능에 영향을 주지 않습니다
-
-## 관련 설정
-
-- [guide/monitor](/guide/monitor) - 오류 모니터링 가이드
+- [런타임 모니터](/ko/guide/monitor) — 이벤트 캡처, 로그 로테이션, `addfox logs`
+- [MCP 서버](/ko/guide/ai/mcp) — AI 에이전트를 위한 폐쇄 루프 디버깅

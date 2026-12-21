@@ -1,5 +1,6 @@
 import {
   CLI_COMMANDS,
+  type AddfoxExperiments,
   type BrowserTarget,
   type CliCommand,
   type LaunchTarget,
@@ -9,6 +10,11 @@ import { AddfoxError, ADDFOX_ERROR_CODES } from "@addfox/common";
 const BROWSER_FLAGS = ["-b", "--browser"];
 const REPORT_FLAGS = ["-r", "--report"];
 const PORT_FLAG = "--port";
+const MCP_FLAG = "--mcp";
+const MCP_PORT_FLAG = "--mcp-port";
+const CDP_FLAG = "--cdp";
+const NO_CDP_FLAG = "--no-cdp";
+const CDP_PORT_FLAG = "--cdp-port";
 
 /** Maps any browser input to its manifest target (chromium/firefox) */
 const BROWSER_TO_TARGET: Record<string, BrowserTarget> = {
@@ -22,6 +28,7 @@ const BROWSER_TO_TARGET: Record<string, BrowserTarget> = {
   arc: "chromium",
   yandex: "chromium",
   browseros: "chromium",
+  ego: "chromium",
   custom: "chromium",
   firefox: "firefox",
   zen: "firefox",
@@ -30,7 +37,7 @@ const BROWSER_TO_TARGET: Record<string, BrowserTarget> = {
 /** Valid launch targets (browser names that can be launched) */
 const VALID_LAUNCH_TARGETS = new Set([
   "chrome", "chromium", "edge", "brave", "vivaldi", "opera",
-  "santa", "arc", "yandex", "browseros", "custom", "firefox", "zen",
+  "santa", "arc", "yandex", "browseros", "ego", "custom", "firefox", "zen",
 ]);
 
 export interface CliParseResult {
@@ -57,6 +64,16 @@ export interface CliParseResult {
   open?: boolean;
   /** Rsbuild dev server port. From --port. */
   port?: number;
+  /** Enable local MCP server in dev mode. From --mcp / --mcp-port. */
+  mcp?: boolean;
+  /** Optional port for the local MCP server. From --mcp=<port> or --mcp-port <port>. */
+  mcpPort?: number;
+  /** Expose loopback CDP port for external browser automation (auto-enabled with --mcp unless --no-cdp). */
+  cdp?: boolean;
+  /** Optional CDP port. From --cdp-port <port> or --cdp=<port>. */
+  cdpPort?: number;
+  /** Launch Chromium or Firefox headless in dev. From --headless. */
+  headless?: boolean;
 }
 
 /** CLI parser: parses command, -b/--browser; throws AddfoxError on invalid input. */
@@ -79,7 +96,34 @@ export class CliParser {
     const report = this.getReportFromArgv(argv);
     const open = this.getOpenFromArgv(argv);
     const port = this.getPortFromArgv(argv);
-    return { command, browser, launch, browserSpecified, unknownBrowser, cache, keepBrowserProfile, debug, report, open, port };
+    const { mcp, mcpPort } = this.getMcpFromArgv(argv);
+    const { cdp, cdpPort } = this.getCdpFromArgv(argv);
+    const headless = argv.includes("--headless") || argv.includes("--no-headless")
+      ? argv.lastIndexOf("--headless") > argv.lastIndexOf("--no-headless")
+      : undefined;
+    return { command, browser, launch, browserSpecified, unknownBrowser, cache, keepBrowserProfile, debug, report, open, port, mcp, mcpPort, cdp, cdpPort, headless };
+  }
+
+  private getCdpFromArgv(argv: string[]): { cdp?: boolean; cdpPort?: number } {
+    let cdp: boolean | undefined;
+    let cdpPort: number | undefined;
+    for (let i = 0; i < argv.length; i++) {
+      const arg = argv[i];
+      if (arg === CDP_FLAG) cdp = true;
+      else if (arg === NO_CDP_FLAG) cdp = false;
+      else if (arg.startsWith(`${CDP_FLAG}=`)) {
+        cdp = true;
+        cdpPort = this.parsePort(arg.slice(CDP_FLAG.length + 1), CDP_FLAG);
+      } else if (arg === CDP_PORT_FLAG) {
+        cdp = true;
+        const value = argv[i + 1];
+        cdpPort = this.parsePort(value && !value.startsWith("-") ? value : "", CDP_PORT_FLAG);
+      } else if (arg.startsWith(`${CDP_PORT_FLAG}=`)) {
+        cdp = true;
+        cdpPort = this.parsePort(arg.slice(CDP_PORT_FLAG.length + 1), CDP_PORT_FLAG);
+      }
+    }
+    return { cdp, cdpPort };
   }
 
   private getBrowserFromArgv(argv: string[]): { browser?: BrowserTarget; launch?: LaunchTarget; unknown?: string; specified: boolean } {
@@ -158,15 +202,39 @@ export class CliParser {
     return arg.startsWith(`${PORT_FLAG}=`) ? arg.slice(PORT_FLAG.length + 1) : undefined;
   }
 
-  private parsePort(value: string): number {
+  private parsePort(value: string, flagName: string = PORT_FLAG): number {
     const port = Number(value);
     if (Number.isInteger(port) && port > 0 && port <= 65535) return port;
     throw new AddfoxError({
       code: ADDFOX_ERROR_CODES.INVALID_ARGUMENT,
-      message: "Invalid --port value",
+      message: `Invalid ${flagName} value`,
       details: `Current value: "${value}"`,
-      hint: "Use --port <1-65535>, for example: addfox dev --port 3001",
+      hint: `Use ${flagName} <1-65535>, for example: addfox dev ${flagName} ${flagName === PORT_FLAG ? "3001" : "23334"}`,
     });
+  }
+
+  private getMcpFromArgv(argv: string[]): { mcp?: boolean; mcpPort?: number } {
+    let mcp: boolean | undefined;
+    let mcpPort: number | undefined;
+    for (let i = 0; i < argv.length; i++) {
+      const arg = argv[i];
+      if (arg === MCP_FLAG) {
+        mcp = true;
+      } else if (arg === "--no-mcp") {
+        mcp = false;
+      } else if (arg.startsWith(`${MCP_FLAG}=`)) {
+        mcp = true;
+        mcpPort = this.parsePort(arg.slice(MCP_FLAG.length + 1), MCP_FLAG);
+      } else if (arg === MCP_PORT_FLAG) {
+        mcp = true;
+        const value = argv[i + 1];
+        mcpPort = this.parsePort(value && !value.startsWith("-") ? value : "", MCP_PORT_FLAG);
+      } else if (arg.startsWith(`${MCP_PORT_FLAG}=`)) {
+        mcp = true;
+        mcpPort = this.parsePort(arg.slice(MCP_PORT_FLAG.length + 1), MCP_PORT_FLAG);
+      }
+    }
+    return { mcp, mcpPort };
   }
 
   assertSupportedBrowser(value: string): asserts value is BrowserTarget {
@@ -177,7 +245,7 @@ export class CliParser {
       message: "Unsupported browser argument",
       details: `Current value: "${value}"`,
       hint:
-        "Use -b chrome/chromium/edge/brave/vivaldi/opera/santa/arc/yandex/browseros/custom/firefox/zen or --browser=...; use custom only with browser.custom in config",
+        "Use -b chrome/chromium/edge/brave/vivaldi/opera/santa/arc/yandex/browseros/ego/custom/firefox/zen or --browser=...; use custom only with browser.custom in config",
     });
   }
 }
@@ -205,6 +273,40 @@ export interface KeepBrowserProfileSources {
  */
 export function resolveKeepBrowserProfile(s: KeepBrowserProfileSources): boolean {
   return s.cli ?? s.perBrowser ?? s.config ?? s.cliCache ?? s.configCache ?? false;
+}
+
+/** CLI flags override project defaults. Only opt in via a boolean or a valid port. */
+export function resolveDevExperiments(parsed: CliParseResult, config: AddfoxExperiments = {}) {
+  if (parsed.command !== "dev") return { mcp: false, cdp: false, headless: false };
+  function invalid(key: string, expected: string): never {
+    throw new AddfoxError({
+      code: ADDFOX_ERROR_CODES.INVALID_ARGUMENT,
+      message: `Invalid experiments${key ? "." + key : ""} in addfox.config`,
+      details: `Expected ${expected}`,
+      hint: "See https://addfox.dev/config/experiments",
+    });
+  }
+  if (!config || typeof config !== "object" || Array.isArray(config)) invalid("", "an object");
+  if (config.headless !== undefined && typeof config.headless !== "boolean") invalid("headless", "a boolean");
+  function endpoint(key: "mcp" | "cdp") {
+    const value = config[key];
+    if (value === undefined || typeof value === "boolean") return { enabled: value };
+    if (!value || typeof value !== "object" || !Number.isInteger(value.port) || value.port < 1 || value.port > 65535) {
+      invalid(key, "a boolean or { port: 1–65535 }");
+    }
+    return { enabled: true, port: value.port };
+  }
+  const server = endpoint("mcp");
+  const browser = endpoint("cdp");
+  const mcp = parsed.mcp ?? server.enabled ?? false;
+  const cdp = parsed.cdp ?? browser.enabled ?? mcp;
+  return {
+    mcp,
+    mcpPort: mcp ? parsed.mcpPort ?? server.port : undefined,
+    cdp,
+    cdpPort: cdp ? parsed.cdpPort ?? browser.port : undefined,
+    headless: parsed.headless ?? config.headless ?? false,
+  };
 }
 
 export function parseCliArgs(argv: string[]): CliParseResult {

@@ -1,4 +1,4 @@
-import { getWebExtStdoutOriginDepth } from "@addfox/common";
+import { getWebExtStdoutOriginDepth, interruptLoading } from "@addfox/common";
 
 /** ANSI: orange (256 color 208), then reset. Exported for tests. */
 export const ADDFOX_PREFIX = "\x1b[38;5;208m[Addfox]\x1b[0m ";
@@ -56,6 +56,7 @@ export function createPrefixedWrite(
 
   function flushIncomplete() {
     if (buffer.length > 0) {
+      interruptLoading();
       originalWrite(getPrefix(buffer) + buffer);
       buffer = "";
     }
@@ -74,6 +75,7 @@ export function createPrefixedWrite(
     buffer += str;
     const lines = buffer.split("\n");
     buffer = lines.pop() ?? "";
+    if (lines.length > 0) interruptLoading();
     for (const line of lines) {
       originalWrite(getPrefix(line) + line + "\n", encoding as BufferEncoding);
     }

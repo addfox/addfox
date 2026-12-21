@@ -4,8 +4,8 @@ Addfox は開発を高速化するために、プロジェクト内に `.addfox/
 
 ## `.addfox/cache` の内容
 
-- **`cache/build/`** — Rspack の永続ビルドキャッシュ。デフォルトで有効で、再ビルドや dev の再起動を高速化します。[`buildCache`](/ja/config/cache) で設定できます。
-- **`cache/browser-profile/`** — Chromium のユーザーデータ(profile)ディレクトリ。デフォルトでは `addfox dev` は毎回**新しい profile** で起動します。[`keepBrowserProfile`](/ja/config/cache)（トップレベル設定、ブラウザごとの上書き、または CLI の `--keep-browser-profile` フラグ）を有効にした場合のみ、profile が起動間で保持されます。
+- **`cache/build/`**：Rspack の永続ビルドキャッシュ。デフォルトで有効で、再ビルドや dev の再起動を高速化します。[`buildCache`](/ja/config/cache) で設定できます。
+- **`cache/browser-profile/`**：Chromium のユーザーデータ(profile)ディレクトリ。デフォルトでは `addfox dev` は毎回**新しい profile** で起動します。[`keepBrowserProfile`](/ja/config/cache)（トップレベル設定、ブラウザごとの上書き、または CLI の `--keep-browser-profile` フラグ）を有効にした場合のみ、profile が起動間で保持されます。
 
 実際のファイルはプラットフォームやモードによって異なる場合がありますが、目的は同じです：**繰り返しのコールド初期化を回避**することです。
 

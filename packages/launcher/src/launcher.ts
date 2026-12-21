@@ -4,7 +4,7 @@ import { launchChromium, type ChromiumLaunchOptions } from "./chromium";
 import { launchGecko, type GeckoLaunchOptions } from "./gecko";
 
 const ALL_TARGETS: BrowserTarget[] = [
-  "chrome", "chromium", "edge", "brave", "vivaldi", "opera", "santa", "arc", "yandex", "browseros", "custom",
+  "chrome", "chromium", "edge", "brave", "vivaldi", "opera", "santa", "arc", "yandex", "browseros", "ego", "custom",
   "firefox", "zen", "librewolf", "waterfox", "floorp",
 ];
 

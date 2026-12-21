@@ -99,5 +99,5 @@ export default defineConfig({
 
 ## Configuraciones relacionadas
 
-- [`outDir`](/config/out-dir) - Nombre del directorio de salida
-- [`zip`](/config/zip) - Configuración de empaquetado
+- [`outDir`](/es/config/out-dir) - Nombre del directorio de salida
+- [`zip`](/es/config/zip) - Configuración de empaquetado

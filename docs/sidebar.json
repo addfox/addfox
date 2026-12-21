@@ -63,6 +63,10 @@
         {
           "text": "meta.md",
           "link": "/guide/ai/meta"
+        },
+        {
+          "text": "MCP Server",
+          "link": "/guide/ai/mcp"
         }
       ],
       "collapsible": true,
@@ -139,7 +143,7 @@
       "collapsed": true
     },
     {
-      "text": "Error Monitor",
+      "text": "Runtime Monitor",
       "link": "/guide/monitor"
     },
     {
@@ -147,7 +151,7 @@
       "link": "/guide/env-prefix"
     },
     {
-      "text": "Rsbuild config (rsbuild)",
+      "text": "Rsbuild config",
       "link": "/guide/rsbuild"
     },
     {
@@ -225,6 +229,10 @@
     {
       "text": "debug",
       "link": "/config/debug"
+    },
+    {
+      "text": "experiments",
+      "link": "/config/experiments"
     },
     {
       "text": "report",
@@ -341,6 +349,10 @@
         {
           "text": "meta.md",
           "link": "/zh/guide/ai/meta"
+        },
+        {
+          "text": "MCP 服务",
+          "link": "/zh/guide/ai/mcp"
         }
       ],
       "collapsible": true,
@@ -355,7 +367,7 @@
       "link": "/zh/guide/i18n"
     },
     {
-      "text": "Icons",
+      "text": "图标",
       "link": "/zh/guide/icons"
     },
     {
@@ -417,7 +429,7 @@
       "collapsed": true
     },
     {
-      "text": "错误监控",
+      "text": "运行时监控",
       "link": "/zh/guide/monitor"
     },
     {
@@ -503,6 +515,10 @@
     {
       "text": "debug",
       "link": "/zh/config/debug"
+    },
+    {
+      "text": "experiments",
+      "link": "/zh/config/experiments"
     },
     {
       "text": "report",
@@ -619,6 +635,10 @@
         {
           "text": "meta.md",
           "link": "/ja/guide/ai/meta"
+        },
+        {
+          "text": "MCP サーバー",
+          "link": "/ja/guide/ai/mcp"
         }
       ],
       "collapsible": true,
@@ -695,7 +715,7 @@
       "collapsed": true
     },
     {
-      "text": "エラーモニタリング",
+      "text": "実行時モニター",
       "link": "/ja/guide/monitor"
     },
     {
@@ -783,6 +803,10 @@
       "link": "/ja/config/debug"
     },
     {
+      "text": "experiments",
+      "link": "/ja/config/experiments"
+    },
+    {
       "text": "report",
       "link": "/ja/config/report"
     },
@@ -817,7 +841,7 @@
   ],
   "/ja/resources/": [
     {
-      "text": "Resources",
+      "text": "リソース",
       "link": "/ja/resources/index"
     },
     {
@@ -897,6 +921,10 @@
         {
           "text": "meta.md",
           "link": "/ko/guide/ai/meta"
+        },
+        {
+          "text": "MCP 서버",
+          "link": "/ko/guide/ai/mcp"
         }
       ],
       "collapsible": true,
@@ -973,7 +1001,7 @@
       "collapsed": true
     },
     {
-      "text": "오류 모니터링",
+      "text": "런타임 모니터",
       "link": "/ko/guide/monitor"
     },
     {
@@ -1061,6 +1089,10 @@
       "link": "/ko/config/debug"
     },
     {
+      "text": "experiments",
+      "link": "/ko/config/experiments"
+    },
+    {
       "text": "report",
       "link": "/ko/config/report"
     },
@@ -1089,13 +1121,13 @@
       "link": "/ko/blog/index"
     },
     {
-      "text": "Addfox 0.2.0: 아키텍처 리팩토링 및 의존성 경량화",
+      "text": "Addfox 0.2.0: 아키텍처 재구성과 의존성 축소",
       "link": "/ko/blog/v0-2-0"
     }
   ],
   "/ko/resources/": [
     {
-      "text": "Resources",
+      "text": "리소스",
       "link": "/ko/resources/index"
     },
     {
@@ -1175,6 +1207,10 @@
         {
           "text": "meta.md",
           "link": "/ru/guide/ai/meta"
+        },
+        {
+          "text": "MCP-сервер",
+          "link": "/ru/guide/ai/mcp"
         }
       ],
       "collapsible": true,
@@ -1251,7 +1287,7 @@
       "collapsed": true
     },
     {
-      "text": "Мониторинг ошибок",
+      "text": "Монитор выполнения",
       "link": "/ru/guide/monitor"
     },
     {
@@ -1339,6 +1375,10 @@
       "link": "/ru/config/debug"
     },
     {
+      "text": "experiments",
+      "link": "/ru/config/experiments"
+    },
+    {
       "text": "report",
       "link": "/ru/config/report"
     },
@@ -1367,13 +1407,13 @@
       "link": "/ru/blog/index"
     },
     {
-      "text": "Addfox 0.2.0: Рефакторинг архитектуры и сокращение зависимостей",
+      "text": "Addfox 0.2.0: переработка архитектуры и сокращение зависимостей",
       "link": "/ru/blog/v0-2-0"
     }
   ],
   "/ru/resources/": [
     {
-      "text": "Resources",
+      "text": "Ресурсы",
       "link": "/ru/resources/index"
     },
     {
@@ -1453,6 +1493,10 @@
         {
           "text": "meta.md",
           "link": "/es/guide/ai/meta"
+        },
+        {
+          "text": "Servidor MCP",
+          "link": "/es/guide/ai/mcp"
         }
       ],
       "collapsible": true,
@@ -1529,7 +1573,7 @@
       "collapsed": true
     },
     {
-      "text": "Monitoreo de errores",
+      "text": "Monitor de ejecución",
       "link": "/es/guide/monitor"
     },
     {
@@ -1617,6 +1661,10 @@
       "link": "/es/config/debug"
     },
     {
+      "text": "experiments",
+      "link": "/es/config/experiments"
+    },
+    {
       "text": "report",
       "link": "/es/config/report"
     },
@@ -1645,13 +1693,13 @@
       "link": "/es/blog/index"
     },
     {
-      "text": "Addfox 0.2.0: Refactorización de Arquitectura y Reducción de Dependencias",
+      "text": "Addfox 0.2.0: reestructuración de la arquitectura y menos dependencias",
       "link": "/es/blog/v0-2-0"
     }
   ],
   "/es/resources/": [
     {
-      "text": "Resources",
+      "text": "Recursos",
       "link": "/es/resources/index"
     },
     {

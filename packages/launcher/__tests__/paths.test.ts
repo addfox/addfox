@@ -9,6 +9,7 @@ describe("paths", () => {
       expect(isChromium("chromium")).toBe(true);
       expect(isChromium("edge")).toBe(true);
       expect(isChromium("brave")).toBe(true);
+      expect(isChromium("ego")).toBe(true);
       expect(isChromium("custom")).toBe(true);
     });
 
@@ -33,9 +34,10 @@ describe("paths", () => {
 
   describe("getUserPath", () => {
     it("returns user-provided path", () => {
-      const opts: PathOptions = { chromePath: "/usr/bin/chrome", firefoxPath: "/usr/bin/firefox" };
+      const opts: PathOptions = { chromePath: "/usr/bin/chrome", firefoxPath: "/usr/bin/firefox", egoPath: "/opt/ego/ego" };
       expect(getUserPath("chrome", opts)).toBe("/usr/bin/chrome");
       expect(getUserPath("firefox", opts)).toBe("/usr/bin/firefox");
+      expect(getUserPath("ego", opts)).toBe("/opt/ego/ego");
     });
 
     it("returns undefined when no path provided", () => {
@@ -68,12 +70,27 @@ describe("paths", () => {
       const paths = buildDefaultPaths("chromium", "win32");
       expect(paths).toBeInstanceOf(Array);
     });
+
+    it("returns default paths for ego on win32, darwin, and linux", () => {
+      const winPaths = buildDefaultPaths("ego", "win32");
+      expect(winPaths).toBeInstanceOf(Array);
+      expect(winPaths!.some((p) => p.includes("Citro Labs\\ego lite\\Application\\ego.exe"))).toBe(true);
+
+      const macPaths = buildDefaultPaths("ego", "darwin");
+      expect(macPaths).toBeInstanceOf(Array);
+      expect(macPaths!.some((p) => p.includes("ego lite.app"))).toBe(true);
+
+      const linuxPaths = buildDefaultPaths("ego", "linux");
+      expect(linuxPaths).toBeInstanceOf(Array);
+      expect(linuxPaths!.some((p) => p.includes("ego"))).toBe(true);
+    });
   });
 
   describe("findBrowserPath", () => {
     it("prefers user path over defaults", () => {
-      const opts: PathOptions = { chromePath: "/custom/chrome" };
+      const opts: PathOptions = { chromePath: "/custom/chrome", egoPath: "/custom/ego" };
       expect(findBrowserPath("chrome", opts)).toBe("/custom/chrome");
+      expect(findBrowserPath("ego", opts)).toBe("/custom/ego");
     });
 
     it("falls back chromium to chrome when no default found", () => {

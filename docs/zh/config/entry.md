@@ -1,4 +1,4 @@
-﻿# entry
+# entry
 
 `entry` 用于自定义扩展的入口映射。不配置时，框架会自动从应用目录发现入口。
 
@@ -85,7 +85,7 @@ export default defineConfig({
 
 ## 路径规则
 
-- 所有路径**相对于 baseDir**（由 [`appDir`](/config/app-dir) 决定，默认 `app/`）
+- 所有路径**相对于 baseDir**（由 [`appDir`](/zh/config/app-dir) 决定，默认 `app/`）
 - 入口必须是 `.js`、`.jsx`、`.ts`、`.tsx` 脚本
 - 使用自定义 HTML 模板时，必须通过 `data-addfox-entry` 标明入口脚本
 
@@ -126,7 +126,7 @@ export default defineConfig({
 
 ## 相关配置
 
-- [`appDir`](/config/app-dir) - 应用目录
-- [guide/entry/concept](/guide/entry/concept) - 入口概念详解
-- [guide/entry/file-based](/guide/entry/file-based) - 基于文件的入口发现
-- [guide/entry/config-based](/guide/entry/config-based) - 基于配置的入口
+- [`appDir`](/zh/config/app-dir)：应用目录
+- [入口概念](/zh/guide/entry/concept)：入口的类型和规则
+- [基于文件的入口](/zh/guide/entry/file-based)：自动发现的规则
+- [基于配置的入口](/zh/guide/entry/config-based)：显式配置入口

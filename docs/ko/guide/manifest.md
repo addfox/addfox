@@ -13,9 +13,9 @@
 
 - **타입**: `ManifestConfig | ManifestPathConfig | undefined`
 - **기본 동작**: 구성되지 않은 경우 프레임워크는 `appDir` 또는 그 하위 디렉토리 `manifest/`에서 자동으로 찾습니다:
-  - `manifest.json` — 기본 구성 (단일 브라우저 또는 공통 부분)
-  - `manifest.chromium.json` — Chrome 오버라이드 구성
-  - `manifest.firefox.json` — Firefox 오버라이드 구성
+  - `manifest.json`: 기본 구성 (단일 브라우저 또는 공통 부분)
+  - `manifest.chromium.json`: Chrome 오버라이드 구성
+  - `manifest.firefox.json`: Firefox 오버라이드 구성
 
 빌드 시 프레임워크는 CLI에 지정된 대상 브라우저(`-b chrome|firefox`)에 따라 병합하여 `outputRoot/outDir/manifest.json`에 출력합니다.
 
@@ -189,6 +189,6 @@ export default defineConfig({
 
 ## 관련 설정
 
-- [entry](/ko/guide/entry/file-based) — Entry 발견 규칙
-- [appDir](/ko/config/app-dir) — 애플리케이션 디렉토리 구성
-- [outDir](/ko/config/out-dir) — 출력 디렉토리 구성
+- [entry](/ko/guide/entry/file-based): Entry 발견 규칙
+- [appDir](/ko/config/app-dir): 애플리케이션 디렉토리 구성
+- [outDir](/ko/config/out-dir): 출력 디렉토리 구성

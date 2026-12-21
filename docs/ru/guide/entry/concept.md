@@ -16,7 +16,7 @@
 | `devtools` | Инструменты разработчика | Пользовательская панель DevTools |
 | `offscreen` | Offscreen документ | Фоновые задачи, требующие DOM API |
 
-Для **`popup` / `options` / `sidepanel` / `devtools` / `offscreen`** — entry, требующих HTML: если **не предоставлен** пользовательский `index.html`, сборка **автоматически сгенерирует** страницу, содержащую **`<div id="root"></div>`**; **`<title>`** соответствует **`manifest.name`**; **иконка вкладки** через **`<link rel="icon">`** использует **`manifest.icons`**. При использовании пользовательского HTML шаблона необходимо самостоятельно написать title, иконку и точку монтирования (подробнее см. [Entry на основе файлов](/guide/entry/file-based)).
+Для entry, которым нужен HTML (`popup`, `options`, `sidepanel`, `devtools`, `offscreen`): если не передать свой `index.html`, сборка сама сгенерирует страницу с `<div id="root"></div>`, `<title>` возьмёт из `manifest.name`, а иконку вкладки поставит через `<link rel="icon">` из `manifest.icons`. Со своим HTML-шаблоном title, иконку и точку монтирования нужно писать самому (см. [Entry на основе файлов](/ru/guide/entry/file-based)).
 
 ## Способы конфигурации
 
@@ -40,7 +40,7 @@ app/
 - Добавление нового entry требует только создания соответствующей директории
 - Четкая структура кода
 
-Подробнее см. [Entry на основе файлов](/guide/entry/file-based).
+Подробнее см. [Entry на основе файлов](/ru/guide/entry/file-based).
 
 ### Способ 2: На основе конфигурации (entry + manifest)
 
@@ -158,6 +158,6 @@ export default defineConfig({
 
 ## Следующие шаги
 
-- [Entry на основе файлов](/ru/guide/entry/file-based) — изучите правила соглашений для автообнаружения entry
-- [Entry на основе конфигурации](/ru/guide/entry/config-based) — узнайте, как явно настроить entry + manifest
-- [Конфигурация manifest](/ru/config/manifest) — настройка возможностей расширения в manifest
+- [Entry на основе файлов](/ru/guide/entry/file-based): изучите правила соглашений для автообнаружения entry
+- [Entry на основе конфигурации](/ru/guide/entry/config-based): узнайте, как явно настроить entry + manifest
+- [Конфигурация manifest](/ru/config/manifest): настройка возможностей расширения в manifest

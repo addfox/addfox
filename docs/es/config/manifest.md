@@ -74,7 +74,7 @@ export default defineConfig({
 });
 ```
 
-La ruta es relativa a [`appDir`](/config/app-dir).
+La ruta es relativa a [`appDir`](/es/config/app-dir).
 
 ### 4. Carga automática (recomendado)
 
@@ -142,9 +142,9 @@ Puedes usar rutas de archivos fuente en los siguientes campos del manifest:
 
 La prioridad del framework para resolver entradas es la siguiente:
 
-1. **Máxima**: Entradas configuradas explícitamente en `config.entry`
-2. **Segunda**: Rutas de archivos fuente especificadas en el manifest
-3. **Tercera**: Descubrimiento automático (basado en convenciones de archivos)
+1. **Máxima**: entradas configuradas explícitamente en `config.entry`
+2. **Segunda**: rutas de archivos fuente especificadas en el manifest
+3. **Tercera**: descubrimiento automático (basado en convenciones de archivos)
 
 Esto significa:
 - Si especificas una entrada en `config.entry`, las rutas de archivos fuente en el manifest se ignoran
@@ -181,7 +181,7 @@ type ManifestPathConfig = {
 
 ## Notas
 
-1. Las rutas de entrada (como `popup/index.html`) se calculan automáticamente por el framework según [`entry`](/config/entry) y [`outDir`](/config/out-dir)
+1. Las rutas de entrada (como `popup/index.html`) se calculan automáticamente por el framework según [`entry`](/es/config/entry) y [`outDir`](/es/config/out-dir)
 2. Usa CLI `-b chrome|firefox` para seleccionar la rama correspondiente para construir
 3. El framework inyecta automáticamente las rutas de entrada como `background`, `content_scripts`, `action`, etc. en el manifest
 4. Cuando uses rutas de archivos fuente en el manifest, asegúrate de que los archivos existan, de lo contrario la construcción fallará
@@ -247,6 +247,6 @@ export default defineConfig({
 
 ## Configuraciones relacionadas
 
-- [`entry`](/config/entry) - Configuración de entradas
-- [`appDir`](/config/app-dir) - Directorio de la aplicación
-- [`outDir`](/config/out-dir) - Directorio de salida
+- [`entry`](/es/config/entry) - Configuración de entradas
+- [`appDir`](/es/config/app-dir) - Directorio de la aplicación
+- [`outDir`](/es/config/out-dir) - Directorio de salida

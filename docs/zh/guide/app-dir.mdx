@@ -2,11 +2,11 @@ import { Tab, Tabs } from '@rspress/core/theme';
 
 # 目录结构
 
-Addfox 采用约定优于配置的设计理念。了解标准目录结构，有助于你快速上手并遵循最佳实践。
+Addfox 大部分事情按约定来：文件放对位置，基本不用写配置。先看一下默认的目录结构。
 
 ## 项目根目录
 
-一个典型的 Addfox 项目结构如下：
+一个典型的 Addfox 项目长这样：
 
 ```
 my-extension/
@@ -19,18 +19,18 @@ my-extension/
 
 ## .addfox 目录
 
-`.addfox` 由框架**自动生成**，包含：
+`.addfox` 由框架自动生成，里面有两个子目录：
 
-- **`extension/`** — 默认构建输出目录（可通过 `outDir` 修改）
-- **`cache/`** — 持久化构建缓存（`cache/build/`），以及启用 `keepBrowserProfile` 时的 dev 浏览器 profile（`cache/browser-profile/`）
+- **`extension/`**：默认的构建输出目录，可以通过 `outDir` 改
+- **`cache/`**：持久化构建缓存（`cache/build/`）；启用 `keepBrowserProfile` 时，还存放 dev 浏览器 profile（`cache/browser-profile/`）
 
 :::tip
-非必要情况下请勿删除 `cache` 目录，它可以加速后续构建。如果启用了 `keepBrowserProfile`，其中还保存着 dev 浏览器 profile（登录会话、扩展状态）。
+没有特别需要的话，别删 `cache` 目录，它能加速后续构建。如果开了 `keepBrowserProfile`，里面还有 dev 浏览器 profile（登录会话、扩展状态）。
 :::
 
 ## app 目录
 
-`app/` 是默认的应用源代码目录，存放所有扩展入口和 manifest 文件。可通过 `appDir` 配置项修改：
+`app/` 是默认的源码目录，放所有扩展入口和 manifest 文件。用 `appDir` 可以改成别的目录：
 
 ```ts
 // addfox.config.ts
@@ -82,12 +82,12 @@ app/
 </Tabs>
 
 :::info
-更多关于入口发现规则，详见 [基于文件的入口](/guide/entry/file-based) 和 [`entry` 配置](/config/entry)。
+入口的发现规则见 [基于文件的入口](/zh/guide/entry/file-based) 和 [`entry` 配置](/zh/config/entry)。
 :::
 
 ## public 目录
 
-`public/` 用于存放**静态资源**，构建时会原样复制到输出目录，不参与打包处理：
+`public/` 放静态资源。构建时会原样复制到输出目录，不经过打包：
 
 ```
 public/
@@ -101,7 +101,7 @@ public/
 └── welcome.html          # 欢迎页面
 ```
 
-在代码中引用这些资源时，使用相对于输出根目录的路径：
+在代码里引用这些文件时，路径相对于输出根目录：
 
 ```ts
 // 引用 public/icons/icon16.png
@@ -110,7 +110,7 @@ const iconPath = "icons/icon16.png";
 
 ## 入口类型
 
-Addfox 支持以下内置入口：
+框架内置了下面这些入口：
 
 | 入口名 | 类型 | 说明 | 生成 HTML |
 |--------|------|------|-----------|
@@ -123,14 +123,14 @@ Addfox 支持以下内置入口：
 | `offscreen` | 脚本+页面 | Offscreen 文档 | 是 |
 
 :::warning
-内置入口名称**不可修改**，Addfox 依赖这些名称进行自动识别。
+内置入口名不能改，Addfox 靠这些名字做自动识别。
 :::
 
 ## 配置文件
 
 ### addfox.config.ts / addfox.config.js
 
-这是 Addfox 的**必需配置文件**，用于声明：
+这是 Addfox 必需的配置文件，用来声明：
 
 - 扩展清单（manifest）
 - 入口文件（entry）
@@ -149,7 +149,7 @@ export default defineConfig({
 
 ## 相关配置
 
-- [`appDir`](/config/app-dir) — 自定义应用目录
-- [`entry`](/config/entry) — 手动配置入口
-- [`outDir`](/config/out-dir) — 自定义输出目录
-- [`manifest`](/config/manifest) — manifest 配置方式
+- [`appDir`](/zh/config/app-dir)：自定义应用目录
+- [`entry`](/zh/config/entry)：手动配置入口
+- [`outDir`](/zh/config/out-dir)：自定义输出目录
+- [`manifest`](/zh/config/manifest)：manifest 的配置方式

@@ -51,7 +51,7 @@ Run E2E as part of CI or release validation.
 
 ## Test configuration
 
-You can configure tests with the [`test`](/config/test) field in `addfox.config` — no separate config file needed:
+Tests can be configured with the [`test`](/config/test) field in `addfox.config`, so there's no separate config file to maintain:
 
 ```ts
 // addfox.config.ts

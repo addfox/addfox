@@ -4,53 +4,53 @@ title: '@addfox/cli'
 
 # @addfox/cli
 
-The `addfox` CLI entry point: it parses arguments, runs the config → entry → Rsbuild pipeline, wraps terminal output, and drives Rsbuild for `dev` / `build`.
+Основной пакет CLI `addfox`. Разбирает аргументы, выполняет цепочку config → entry → Rsbuild, оформляет вывод в терминале и запускает Rsbuild для `dev` / `build`.
 
-You can use it programmatically to build custom extension tooling on top of Addfox.
+Его можно вызывать из кода, чтобы строить собственные инструменты поверх Addfox.
 
-## Installation
+## Установка
 
 ```bash
 npm install @addfox/cli
 ```
 
-## What it does
+## Что он делает
 
-- Parses `addfox dev | build | test [options]` from `process.argv`
-- Loads and resolves `addfox.config.ts`
-- Discovers or validates extension entries
-- Builds the final Rsbuild configuration
-- Starts the dev server or runs a production build
-- Optionally launches the browser with the extension loaded
+- Разбирает `addfox dev | build | test [options]` из `process.argv`
+- Загружает и разрешает `addfox.config.ts`
+- Находит или проверяет точки входа расширения
+- Собирает итоговую конфигурацию Rsbuild
+- Запускает dev-сервер или выполняет production-сборку
+- По желанию открывает браузер с загруженным расширением
 
-## Commands
+## Команды
 
-| Command | Description |
+| Команда | Описание |
 |---------|-------------|
-| `dev` | Start development mode with hot reload support |
-| `build` | Build production output |
-| `test` | Run tests (forwards args to rstest) |
+| `dev` | Запускает режим разработки с горячей перезагрузкой |
+| `build` | Выполняет production-сборку |
+| `test` | Запускает тесты (аргументы передаются в rstest) |
 
-> `addfox test` reads its config from `rstest.config.*` or the [`test`](/config/test) field in `addfox.config`; when both exist, `rstest.config.*` takes precedence.
+> `addfox test` читает конфигурацию из `rstest.config.*` или из поля [`test`](/ru/config/test) в `addfox.config`. Если есть и то и другое, приоритет у `rstest.config.*`.
 
-## Common Options
+## Основные опции
 
-| Option | Description |
+| Опция | Описание |
 |--------|-------------|
-| `-b, --browser <browser>` | Target/launch browser |
-| `--port <port>` | Rsbuild dev server port (dev only, default `3000`) |
-| `--no-open` | Do not auto-open browser |
-| `--keep-browser-profile` | Keep browser profile between launches |
-| `--no-keep-browser-profile` | Use a fresh browser profile for this run |
-| `-r, --report` | Enable Rsdoctor build report |
-| `--debug` | Enable debug mode |
+| `-b, --browser <browser>` | Целевой браузер, он же запускаемый |
+| `--port <port>` | Порт dev-сервера Rsbuild (только для dev, по умолчанию `3000`) |
+| `--no-open` | Не открывать браузер автоматически |
+| `--keep-browser-profile` | Сохранять профиль браузера между запусками |
+| `--no-keep-browser-profile` | Использовать новый профиль в этом запуске |
+| `-r, --report` | Включить отчёт Rsdoctor о сборке |
+| `--debug` | Включить режим отладки |
 
-> `-c, --cache` and `--no-cache` are deprecated aliases of `--keep-browser-profile` / `--no-keep-browser-profile`; they still work but print a deprecation warning.
+> `-c, --cache` и `--no-cache` — устаревшие псевдонимы `--keep-browser-profile` / `--no-keep-browser-profile`. Они работают, но выводят предупреждение.
 
-## Dev server and HMR
+## Dev-сервер и HMR
 
-`addfox dev` uses **Rsbuild dev server** with `writeToDisk: true` so the extension can be loaded from `.addfox/<outDir>`. The `@addfox/rsbuild-plugin-extension-hmr` plugin handles full extension reload when build output changes, so the extension works from both disk and `chrome-extension://` origins.
+`addfox dev` запускает **dev-сервер Rsbuild** с `writeToDisk: true`, поэтому расширение загружается из `.addfox/<outDir>`. Когда вывод сборки меняется, `@addfox/rsbuild-plugin-extension-hmr` перезагружает расширение целиком, так что оно одинаково работает и с диска, и из `chrome-extension://`.
 
-## Programmatic usage
+## Использование из кода
 
-Most users will call the CLI binary. If you need to embed the CLI in another tool, import from `@addfox/cli` and call the same pipeline functions used by the binary.
+Обычно достаточно вызвать CLI. Если нужно встроить его в другой инструмент, импортируйте из `@addfox/cli` и вызывайте те же функции конвейера, что и сам CLI.

@@ -1,6 +1,6 @@
 # Hot Reload (HMR)
 
-The `addfox dev` command provides a hot reload experience during development: after saving code, the project is automatically rebuilt and the browser extension is reloaded via WebSocket.
+`addfox dev` rebuilds when you save and reloads the extension through a WebSocket.
 
 ## How It Works
 
@@ -61,11 +61,8 @@ Page entries use **Rsbuild HMR** mechanism:
 2. If HMR succeeds → Page updates locally, state preserved
 3. If HMR fails → Automatically falls back to page refresh
 
-:::tip HMR Advantages
-- Faster update speed
-- Preserves component state (e.g., form inputs)
-- Smoother development experience
-
+:::tip Why prefer HMR
+The page updates in place, so component state (say, a half-filled form) survives. A full refresh only happens when HMR fails.
 :::
 
 :::warning HTML template limitation
@@ -121,6 +118,6 @@ export default defineConfig({
 
 ## Next Steps
 
-- [browser config](/guide/launch) — Configure auto browser launch during dev
-- [monitor debugging](/guide/monitor) — Use error monitoring panel
-- [config/hot-reload](/config/hot-reload) — Complete hot reload configuration
+- [browser config](/guide/launch): auto-launch the browser during dev
+- [Error Monitor](/guide/monitor): inspect errors while developing
+- [config/hot-reload](/config/hot-reload): every hot reload option

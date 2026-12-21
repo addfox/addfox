@@ -66,7 +66,7 @@ export function findExistingReloadManager(distPath: string, outputRoot = DEFAULT
   return null;
 }
 
-const RELOAD_MANAGER_SCRIPT_VERSION = 12;
+const RELOAD_MANAGER_SCRIPT_VERSION = 17;
 
 export async function ensureDistReady(distPath: string, timeoutMs = 2000): Promise<boolean> {
   const { statSync } = await import("node:fs");
@@ -82,19 +82,21 @@ export async function ensureDistReady(distPath: string, timeoutMs = 2000): Promi
 export async function createReloadManagerExtension(
   wsPort: number,
   distPath: string,
-  browser?: string
+  browser?: string,
+  sessionToken?: string
 ): Promise<string> {
   const extPath = getReloadManagerPath(distPath);
   const bgJsPath = resolve(extPath, "bg.js");
   const portCachePath = resolve(extPath, ".port-cache");
   const scriptVersionPath = resolve(extPath, ".script-version");
   const isGecko = browser === "firefox" || browser === "zen";
+  const cacheKey = `${wsPort}:${sessionToken ?? ""}`;
   let needsUpdate = true;
   if (existsSync(portCachePath) && existsSync(scriptVersionPath)) {
     try {
-      const cachedPort = parseInt(await readFile(portCachePath, "utf-8"), 10);
+      const cachedKey = await readFile(portCachePath, "utf-8");
       const cachedVer = parseInt(await readFile(scriptVersionPath, "utf-8"), 10);
-      if (cachedPort === wsPort && cachedVer === RELOAD_MANAGER_SCRIPT_VERSION) needsUpdate = false;
+      if (cachedKey === cacheKey && cachedVer === RELOAD_MANAGER_SCRIPT_VERSION) needsUpdate = false;
     } catch { /* ignore */ }
   }
   await mkdir(extPath, { recursive: true });
@@ -161,6 +163,8 @@ export async function createReloadManagerExtension(
     const bgJs = `
 // Reload Manager Service Worker - MV3 Compatible
 const WS_URL = "ws://127.0.0.1:${wsPort}";
+const WS_TOKEN = ${JSON.stringify(sessionToken ?? null)};
+const WS_PROTOCOLS = WS_TOKEN ? ["addfox", WS_TOKEN] : undefined;
 const ALARM_NAME = "reload-manager-keepalive";
 const RECONNECT_DELAY = 3000;
 const KEEPALIVE_INTERVAL = 20; // seconds, must be < 30s to prevent SW termination
@@ -194,22 +198,51 @@ function cleanupConnection() {
 async function connect() {
   if (isConnecting || (ws && ws.readyState === WebSocket.OPEN)) return;
 
-  isConnecting = true;
   cleanupConnection();
+  // Initial startup and onInstalled can run before the first socket opens.
+  isConnecting = true;
 
   try {
-    ws = new WebSocket(WS_URL);
+    ws = new WebSocket(WS_URL, WS_PROTOCOLS);
 
     ws.onopen = () => {
       isConnecting = false;
       ensureAlarm();
+      try {
+        ws.send(JSON.stringify({ type: "addfox-hello", name: "reload-manager", token: WS_TOKEN || undefined }));
+      } catch (e) {}
     };
 
-    ws.onmessage = async (e) => {
-      const msg = String(e.data == null ? "" : e.data);
-      if (msg === "connected") return;
+    async function findTargetExtension() {
+      const all = await chrome.management.getAll();
+      return all.find(x => x.enabled && x.id !== chrome.runtime.id && x.installType === "development")
+        || all.find(x => x.id !== chrome.runtime.id && x.installType === "development");
+    }
 
-      // HTML entry (popup/options) changes: only refresh extension pages, do NOT reload the extension.
+    function sendAck(actionId, ok, data, error) {
+      if (!actionId || !ws || ws.readyState !== WebSocket.OPEN) return;
+      ws.send(JSON.stringify({ type: "addfox-ack", actionId, ok, data, error, token: WS_TOKEN || undefined }));
+    }
+
+    function sendToTargetExtension(message) {
+      return new Promise(async (resolve) => {
+        try {
+          const target = await findTargetExtension();
+          if (!target) return resolve({ ok: false, error: "No development extension found" });
+          chrome.runtime.sendMessage(target.id, message, (response) => {
+            if (chrome.runtime.lastError) {
+              resolve({ ok: false, error: chrome.runtime.lastError.message });
+            } else {
+              resolve(response || { ok: true });
+            }
+          });
+        } catch (err) {
+          resolve({ ok: false, error: String(err) });
+        }
+      });
+    }
+
+    async function performReload(msg, alreadyReloaded = false) {
       if (msg === "reload-extension") {
         try {
           const allTabs = await chrome.tabs.query({});
@@ -225,15 +258,15 @@ async function connect() {
         return;
       }
 
-      // Content/background script changes: reload the extension itself.
       const isContentBgChange = msg === "toggle-extension" || msg === "toggle-extension-refresh-page" || msg === "toggle-extension-refresh-tab";
       if (!isContentBgChange) return;
 
       console.log("[ReloadManager] Received:", msg);
 
-      ${toggleLogic}
+      if (!alreadyReloaded) {
+        ${toggleLogic}
+      }
 
-      // Refresh active tab if requested.
       if (msg === "toggle-extension-refresh-page" || msg === "toggle-extension-refresh-tab") {
         await new Promise(r => setTimeout(r, 200));
         try {
@@ -250,6 +283,73 @@ async function connect() {
           console.error("[ReloadManager] Tab reload failed:", err);
         }
       }
+    }
+
+    ws.onmessage = async (e) => {
+      const msg = String(e.data == null ? "" : e.data);
+      if (msg === "connected") return;
+
+      if (msg.startsWith("{")) {
+        try {
+          const cmd = JSON.parse(msg);
+          if (cmd.type === "addfox-find-tab") {
+            const [active] = await chrome.tabs.query({ active: true, currentWindow: true });
+            let tab = active && canReloadTab(active) ? active : null;
+            if (!tab) {
+              const all = await chrome.tabs.query({});
+              tab = all.find(t => canReloadTab(t)) || null;
+            }
+            sendAck(cmd.actionId, Boolean(tab), { tabId: tab?.id ?? null }, tab ? undefined : "No web tab found");
+            return;
+          }
+          if (cmd.type !== "addfox-control") return;
+          if (cmd.action === "reload") {
+            await performReload(cmd.reloadKind || "reload-extension", cmd.alreadyReloaded);
+            sendAck(cmd.actionId, true, { reloaded: true });
+          } else if (cmd.action === "open_surface" || cmd.action === "inspect_storage" || cmd.action === "set_storage") {
+            const res = await sendToTargetExtension({
+              type: "addfox-control",
+              actionId: cmd.actionId,
+              action: cmd.action,
+              surface: cmd.surface,
+              area: cmd.area,
+              keys: cmd.keys,
+              items: cmd.items,
+            });
+            sendAck(cmd.actionId, res?.ok !== false, res?.data, res?.error);
+          } else if (cmd.action === "inspect_dom") {
+            let tab = null;
+            if (cmd.context && cmd.context !== "content") {
+              const tabs = await chrome.tabs.query({});
+              tab = tabs.find(t => t.url && t.url.startsWith("chrome-extension://") && t.url.includes("/" + cmd.context + "/"));
+            } else {
+              const [active] = await chrome.tabs.query({ active: true, currentWindow: true });
+              if (active && canReloadTab(active)) {
+                tab = active;
+              } else {
+                const all = await chrome.tabs.query({});
+                tab = all.find(t => canReloadTab(t));
+              }
+            }
+            if (!tab?.id) {
+              sendAck(cmd.actionId, false, undefined, "No matching tab found for DOM inspection");
+              return;
+            }
+            chrome.tabs.sendMessage(tab.id, { type: "addfox-control", actionId: cmd.actionId, action: "inspect_dom", selector: cmd.selector }, (res) => {
+              if (chrome.runtime.lastError) {
+                sendAck(cmd.actionId, false, undefined, chrome.runtime.lastError.message);
+              } else {
+                sendAck(cmd.actionId, res?.ok !== false, res?.data, res?.error);
+              }
+            });
+          }
+        } catch (err) {
+          console.error("[ReloadManager] Control command failed:", err);
+        }
+        return;
+      }
+
+      await performReload(msg);
     };
 
     ws.onclose = () => {
@@ -309,7 +409,7 @@ ensureAlarm();
 connect();
 `;
     await writeFile(bgJsPath, bgJs, "utf-8");
-    await writeFile(portCachePath, String(wsPort), "utf-8");
+    await writeFile(portCachePath, cacheKey, "utf-8");
     await writeFile(scriptVersionPath, String(RELOAD_MANAGER_SCRIPT_VERSION), "utf-8");
   }
   return extPath;

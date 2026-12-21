@@ -85,7 +85,7 @@ export default defineConfig({
 
 ## Правила путей
 
-- Все пути **относительно baseDir** (определяется [`appDir`](/config/app-dir), по умолчанию `app/`)
+- Все пути **относительно baseDir** (определяется [`appDir`](/ru/config/app-dir), по умолчанию `app/`)
 - Entry должны быть скриптами с расширением `.js`, `.jsx`, `.ts`, `.tsx`
 - При использовании пользовательского HTML шаблона необходимо указать entry скрипт через `data-addfox-entry`
 
@@ -126,7 +126,7 @@ export default defineConfig({
 
 ## Связанная конфигурация
 
-- [`appDir`](/config/app-dir) — директория приложения
-- [guide/entry/concept](/guide/entry/concept) — подробное объяснение концепции entry
-- [guide/entry/file-based](/guide/entry/file-based) — entry на основе файлов
-- [guide/entry/config-based](/guide/entry/config-based) — entry на основе конфигурации
+- [`appDir`](/ru/config/app-dir): директория приложения
+- [guide/entry/concept](/ru/guide/entry/concept): подробное объяснение концепции entry
+- [guide/entry/file-based](/ru/guide/entry/file-based): entry на основе файлов
+- [guide/entry/config-based](/ru/guide/entry/config-based): entry на основе конфигурации

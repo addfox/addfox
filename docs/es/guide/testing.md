@@ -51,7 +51,7 @@ Se recomienda ejecutar E2E completo en CI o antes del lanzamiento.
 
 ## Configuración de pruebas
 
-Puedes configurar las pruebas con el campo [`test`](/config/test) en `addfox.config` — no necesitas un archivo de configuración aparte:
+Las pruebas se configuran con el campo [`test`](/es/config/test) de `addfox.config`, sin archivo aparte:
 
 ```ts
 // addfox.config.ts
@@ -77,7 +77,7 @@ export default defineConfig({
 });
 ```
 
-Cuando ambos existen, `rstest.config.*` tiene prioridad y el campo `test` se ignora (se muestra una advertencia). Consulta [test](/config/test) para más detalles.
+Cuando ambos existen, `rstest.config.*` tiene prioridad y el campo `test` se ignora (se muestra una advertencia). Consulta [test](/es/config/test) para más detalles.
 
 ## Scripts recomendados
 

@@ -2,9 +2,17 @@ import { Tab, Tabs, TabLabelPnpm, TabLabelNpm, TabLabelYarn, TabLabelBun } from 
 
 # Preact
 
-Add `@rsbuild/plugin-preact` to **plugins** in `addfox.config.ts` to enable Preact and JSX/TSX.
+Preact keeps the React API but ships a much smaller bundle, which makes it a good fit when extension size matters.
 
-## Setup
+## Install
+
+Pick the Preact template when creating a project:
+
+```bash
+pnpm dlx addfox@latest create --framework preact
+```
+
+Or add it to an existing project:
 
 <Tabs>
   <Tab label={<TabLabelPnpm />}>
@@ -41,6 +49,8 @@ bun add @rsbuild/plugin-preact -D
   </Tab>
 </Tabs>
 
+## Configure
+
 ```ts
 // addfox.config.ts
 import { defineConfig } from "addfox";
@@ -51,6 +61,119 @@ export default defineConfig({
 });
 ```
 
+## Project structure
+
+```
+app/
+├── background/
+│   └── index.ts
+├── content/
+│   └── index.tsx
+├── popup/
+│   ├── App.tsx
+│   ├── index.html
+│   └── index.tsx
+├── options/
+│   ├── App.tsx
+│   ├── index.html
+│   └── index.tsx
+└── manifest.json
+```
+
+## Examples
+
+### Popup
+
+```tsx
+// app/popup/index.tsx
+import { render } from 'preact';
+import { App } from './App';
+import './index.css';
+
+render(<App />, document.getElementById('root')!);
+```
+
+```tsx
+// app/popup/App.tsx
+import { useState } from 'preact/hooks';
+
+export function App() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div class="p-4">
+      <h1 class="text-xl font-bold">Hello Preact!</h1>
+      <button
+        onClick={() => setCount((c) => c + 1)}
+        class="mt-2 px-4 py-2 bg-purple-500 text-white rounded"
+      >
+        Count: {count}
+      </button>
+    </div>
+  );
+}
+```
+
+If you drop the `index.html` below and keep only `index.tsx`, the build generates the HTML for you, including `id="root"`, with the title and favicon taken from `manifest.name` / `manifest.icons` (see [File-based Entry](/guide/entry/file-based)).
+
+```html
+<!-- app/popup/index.html (optional; write the title and icons yourself) -->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Popup</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./index.tsx" data-addfox-entry></script>
+  </body>
+</html>
+```
+
+## Hooks
+
+Preact ships React-compatible hooks under `preact/hooks`:
+
+```tsx
+import { useEffect, useState } from 'preact/hooks';
+
+export function TabList() {
+  const [tabs, setTabs] = useState<chrome.tabs.Tab[]>([]);
+
+  useEffect(() => {
+    chrome.tabs.query({}).then(setTabs);
+  }, []);
+
+  return (
+    <ul>
+      {tabs.map((tab) => (
+        <li key={tab.id} onClick={() => chrome.tabs.update(tab.id!, { active: true })}>
+          {tab.title}
+        </li>
+      ))}
+    </ul>
+  );
+}
+```
+
+Aliasing `react` and `react-dom` to Preact lets you reuse React libraries, which is worth it if you pull in a component library:
+
+```js
+// addfox.config.ts
+export default defineConfig({
+  rsbuild: {
+    resolve: {
+      alias: {
+        react: 'preact/compat',
+        'react-dom': 'preact/compat',
+      },
+    },
+  },
+});
+```
+
 ## Related
 
-- [Basics](/guide/manifest), [entry](/guide/entry).
+- [Rsbuild Preact plugin](https://rsbuild.dev/plugins/list/plugin-preact)
+- [Preact docs](https://preactjs.com/)

@@ -179,6 +179,6 @@ export default defineConfig({
 
 ## 次のステップ
 
-- [ファイルベースのエントリー](/ja/guide/entry/file-based) — 自動検出ルールを理解する
-- [appDir 設定](/ja/config/app-dir) — ソースコードディレクトリを変更する
-- [manifest 設定](/ja/config/manifest) — 拡張機能マニフェストを設定する
+- [ファイルベースのエントリー](/ja/guide/entry/file-based)：自動検出ルールを理解する
+- [appDir 設定](/ja/config/app-dir)：ソースコードディレクトリを変更する
+- [manifest 設定](/ja/config/manifest)：拡張機能マニフェストを設定する

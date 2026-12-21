@@ -1,6 +1,6 @@
 # TypeScript
 
-Addfox 基于 Rsbuild，默认提供 TypeScript 能力，无需额外接入编译链即可使用 `.ts` / `.tsx`。
+Addfox 底层是 Rsbuild，开箱即支持 TypeScript，不用额外接编译链就能写 `.ts` / `.tsx`。
 
 ## 内置支持能力
 

@@ -2,36 +2,30 @@ import { Tab, Tabs, TabLabelPnpm, TabLabelNpm, TabLabelYarn, TabLabelBun } from 
 
 # debug
 
-`debug` se utiliza para habilitar el panel de monitoreo de errores durante el desarrollo.
+`debug` habilita la salida detallada de errores de ejecución en `addfox dev`: bloques de error estructurados listos para IA en la terminal y un archivo de informe `.addfox/error.md`.
 
-## Resumen
+## Tipo y valor por defecto
 
-- **Tipo**: `boolean`
-- **Valor por defecto**: `false`
-- **Requerido**: No
-
-## Uso
-
-```ts
-// addfox.config.ts
-import { defineConfig } from "addfox";
-
-export default defineConfig({
-  debug: true,  // Habilitar monitoreo de errores
-});
-```
+- **Tipo**: `boolean | undefined`
+- **Por defecto**: `false` (`true` al usar `addfox dev --mcp` salvo que se defina explícitamente `false`)
+- **Equivalencia CLI**: el flag `--debug` equivale a `debug: true` en la configuración para esa ejecución y tiene mayor prioridad.
 
 ## Función
 
-Después de habilitar, Addfox:
+En `addfox dev`, Addfox siempre inyecta el puente ligero de eventos de ejecución para registrar logs de consola, errores no capturados, rechazos no manejados y peticiones de red fallidas en `.addfox/logs.ndjson` y en el almacén local de eventos.
 
-1. **Captura errores** — Captura automáticamente errores de varias entradas (background, content, popup, etc.)
-2. **Panel de errores** — Muestra entrada de panel de monitoreo en páginas de extensión
-3. **Consulta AI** — Soporta copiar errores con un clic, consultar ChatGPT/Cursor
+La opción `debug` controla el informe detallado de errores sobre ese flujo de eventos:
 
-## Forma de uso
+- Cuando `debug` es `true` (o se pasa `--debug` / `--mcp`):
+  - Los errores no capturados imprimen un **bloque de prompt para IA** estructurado (entrada, mensaje, ubicación, pila, bundler, framework) en la terminal.
+  - El último informe de error se escribe en `.addfox/error.md` (se borra al reiniciar el dev server).
+- Cuando `debug` es `false` u omitido:
+  - Los eventos siguen registrándose en `.addfox/logs.ndjson` y son visibles con `addfox logs`, sin el bloque detallado de IA ni `error.md`.
+- No tiene **ningún efecto** en `addfox build`; todo el código de monitoreo es exclusivo de desarrollo.
 
-### Habilitar en configuración
+## Ejemplos
+
+### Habilitar informes detallados en desarrollo
 
 ```ts
 export default defineConfig({
@@ -39,7 +33,7 @@ export default defineConfig({
 });
 ```
 
-### Habilitar desde CLI
+### Habilitar temporalmente vía CLI
 
 <Tabs>
   <Tab label={<TabLabelPnpm />}>
@@ -72,21 +66,13 @@ bun run dev -- --debug
   </Tab>
 </Tabs>
 
-## Panel de monitoreo
-
-Después de habilitar, visitar `chrome-extension://<id>/_addfox-monitor/` permite ver:
-
-- Lista de errores de cada entrada
-- Detalles de la pila de errores
-- Copiar información de error con un clic
-- Consultar AI con un clic (ChatGPT / Cursor)
-
 ## Notas
 
-- Solo afecta modo de desarrollo (`addfox dev`)
-- La construcción de producción eliminará automáticamente el código de monitoreo
-- El panel de monitoreo no afecta el rendimiento de la extensión
+- Solo en desarrollo (`addfox dev`).
+- Las builds de producción eliminan todo el código de monitoreo.
+- El puente de eventos se ejecuta en los contextos de la extensión y nunca sube datos.
 
-## Configuraciones relacionadas
+## Relacionado
 
-- [guide/monitor](/guide/monitor) - Guía de monitoreo de errores
+- [Monitor de ejecución](/es/guide/monitor) — captura de eventos, rotación de logs y `addfox logs`
+- [Servidor MCP](/es/guide/ai/mcp) — depuración en bucle cerrado para agentes de IA
