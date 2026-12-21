@@ -144,7 +144,7 @@ export class Pipeline {
     let merged = mergeRsbuildConfig(base, userConfig);
     
     if (ctx.isDev) {
-      const hmrOverrides = this.buildHmrOverrides(ctx);
+      const hmrOverrides = this.buildHmrOverrides(ctx, merged);
       if (hmrOverrides) {
         merged = mergeRsbuildConfig(merged, hmrOverrides);
       }
@@ -261,7 +261,7 @@ export class Pipeline {
     return (user && typeof user === 'object') ? user : {};
   }
 
-  private buildHmrOverrides(ctx: PipelineContext): RsbuildConfig | undefined {
+  private buildHmrOverrides(ctx: PipelineContext, mergedConfig?: RsbuildConfig): RsbuildConfig | undefined {
     const hotReload = ctx.config.hotReload;
     const hotReloadEnabled = hotReload !== false;
     const hotReloadOpts = typeof hotReload === 'object' && hotReload !== null ? hotReload : undefined;
@@ -304,12 +304,13 @@ export class Pipeline {
       devServerInfo: this.options.devServerInfo,
     };
 
+    const { serverHost, clientHost } = resolveDevHmrHosts(mergedConfig);
     const useRsbuildClientHmr = hotReloadEnabled;
     const devConfig = useRsbuildClientHmr
       ? {
           cliShortcuts: false,
           hmr: true,
-          client: { protocol: 'ws' as const, host: '127.0.0.1', port: '<port>', path: '/rsbuild-hmr' },
+          client: { protocol: 'ws' as const, host: clientHost, port: '<port>', path: '/rsbuild-hmr' },
           liveReload: true,
           writeToDisk: true,
         }
@@ -322,7 +323,7 @@ export class Pipeline {
 
     return {
       dev: devConfig,
-      server: { port: ctx.devServerPort, printUrls: false, cors: { origin: '*' } },
+      server: { host: serverHost, port: ctx.devServerPort, printUrls: false, cors: { origin: '*' } },
       plugins: [hmrPlugin(hmrOpts) as LoosePlugin],
     };
   }
@@ -559,6 +560,59 @@ function stripQuotes(value: string): string {
   const quote = value[0];
   if ((quote !== '"' && quote !== "'") || value[value.length - 1] !== quote) return value;
   return value.slice(1, -1);
+}
+
+const DEFAULT_DEV_HMR_HOST = "127.0.0.1";
+const IPV6_WILDCARD_HOSTS = new Set(["::", "0000:0000:0000:0000:0000:0000:0000:0000"]);
+
+/**
+ * Resolve Rsbuild dev server bind host and HMR client host so they stay aligned.
+ * Defaults both to 127.0.0.1 (IPv4 loopback) to avoid IPv6-only localhost bind
+ * causing ECONNREFUSED on first HMR WebSocket connect, while honoring user overrides.
+ */
+export function resolveDevHmrHosts(mergedConfig?: RsbuildConfig): {
+  serverHost: string;
+  clientHost: string;
+} {
+  const userServerHost = mergedConfig?.server?.host;
+  const serverHost =
+    typeof userServerHost === "string" && userServerHost.trim().length > 0
+      ? userServerHost.trim()
+      : DEFAULT_DEV_HMR_HOST;
+
+  const userClientHost = mergedConfig?.dev?.client?.host;
+  if (typeof userClientHost === "string" && userClientHost.trim().length > 0) {
+    return { serverHost, clientHost: userClientHost.trim() };
+  }
+
+  if (serverHost === "0.0.0.0") {
+    return { serverHost, clientHost: DEFAULT_DEV_HMR_HOST };
+  }
+  if (IPV6_WILDCARD_HOSTS.has(serverHost)) {
+    return { serverHost, clientHost: "localhost" };
+  }
+  return { serverHost, clientHost: serverHost };
+}
+
+/**
+ * Format the dev server URL for terminal display. When bound to 127.0.0.1,
+ * both 127.0.0.1 and localhost are reachable (localhost falls back to IPv4),
+ * so display both URLs side by side.
+ */
+export function formatDevServerDisplayUrl(url: string): string {
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname !== DEFAULT_DEV_HMR_HOST) return url;
+    const localhostUrl = new URL(url);
+    localhostUrl.hostname = "localhost";
+    const stripTrailingSlash = (formatted: string): string =>
+      !url.endsWith("/") && parsed.pathname === "/" && !parsed.search && !parsed.hash
+        ? formatted.replace(/\/$/, "")
+        : formatted;
+    return `${stripTrailingSlash(parsed.href)} / ${stripTrailingSlash(localhostUrl.href)}`;
+  } catch {
+    return url;
+  }
 }
 
 /**

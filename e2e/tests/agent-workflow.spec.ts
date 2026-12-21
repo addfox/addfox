@@ -12,12 +12,15 @@ test("mcp init preserves user config and advertises the live port", async ({ pro
   await new Promise<void>((done, reject) => blocker.once("error", (e: NodeJS.ErrnoException) =>
     e.code === "EADDRINUSE" ? done() : reject(e)).listen(23334, "127.0.0.1", done));
   try {
-    // Rsbuild binds localhost, which can resolve to ::1 even when 127.0.0.1 is free.
+    // Occupy the same IPv4 interface that Rsbuild uses by default.
     await new Promise<void>((done, reject) => devPort.once("error", (e: NodeJS.ErrnoException) =>
-      e.code === "EADDRINUSE" || e.code === "EACCES" ? done() : reject(e)).listen(3000, "localhost", done));
+      e.code === "EADDRINUSE" || e.code === "EACCES" ? done() : reject(e)).listen(3000, "127.0.0.1", done));
     await project.start();
     const session = project.session();
     expect(session.mcpPort).not.toBe(23334);
+    const devUrl = new URL((await project.call("get_session")).devServerUrl);
+    expect(devUrl.hostname).toBe("127.0.0.1");
+    expect(devUrl.port).not.toBe("3000");
     project.write(".mcp.json", JSON.stringify({ other: 7, mcpServers: { existing: { command: "node" } } }));
     await project.cli("mcp", "init");
     const synced = project.read(".mcp.json");

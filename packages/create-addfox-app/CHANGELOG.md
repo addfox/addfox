@@ -4,7 +4,7 @@
 
 ### Patch Changes
 
-- Keep generated agent instructions aligned with the official Addfox Skills and MCP tools. Expose the session event cursor, reject unknown reload commands, and configure `.mcp.json` using the active session. Avoid competing reload manager connections on startup and probe the Rsbuild port on localhost.
+- Keep generated agent instructions aligned with the official Addfox Skills and MCP tools. Expose the session event cursor, reject unknown reload commands, and configure `.mcp.json` using the active session. Avoid competing reload manager connections on startup.
 - feat: upgrade Rstack (Rsbuild 2.3.8, Rspack 2.3.6, Rslib 1.1.1, Rstest 0.12.6), terminal loading indicator, and dev/build performance optimizations
 
   - Upgrade Rstack toolchain to Rsbuild 2.3.8 (enabling Rspack 2.3.6 `experiments.newCache` by default), Rslib 1.1.1, and Rstest 0.12.6

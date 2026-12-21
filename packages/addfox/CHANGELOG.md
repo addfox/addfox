@@ -4,7 +4,9 @@
 
 ### Patch Changes
 
-- Keep generated agent instructions aligned with the official Addfox Skills and MCP tools. Expose the session event cursor, reject unknown reload commands, and configure `.mcp.json` using the active session. Avoid competing reload manager connections on startup and probe the Rsbuild port on localhost.
+- Keep generated agent instructions aligned with the official Addfox Skills and MCP tools. Expose the session event cursor, reject unknown reload commands, and configure `.mcp.json` using the active session. Avoid competing reload manager connections on startup.
+- Align the dev server and HMR client hosts to prevent first-load WebSocket failures (#44). Probe the resolved server address when choosing a port.
+- Support launching Ego with `addfox dev -b ego`.
 - Add experimental project defaults for MCP, CDP and headless browser launches under `experiments` in `addfox.config.ts`. CLI flags take precedence, including the new `--no-mcp` and `--no-headless` switches. These dev-only options may change or be removed in future releases.
 - Add a unified AI-native dev runtime and closed-loop debugging workflow. Dev builds now always enable a single bounded runtime event pipeline (console, uncaught errors, and failed network requests with `seq`/`buildId`, 100 ms deduplication, and 5 MB NDJSON rotation) and a token-authenticated loopback control WebSocket, shared equally by human developers and agents without a separate agent mode. Includes dynamic port fallback, `.addfox/session.json` (with `0600` session token), a loopback CDP endpoint plus `--headless` mode with non-TTY stdin protection, five redesigned MCP tools (`get_session`, `query_events`, `inspect_extension`, `control_extension`, `query_extension_docs`) with legacy aliases, `addfox logs --json`, and `addfox mcp init` for `.mcp.json` configuration.
 - feat: upgrade Rstack (Rsbuild 2.3.8, Rspack 2.3.6, Rslib 1.1.1, Rstest 0.12.6), terminal loading indicator, and dev/build performance optimizations

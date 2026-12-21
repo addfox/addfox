@@ -4,7 +4,7 @@ import { existsSync, watch } from "fs";
 import { randomBytes, randomUUID } from "node:crypto";
 import type { RsbuildConfig } from "@rsbuild/core";
 import { runPipeline, type PipelineOptions } from "./pipeline/index.ts";
-import { getLoadEnvPrefixes } from "./pipeline/Pipeline.ts";
+import { getLoadEnvPrefixes, formatDevServerDisplayUrl, resolveDevHmrHosts } from "./pipeline/Pipeline.ts";
 import { parseCliArgs } from "./cli/index.ts";
 import { resolveDevExperiments, resolveKeepBrowserProfile } from "./cli/args.ts";
 import {
@@ -378,17 +378,16 @@ async function runDev(root: string, argv: string[], previous?: AddfoxSessionInfo
   const isGecko = resolved.launch === "firefox" || resolved.launch === "zen";
   const cdpPort =
     !isGecko && resolved.cdp && resolved.open ? previous?.cdpPort ?? await findAvailablePort(resolved.cdpPort ?? 19222) : undefined;
-  const devServerPort = resolved.devServerPort ?? (await findAvailablePort(3000, "localhost"));
   const sessionToken = previous?.sessionToken ?? randomBytes(24).toString("hex");
   // Mutable bag passed to the HMR plugin; filled with the dev server URL once
   // startDevServer resolves so the plugin can print it in the shortcuts block.
   const devServerInfo: { url?: string } = {};
+  let devServerUrl: string | undefined;
   const options: PipelineOptions = {
     root,
     command: 'dev',
     ...resolved,
     sessionToken,
-    devServerPort,
     config,
     baseEntries,
     entries,
@@ -398,6 +397,11 @@ async function runDev(root: string, argv: string[], previous?: AddfoxSessionInfo
   };
   const rsbuildReadyStart = performance.now();
   const ctx = await runPipeline(options);
+  // Probe the actual bind address after resolving user Rsbuild overrides.
+  if (ctx.rsbuild.server && ctx.rsbuild.server.port == null) {
+    ctx.devServerPort = await findAvailablePort(3000, resolveDevHmrHosts(ctx.rsbuild).serverHost);
+    ctx.rsbuild.server.port = ctx.devServerPort;
+  }
   process.env.NODE_ENV = ctx.isDev ? "development" : "production";
   const rsbuild = await createRsbuildInstance(ctx);
   // Step timing hidden by default; ADDFOX_VERBOSE=1 re-enables for troubleshooting
@@ -578,7 +582,7 @@ async function runDev(root: string, argv: string[], previous?: AddfoxSessionInfo
           getBrowserAttached: isBrowserAttached,
           control: sendControlCommand,
           readSession: () => readSessionFile(sessionFilePath),
-          getDevServerUrl: () => devServerInfo.url,
+          getDevServerUrl: () => devServerUrl,
           getCompileState: () => ({ ...compileState, buildErrors: [...compileState.buildErrors] }),
           getManifestFallback: () => getManifestRecordForTarget(ctx.config.manifest, ctx.browser) ?? {},
           getRuntimeErrors,
@@ -607,8 +611,9 @@ async function runDev(root: string, argv: string[], previous?: AddfoxSessionInfo
   }
   activeDevServer = devServerRef as DevServerHandle;
   const urls = devServerRef?.urls ?? [];
-  const mainUrl = urls[0] ?? `http://localhost:${devServerRef?.port ?? "?"}`;
-  devServerInfo.url = mainUrl;
+  devServerUrl = urls[0] ?? `http://127.0.0.1:${devServerRef?.port ?? "?"}`;
+  const displayUrl = formatDevServerDisplayUrl(devServerUrl);
+  devServerInfo.url = displayUrl;
   if (cdpPort) {
     void fetchCdpWebSocketUrl(cdpPort).then((cdpUrl) => {
       if (cdpUrl) {
@@ -620,7 +625,7 @@ async function runDev(root: string, argv: string[], previous?: AddfoxSessionInfo
   await persistSession({ status: "ready" });
   // Step timing hidden by default; ADDFOX_VERBOSE=1 re-enables for troubleshooting
   if (isVerboseLogEnabled()) {
-    logDoneTimed("Dev server " + mainUrl, Math.round(performance.now() - devServerStart));
+    logDoneTimed("Dev server " + displayUrl, Math.round(performance.now() - devServerStart));
   }
 
   registerDevSignalHandlers();

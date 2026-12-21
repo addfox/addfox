@@ -11,6 +11,7 @@ for (const mcp of [false, true]) {
     const config = (version: number) => write("addfox.config.ts", `
       export default { experiments: { mcp: true, cdp: false }, manifest: {
         name: "Session test", version: "0.0.${version}", manifest_version: 3,
+        ${mcp ? "options_ui: { open_in_tab: true }," : ""}
         content_scripts: [{ matches: ["https://smoke.test/*"] }],
         content_security_policy: { extension_pages: "script-src 'self'; object-src 'self'; connect-src 'self'" }
       } };
@@ -27,7 +28,12 @@ for (const mcp of [false, true]) {
     };
     mkdirSync(join(cwd, "app"));
     write("package.json", '{"name":"session-test","type":"module"}');
-    if (mcp) write("app/background.ts", "export {};");
+    if (mcp) {
+      write("app/background.ts", "export {};");
+      mkdirSync(join(cwd, "app/options"));
+      write("app/options/index.html", "<!doctype html><html><body>Options</body></html>");
+      write("app/options/index.ts", "console.log('Options loaded');");
+    }
     write("app/content.ts", 'console.warn("relay-ok-" + location.pathname);');
     config(1);
     const dev = start("dev", "--no-open", ...(mcp ? [] : ["--no-mcp"]));
@@ -48,6 +54,23 @@ for (const mcp of [false, true]) {
         args: [`--disable-extensions-except=${first.distPath}`, `--load-extension=${first.distPath}`],
       });
       const page = await context.newPage();
+      if (mcp) {
+        // #44: the first Rsbuild socket must receive data without a localhost retry.
+        const worker = context.serviceWorkers()[0] ?? await context.waitForEvent("serviceworker");
+        const id = new URL(worker.url()).hostname;
+        const attempts: string[] = [];
+        let received = false;
+        page.on("websocket", socket => {
+          const url = new URL(socket.url());
+          if (url.pathname !== "/rsbuild-hmr") return;
+          attempts.push(url.hostname);
+          if (attempts.length === 1) socket.once("framereceived", () => { received = true; });
+        });
+        await page.goto(`chrome-extension://${id}/options/index.html`);
+        await expect.poll(() => attempts.length).toBeGreaterThan(0);
+        await expect.poll(() => received).toBe(true);
+        expect(attempts).toEqual(["127.0.0.1"]);
+      }
       await page.route("https://smoke.test/**", route =>
         route.fulfill({ contentType: "text/html", body: "<p>Test</p>" }));
       for (const path of ["one", "two"]) {
