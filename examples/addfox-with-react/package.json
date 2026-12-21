@@ -15,8 +15,8 @@
     "@addfox/utils": "workspace:*"
   },
   "devDependencies": {
-    "@rsbuild/plugin-react": "2.1.0",
-    "@rsdoctor/rspack-plugin": "1.6.3",
+    "@rsbuild/plugin-react": "2.1.1",
+    "@rsdoctor/rspack-plugin": "1.6.5",
     "@types/chrome": "^0.0.326",
     "@types/react": "^18.2.0",
     "@types/react-dom": "^18.2.0",

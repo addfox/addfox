@@ -12,9 +12,9 @@ import { Tab, Tabs, TabLabelPnpm, TabLabelNpm, TabLabelYarn, TabLabelBun } from 
 
 Каждая запись браузера поддерживает поля:
 
-- `path` — путь к исполняемому файлу браузера
-- `profile` — пользовательская директория user-data (профиля); относительные пути разрешаются относительно корня проекта (по умолчанию `<outputRoot>/cache/browser-profile/<name>-user-data`)
-- `keepBrowserProfile` — сохранять профиль этого браузера между запусками, переопределяя верхнеуровневый [`keepBrowserProfile`](/config/cache)
+- `path`: путь к исполняемому файлу браузера
+- `profile`: пользовательская директория user-data (профиля); относительные пути разрешаются относительно корня проекта (по умолчанию `<outputRoot>/cache/browser-profile/<name>-user-data`)
+- `keepBrowserProfile`: сохранять профиль этого браузера между запусками, переопределяя верхнеуровневый [`keepBrowserProfile`](/ru/config/cache)
 
 ## Браузеры на базе Chromium
 
@@ -189,5 +189,5 @@ export default defineConfig({
 
 ## Связанная конфигурация
 
-- [guide/launch](/guide/launch) — руководство по запуску браузера
-- [`keepBrowserProfile` / `buildCache`](/config/cache) — конфигурация кэширования
+- [guide/launch](/ru/guide/launch): руководство по запуску браузера
+- [`keepBrowserProfile` / `buildCache`](/ru/config/cache): конфигурация кэширования

@@ -29,12 +29,12 @@ console.log(process.env.PRIVATE_API_KEY);         // ❌ undefined
 
 환경 변수는 모든 **클리언트 코드** Entry에 주입됩니다:
 
-- **background** — Service Worker / Background script
-- **content** — Content Script
-- **popup** — 팝업 페이지
-- **options** — 옵션 페이지
-- **sidepanel** — 사이드바
-- **devtools** — 개발자 도구
+- **background**: Service Worker / 백그라운드 스크립트
+- **content**: content script
+- **popup**: 팝업 페이지
+- **options**: 옵션 페이지
+- **sidepanel**: 사이드 패널
+- **devtools**: 개발자 도구
 
 :::tip 서버와 클라이언트의 차이
 - `manifest` 구성의 `process.env.*`는 **빌드 시** 해석됩니다 (서버)
@@ -76,10 +76,10 @@ ADDFOX_PUBLIC_DEBUG=false
 
 ### 환경 파일 우선순위
 
-1. `.env.{mode}.local` — 로컬 특정 모드 (가장 높은 우선순위, Git에 커밋하지 않음)
-2. `.env.{mode}` — 특정 모드
-3. `.env.local` — 로컬 환경 (Git에 커밋하지 않음)
-4. `.env` — 기본값 (가장 낮은 우선순위)
+1. `.env.{mode}.local`: 모드별 로컬 파일. 우선순위가 가장 높고 Git에 커밋하지 않습니다
+2. `.env.{mode}`: 모드별 파일
+3. `.env.local`: 로컬 환경용. Git에 커밋하지 않습니다
+4. `.env`: 기본값. 우선순위가 가장 낮습니다
 
 ## 전체 예시
 

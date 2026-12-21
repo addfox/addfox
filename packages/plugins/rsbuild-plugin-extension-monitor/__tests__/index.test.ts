@@ -76,32 +76,14 @@ describe("plugin-extension-monitor", () => {
     plugin.setup!(api as never);
   });
 
-  it("Firefox dev does not inject startHmrReloadClient (reload manager handles reload)", () => {
+  it("Firefox registers the control channel without handling reload broadcasts", () => {
     const config = minimalConfig({ name: "X", version: "1.0.0", manifest_version: 3 });
     const plugin = monitorPlugin(config, [minimalEntry("background")], "firefox");
-    const cfg: {
-      source: {
-        entry: Record<string, string>;
-      };
-    } = {
-      source: {
-        entry: {
-          background: "/app/background.ts",
-        },
-      },
-    };
-    const api = {
-      modifyRsbuildConfig: (fn: (c: unknown) => void) => {
-        fn(cfg);
-        const src = (cfg as Record<string, unknown>).source as Record<string, unknown>;
-        const entry = src.entry as Record<string, { import: string[]; html: boolean }>;
-        const snippet = decodeDataModule(entry.background.import[0]);
-        expect(snippet).toContain("setupAddfoxMonitor");
-        expect(snippet).not.toContain("startHmrReloadClient");
-      },
-      onBeforeCreateCompiler: () => {},
-    };
-    plugin.setup!(api as never);
+    const cfg = { source: { entry: { background: { import: ["/app/background.ts"] } } } };
+    plugin.setup!({
+      modifyRsbuildConfig(fn: (c: unknown) => void) { fn(cfg); },
+    } as never);
+    expect(decodeDataModule(cfg.source.entry.background.import[0])).toContain("startHmrReloadClient({ controlOnly: true })");
   });
 
   it("modifyRsbuildConfig prepends to existing import array", () => {
@@ -218,6 +200,26 @@ describe("plugin-extension-monitor", () => {
         expect(snippet).not.toContain("startHmrReloadClient");
       },
       onBeforeCreateCompiler: () => {},
+    };
+    plugin.setup!(api as never);
+  });
+
+  it("injects wsPort and sessionToken globals into the entry snippet", () => {
+    const config = minimalConfig({ name: "X", version: "1.0.0", manifest_version: 3 });
+    const plugin = monitorPlugin(config, [minimalEntry("background")], "chromium", {
+      wsPort: 23456,
+      sessionToken: "tok-123",
+    });
+    const cfg = { source: { entry: { background: "/app/background.ts" } } };
+    const api = {
+      modifyRsbuildConfig: (fn: (c: unknown) => void) => {
+        fn(cfg);
+        const entry = cfg.source.entry as unknown as Record<string, { import: string[] }>;
+        const snippet = decodeDataModule(entry.background.import[0]);
+        expect(snippet).toContain("globalThis.__ADDFOX_WS_PORT__ = 23456;");
+        expect(snippet).toContain('globalThis.__ADDFOX_SESSION_TOKEN__ = "tok-123";');
+        expect(snippet).not.toContain("AGENT_MODE");
+      },
     };
     plugin.setup!(api as never);
   });

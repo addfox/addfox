@@ -67,4 +67,4 @@ export default defineConfig({
 
 ## 相关配置
 
-- [guide/hmr](/guide/hmr) - 热更新指南
+- [热更新（HMR）](/zh/guide/hmr)：热更新的工作机制

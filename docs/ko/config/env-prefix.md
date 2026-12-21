@@ -47,4 +47,4 @@ const apiUrl = process.env.ADDFOX_PUBLIC_API_URL;
 
 ## 관련 문서
 
-- [guide/env-prefix](/guide/env-prefix) - 환경 변수 사용 가이드
+- [guide/env-prefix](/ko/guide/env-prefix) - 환경 변수 사용 가이드

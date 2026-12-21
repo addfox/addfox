@@ -164,4 +164,4 @@ export default defineConfig({
 
 ## 相关配置
 
-- [`plugins`](/config/plugins) - Rsbuild 插件配置
+- [`plugins`](/zh/config/plugins)：Rsbuild 插件配置

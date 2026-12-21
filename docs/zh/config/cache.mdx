@@ -40,7 +40,7 @@ export default defineConfig({
 
 ## 优先级
 
-按以下顺序解析（优先级从高到低）:
+解析顺序如下（优先级从高到低）：
 
 1. CLI `--keep-browser-profile` / `--no-keep-browser-profile`
 2. `browser.<name>.keepBrowserProfile`（按浏览器覆盖）
@@ -107,19 +107,20 @@ bun run dev -- --no-keep-browser-profile
 
 ## 注意事项
 
-- 仅影响开发模式（`addfox dev`)
-- 不影响 Firefox;Firefox 的 profile 由 `web-ext` 管理
-- 遇到奇怪问题时，可尝试清除 `.addfox/cache/` 目录
+- 仅影响开发模式（`addfox dev`）
+- 不影响 Firefox：Firefox 的 profile 由 `web-ext` 管理
+- 遇到奇怪问题时，可以试着清掉 `.addfox/cache/` 目录
 
 # buildCache
 
-`buildCache` 用于控制 **Rspack 持久化构建缓存**，加快重复构建。
+`buildCache` 用于控制 **Rspack 持久化构建缓存**（基于 Rsbuild 2.3+ 默认开启的 Rspack `experiments.newCache`），通过细粒度缓存模块编译、代码生成、source map、loader 与压缩结果，同时加速 `dev` 重启与重复 `build`。
 
 ## 概述
 
-- **类型**:`boolean | { cacheDirectory?: string }`
-- **默认值**:`true`
+- **类型**：`boolean | { cacheDirectory?: string; buildDependencies?: string[]; cacheDigest?: (string | undefined)[] }`
+- **默认值**：`true`
 - 缓存文件保存在 `<outputRoot>/cache/build/`
+- 自动将项目 `addfox.config.*` 纳入 `buildDependencies`，并在 `cacheDigest` 中覆盖 manifest、环境变量（含 background 私有变量）、`debug` 与 `hotReload`，配置变化时自动失效。
 
 ## 用法
 
@@ -132,13 +133,17 @@ export default defineConfig({
 
 ```ts
 export default defineConfig({
-  // 自定义缓存目录
-  buildCache: { cacheDirectory: "./node_modules/.cache/addfox-build" },
+  // 自定义缓存目录与额外失效依赖
+  buildCache: {
+    cacheDirectory: "./node_modules/.cache/addfox-build",
+    buildDependencies: ["./scripts/custom-tokens.json"],
+    cacheDigest: [process.env.MY_BUILD_CHANNEL],
+  },
 });
 ```
 
-如需更深层的 rsbuild/rspack 定制，可使用已有的 [`rsbuild`](/config/rsbuild) 配置字段（对象深合并或函数形式）。
+如需更深层的 rsbuild/rspack 定制，可以用已有的 [`rsbuild`](/zh/config/rsbuild) 配置字段（对象深合并或函数形式）。
 
 ## 相关配置
 
-- [guide/launch](/guide/launch) - 开发启动指南
+- [浏览器启动](/zh/guide/launch)：开发时怎么启动浏览器

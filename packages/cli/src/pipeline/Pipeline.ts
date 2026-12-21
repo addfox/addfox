@@ -11,6 +11,7 @@ import { AddfoxError, ADDFOX_ERROR_CODES } from "@addfox/common";
 import {
   resolveAddfoxConfig,
   getManifestRecordForTarget,
+  getResolvedConfigFilePath,
   HMR_WS_PORT,
   toReloadManagerEntries,
   getBrowserOutputDir,
@@ -42,6 +43,14 @@ export interface PipelineOptions {
   open?: boolean;
   /** Rsbuild dev server port from CLI --port. */
   devServerPort?: number;
+  /** Resolved HMR WebSocket port (may be auto-incremented when default is busy). */
+  wsPortOverride?: number;
+  /** Loopback CDP port exposed to external browser automation tools. */
+  cdpPort?: number;
+  /** Launch Chromium headless in dev. */
+  headless?: boolean;
+  /** Local session token used to authenticate dev-server control frames. */
+  sessionToken?: string;
   /** Pre-loaded config to avoid double loading */
   config?: AddfoxResolvedConfig;
   baseEntries?: EntryInfo[];
@@ -150,18 +159,36 @@ export class Pipeline {
 
   private buildBaseRsbuildConfig(ctx: PipelineContext): RsbuildConfig {
     const runtimeEnvConfig = buildRuntimeEnvConfig(ctx.config, ctx.browser, ctx.root, ctx.isDev);
-    const plugins = buildFrameworkPluginList(ctx);
+    const plugins = buildFrameworkPluginList(ctx, {
+      wsPort: this.options.wsPortOverride,
+      sessionToken: this.options.sessionToken,
+    });
     const scopedProcessEnvPlugin = createScopedProcessEnvPlugin(
       runtimeEnvConfig.processEnvBase,
       runtimeEnvConfig.backgroundPrivateEnv
     );
     if (scopedProcessEnvPlugin) plugins.push(scopedProcessEnvPlugin as LoosePlugin);
 
-    // Persistent build cache (Rspack filesystem cache) for faster dev restarts.
+    // Persistent build cache (Rspack filesystem cache, backed by Rspack 2.3+ newCache
+    // in Rsbuild 2.3+) for faster dev restarts and repeated production builds.
     // Default on; cacheDirectory under <outputRoot>/cache/build so all addfox
     // caches live together. cacheDigest covers addfox-injected variability
-    // (resolved manifest + env defines) so config changes invalidate the cache.
+    // (resolved manifest, env defines, private background env, debug/hotReload)
+    // and buildDependencies tracks addfox.config.* so config edits invalidate cleanly.
     const buildCacheOption = ctx.config.buildCache ?? true;
+    const configFilePath = buildCacheOption === false ? null : getResolvedConfigFilePath(ctx.root);
+    const userBuildDeps =
+      typeof buildCacheOption === 'object' && Array.isArray(buildCacheOption.buildDependencies)
+        ? buildCacheOption.buildDependencies.map((p) => resolve(ctx.root, p))
+        : [];
+    const buildDependencies = [
+      ...(configFilePath ? [configFilePath] : []),
+      ...userBuildDeps,
+    ];
+    const userCacheDigest =
+      typeof buildCacheOption === 'object' && Array.isArray(buildCacheOption.cacheDigest)
+        ? buildCacheOption.cacheDigest
+        : [];
     const buildCache = buildCacheOption === false
       ? false
       : {
@@ -169,9 +196,14 @@ export class Pipeline {
             typeof buildCacheOption === 'object' && buildCacheOption.cacheDirectory
               ? resolve(ctx.root, buildCacheOption.cacheDirectory)
               : resolve(ctx.root, ctx.config.outputRoot, 'cache', 'build'),
+          ...(buildDependencies.length > 0 ? { buildDependencies } : {}),
           cacheDigest: [
             JSON.stringify(getManifestRecordForTarget(ctx.config.manifest, ctx.browser) ?? {}),
             JSON.stringify(runtimeEnvConfig.define),
+            JSON.stringify(runtimeEnvConfig.backgroundPrivateEnv),
+            String(ctx.config.debug === true),
+            JSON.stringify(ctx.config.hotReload ?? true),
+            ...userCacheDigest,
           ],
         };
 
@@ -256,12 +288,16 @@ export class Pipeline {
       arcPath: browserPathConfig.arc,
       yandexPath: browserPathConfig.yandex,
       browserosPath: browserPathConfig.browseros,
+      egoPath: browserPathConfig.ego,
       customPath: browserPathConfig.custom,
       firefoxPath: browserPathConfig.firefox,
       zenPath: browserPathConfig.zen,
       browserConfig: ctx.config.browser,
       keepBrowserProfile: ctx.keepBrowserProfile ?? false,
-      wsPort: hotReloadOpts?.wsPort ?? HMR_WS_PORT,
+      wsPort: this.options.wsPortOverride ?? hotReloadOpts?.wsPort ?? HMR_WS_PORT,
+      remoteDebuggingPort: this.options.cdpPort,
+      headless: this.options.headless,
+      sessionToken: this.options.sessionToken,
       enableReload: hotReloadEnabled,
       autoRefreshContentPage: hotReloadEnabled ? (hotReloadOpts?.autoRefreshContentPage ?? true) : false,
       reloadManagerEntries,
@@ -271,12 +307,14 @@ export class Pipeline {
     const useRsbuildClientHmr = hotReloadEnabled;
     const devConfig = useRsbuildClientHmr
       ? {
+          cliShortcuts: false,
           hmr: true,
           client: { protocol: 'ws' as const, host: '127.0.0.1', port: '<port>', path: '/rsbuild-hmr' },
           liveReload: true,
           writeToDisk: true,
         }
       : {
+          cliShortcuts: false,
           hmr: false,
           liveReload: false,
           writeToDisk: true,

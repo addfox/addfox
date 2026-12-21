@@ -74,7 +74,7 @@ export default defineConfig({
 });
 ```
 
-Путь относительно [`appDir`](/config/app-dir).
+Путь относительно [`appDir`](/ru/config/app-dir).
 
 ### 4. Автоматическая загрузка (рекомендуется)
 
@@ -182,7 +182,7 @@ type ManifestPathConfig = {
 
 ## Примечания
 
-1. Пути к entry (например, `popup/index.html`) автоматически вычисляются фреймворком на основе [`entry`](/config/entry) и [`outDir`](/config/out-dir)
+1. Пути к entry (например, `popup/index.html`) автоматически вычисляются фреймворком на основе [`entry`](/ru/config/entry) и [`outDir`](/ru/config/out-dir)
 2. Используйте CLI `-b chrome|firefox` для выбора соответствующей ветки сборки
 3. Фреймворк автоматически внедряет пути к entry в поля `background`, `content_scripts`, `action` и т.д. в manifest
 4. При использовании путей к исходным файлам в manifest убедитесь, что файлы существуют, иначе сборка завершится ошибкой
@@ -248,6 +248,6 @@ export default defineConfig({
 
 ## Связанная конфигурация
 
-- [`entry`](/config/entry) — конфигурация entry
-- [`appDir`](/config/app-dir) — директория приложения
-- [`outDir`](/config/out-dir) — директория вывода
+- [`entry`](/ru/config/entry): конфигурация entry
+- [`appDir`](/ru/config/app-dir): директория приложения
+- [`outDir`](/ru/config/out-dir): директория вывода

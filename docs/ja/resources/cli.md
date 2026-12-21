@@ -4,53 +4,53 @@ title: '@addfox/cli'
 
 # @addfox/cli
 
-The `addfox` CLI entry point: it parses arguments, runs the config → entry → Rsbuild pipeline, wraps terminal output, and drives Rsbuild for `dev` / `build`.
+`addfox` の CLI 本体です。引数を解析し、config → entry → Rsbuild の流れを実行して、ターミナル出力を整え、`dev` / `build` で Rsbuild を動かします。
 
-You can use it programmatically to build custom extension tooling on top of Addfox.
+Addfox の上に独自のツールを作るときは、プログラムから呼ぶこともできます。
 
-## Installation
+## インストール
 
 ```bash
 npm install @addfox/cli
 ```
 
-## What it does
+## できること
 
-- Parses `addfox dev | build | test [options]` from `process.argv`
-- Loads and resolves `addfox.config.ts`
-- Discovers or validates extension entries
-- Builds the final Rsbuild configuration
-- Starts the dev server or runs a production build
-- Optionally launches the browser with the extension loaded
+- `process.argv` から `addfox dev | build | test [options]` を解析します
+- `addfox.config.ts` を読み込んで解決します
+- 拡張のエントリーを検出、または検証します
+- 最終的な Rsbuild 設定を組み立てます
+- dev サーバーを起動するか、本番ビルドを実行します
+- 必要に応じてブラウザを起動し、拡張機能を読み込みます
 
-## Commands
+## コマンド
 
-| Command | Description |
+| コマンド | 説明 |
 |---------|-------------|
-| `dev` | Start development mode with hot reload support |
-| `build` | Build production output |
-| `test` | Run tests (forwards args to rstest) |
+| `dev` | 開発モードを開始します（ホットリロード対応） |
+| `build` | 本番用のビルドを実行します |
+| `test` | テストを実行します（引数は rstest にそのまま渡されます） |
 
-> `addfox test` reads its config from `rstest.config.*` or the [`test`](/config/test) field in `addfox.config`; when both exist, `rstest.config.*` takes precedence.
+> `addfox test` は `rstest.config.*`、または `addfox.config` の [`test`](/ja/config/test) フィールドから設定を読み込みます。両方ある場合は `rstest.config.*` が優先されます。
 
-## Common Options
+## 主なオプション
 
-| Option | Description |
+| オプション | 説明 |
 |--------|-------------|
-| `-b, --browser <browser>` | Target/launch browser |
-| `--port <port>` | Rsbuild dev server port (dev only, default `3000`) |
-| `--no-open` | Do not auto-open browser |
-| `--keep-browser-profile` | Keep browser profile between launches |
-| `--no-keep-browser-profile` | Use a fresh browser profile for this run |
-| `-r, --report` | Enable Rsdoctor build report |
-| `--debug` | Enable debug mode |
+| `-b, --browser <browser>` | 対象、または起動するブラウザ |
+| `--port <port>` | Rsbuild dev サーバーのポート（dev のみ、既定は `3000`） |
+| `--no-open` | ブラウザを自動で開かない |
+| `--keep-browser-profile` | 起動のたびにブラウザ profile を引き継ぐ |
+| `--no-keep-browser-profile` | この実行では新しい profile を使う |
+| `-r, --report` | Rsdoctor のビルドレポートを有効にする |
+| `--debug` | デバッグモードを有効にする |
 
-> `-c, --cache` and `--no-cache` are deprecated aliases of `--keep-browser-profile` / `--no-keep-browser-profile`; they still work but print a deprecation warning.
+> `-c, --cache` と `--no-cache` は `--keep-browser-profile` / `--no-keep-browser-profile` の廃止予定エイリアスです。動作はしますが、警告が表示されます。
 
-## Dev server and HMR
+## dev サーバーと HMR
 
-`addfox dev` uses **Rsbuild dev server** with `writeToDisk: true` so the extension can be loaded from `.addfox/<outDir>`. The `@addfox/rsbuild-plugin-extension-hmr` plugin handles full extension reload when build output changes, so the extension works from both disk and `chrome-extension://` origins.
+`addfox dev` は **Rsbuild dev サーバー**を `writeToDisk: true` で動かすので、拡張は `.addfox/<outDir>` から読み込めます。ビルド出力が変わると `@addfox/rsbuild-plugin-extension-hmr` が拡張全体を再読み込みするため、ディスクと `chrome-extension://` のどちらから読んでも同じように動きます。
 
-## Programmatic usage
+## プログラムからの利用
 
-Most users will call the CLI binary. If you need to embed the CLI in another tool, import from `@addfox/cli` and call the same pipeline functions used by the binary.
+通常は CLI をそのまま実行すれば足ります。別のツールに組み込む場合は `@addfox/cli` からインポートし、CLI と同じパイプライン関数を呼べます。

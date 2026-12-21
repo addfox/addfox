@@ -1,10 +1,31 @@
-import { Tab, Tabs, TabLabelPnpm, TabLabelNpm, TabLabelYarn, TabLabelBun } from '@rspress/core/theme';
+import { Tab, Tabs, TabLabelPnpm, TabLabelNpm, TabLabelYarn, TabLabelBun, AgentInstallPrompt } from '@rspress/core/theme';
 
 # Установка
 
-## Способ 1: Создание через CLI (рекомендуется)
+## Способ 1: Установка и настройка через AI-агента (рекомендуется)
 
-Используйте официальный CLI для быстрого создания проекта с автоматически настроенной средой разработки:
+Измените пример, выберите технологии и передайте промпт агенту. Он реализует расширение и проверит его в браузере.
+
+<AgentInstallPrompt showHeader={false} />
+
+<details>
+<summary>Промпт по умолчанию в виде текста (его читает AI / llms.txt)</summary>
+
+```text
+Реализуй и проверь в браузере расширение на Addfox по этому запросу.
+
+Создай список для чтения. В один клик во всплывающем окне сохраняй заголовок и URL текущей вкладки без повторов. Позволь удалять записи и сохраняй список при повторном открытии окна.
+
+1. Если каталога `my-extension` нет, выполни `npx addfox@latest create my-extension --framework react --language ts --style none --unit --skills` и `npm install`, затем работай в `my-extension`. Не перезаписывай существующий проект. Шаблон уже создаёт AGENTS.md, .mcp.json и официальные Skills.
+2. Прочитай AGENTS.md и следуй установленному Skill addfox-best-practices. Запусти `npx addfox dev --mcp` в фоне и подключись к MCP через .mcp.json (или mcpUrl из .addfox/session.json). Если порт изменился, выполни `npx addfox mcp init` и переподключись. Не раскрывай sessionToken.
+3. Реализуй полный сценарий с минимумом разрешений, проверь его в браузере через цикл Addfox MCP, добавь тесты и выполни `npx addfox test` и `npx addfox build --no-open`. Исправляй ошибки и повторяй проверку (если MCP недоступен, используй `npx addfox logs --follow --all --json`). Опиши способ проверки, результаты и что осталось непроверенным.
+```
+
+</details>
+
+## Способ 2: Создание через CLI
+
+Используйте официальный CLI для быстрого создания проекта с автоматически настроенной средой разработки и готовыми файлами `AGENTS.md` и `.mcp.json`:
 
 <Tabs>
   <Tab label={<TabLabelPnpm />}>
@@ -41,15 +62,51 @@ bunx addfox@latest create
 
 CLI проведет вас через следующие шаги:
 
-1. **Имя проекта** — введите название директории проекта (по умолчанию: `my-extension`)
-2. **Выбор фреймворка** — выберите предпочитаемый frontend-фреймворк: Vanilla / Vue / React / Preact / Svelte / Solid
-3. **CSS engine** — выберите CSS-решение: `none` / `tailwindcss` / `unocss` / `less` / `sass`
-4. **Выбор языка** — выберите TypeScript или JavaScript
-5. **Package manager** — выберите pnpm, npm, yarn или bun
-6. **Выбор entry points** — выберите entry points расширения: Background / Content Script / Popup / Options Page / Side Panel / DevTools
-7. **Тестирование (опционально)** — выберите, инициализировать ли Unit (rstest) или E2E (rstest + Playwright)
-8. **Rsdoctor (опционально)** — выберите, устанавливать ли `@rsdoctor/rspack-plugin`
-9. **Установка Skills** — выберите, устанавливать ли addfox skills для проекта
+1. **Имя проекта**: имя каталога проекта (по умолчанию `my-extension`)
+2. **Фреймворк**: Vanilla / Vue / React / Preact / Svelte / Solid
+3. **CSS-решение**: `none` / `tailwindcss` / `unocss` / `less` / `sass`
+4. **Язык**: TypeScript или JavaScript
+5. **Пакетный менеджер**: pnpm, npm, yarn или bun
+6. **Точки входа**: какие entry points включить (Background / Content Script / Popup / Options Page / Side Panel / DevTools)
+7. **Тесты (опционально)**: инициализировать Unit (rstest) или E2E (rstest + Playwright)
+8. **Rsdoctor (опционально)**: устанавливать ли `@rsdoctor/rspack-plugin`
+9. **Skills**: ставить ли addfox skills в проект
+
+### Опции скаффолдера
+
+Часть вопросов можно пропустить аргументами (по состоянию на текущий `create-addfox-app`).
+
+```bash
+addfox create [имя проекта] [опции]
+```
+
+| Опция | Описание |
+|------|------|
+| `[имя проекта]` | Имя каталога проекта (по умолчанию `my-extension`) |
+| `--framework <name>` | Фреймворк: `vanilla` \| `vue` \| `react` \| `preact` \| `svelte` \| `solid` |
+| `--language <lang>` | Язык: `ts` \| `js` |
+| `--style <name>` | Движок стилей: `none` \| `tailwindcss` \| `unocss` \| `less` \| `sass` (по умолчанию `tailwindcss`) |
+| `--unit` | Добавить инициализацию unit-тестов (rstest) |
+| `--e2e` | Добавить инициализацию E2E-тестов (rstest + Playwright) |
+| `--rsdoctor` | Установить `@rsdoctor/rspack-plugin` (позже вместе с `--report`) |
+| `--skills` | Установить официальные Skills Addfox (`addfox/skills`) |
+| `--help` | Показать справку |
+| `--version` | Показать версию |
+
+> Примечание: `--style`, `--unit`, `--e2e` и `--rsdoctor` нужны в неинтерактивном режиме, когда `--framework` и `--language` переданы вместе.
+
+Примеры:
+
+```bash
+# Проект на React + TypeScript
+pnpm dlx addfox@latest create my-extension --framework react --language ts
+
+# Vue + JavaScript + UnoCSS, с инициализацией unit-тестов
+npx addfox@latest create my-vue-ext --framework vue --language js --style unocss --unit
+
+# Solid + TypeScript, с E2E и Rsdoctor
+pnpm dlx addfox@latest create my-solid-ext --framework solid --language ts --e2e --rsdoctor
+```
 
 После создания CLI отобразит следующие шаги:
 
@@ -59,7 +116,7 @@ pnpm install
 pnpm dev
 ```
 
-## Способ 2: Ручная интеграция в существующий проект
+## Способ 3: Ручная интеграция в существующий проект
 
 ### 1. Установка зависимостей
 
@@ -171,6 +228,6 @@ export default defineConfig({
 
 ## Следующие шаги
 
-- [Структура директорий](/guide/app-dir) — узнайте об организации файлов проекта
-- [Настройка entry points](/guide/entry/concept) — научитесь настраивать entry points расширения
-- [Конфигурация Manifest](/config/manifest) — просмотрите полные опции конфигурации manifest
+- [Структура директорий](/ru/guide/app-dir): узнайте об организации файлов проекта
+- [Настройка entry points](/ru/guide/entry/concept): научитесь настраивать entry points расширения
+- [Конфигурация Manifest](/ru/config/manifest): просмотрите полные опции конфигурации manifest

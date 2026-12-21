@@ -5,7 +5,7 @@
 - Переопределять результаты автообнаружения
 - Добавлять **пользовательские entry** (такие как `capture`, `my-page` и т.д.)
 
-Entry, не перечисленные в `entry`, по-прежнему автоматически обнаруживаются по [правилам на основе файлов](/guide/entry/file-based).
+Entry, не перечисленные в `entry`, по-прежнему автоматически обнаруживаются по [правилам на основе файлов](/ru/guide/entry/file-based).
 
 ## Основные принципы
 
@@ -157,7 +157,7 @@ export default defineConfig({
 
 ### Относительно baseDir
 
-Все пути в `entry` **относительны baseDir**, baseDir определяется [`appDir`](/config/app-dir) (по умолчанию `app`):
+Все пути в `entry` **относительны baseDir**, baseDir определяется [`appDir`](/ru/config/app-dir) (по умолчанию `app`):
 
 ```ts
 export default defineConfig({
@@ -179,6 +179,6 @@ export default defineConfig({
 
 ## Следующие шаги
 
-- [Entry на основе файлов](/ru/guide/entry/file-based) — изучите правила автообнаружения
-- [Конфигурация appDir](/ru/config/app-dir) — изменение директории исходного кода
-- [Конфигурация manifest](/ru/config/manifest) — конфигурация manifest расширения
+- [Entry на основе файлов](/ru/guide/entry/file-based): изучите правила автообнаружения
+- [Конфигурация appDir](/ru/config/app-dir): изменение директории исходного кода
+- [Конфигурация manifest](/ru/config/manifest): конфигурация manifest расширения

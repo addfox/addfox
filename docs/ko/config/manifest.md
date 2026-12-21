@@ -74,7 +74,7 @@ export default defineConfig({
 });
 ```
 
-경로는 [`appDir`](/config/app-dir)을 기준으로 합니다.
+경로는 [`appDir`](/ko/config/app-dir)을 기준으로 합니다.
 
 ### 4. 자동 로드 (권장)
 
@@ -181,7 +181,7 @@ type ManifestPathConfig = {
 
 ## 주의사항
 
-1. Entry 경로(예: `popup/index.html`)는 프레임워크가 [`entry`](/config/entry)와 [`outDir`](/config/out-dir)에 따라 자동 계산합니다
+1. Entry 경로(예: `popup/index.html`)는 프레임워크가 [`entry`](/ko/config/entry)와 [`outDir`](/ko/config/out-dir)에 따라 자동 계산합니다
 2. CLI `-b chrome|firefox`를 사용하여 해당 브랜치를 선택하여 빌드하세요
 3. 프레임워크는 자동으로 `background`, `content_scripts`, `action` 등의 Entry 경로를 manifest에 주입합니다
 4. manifest에서 소스 파일 경로를 사용할 때는 파일이 존재하는지 확인하세요. 그렇지 않으면 빌드가 실패합니다
@@ -247,6 +247,6 @@ export default defineConfig({
 
 ## 관련 설정
 
-- [`entry`](/config/entry) - Entry 구성
-- [`appDir`](/config/app-dir) - 애플리케이션 디렉토리
-- [`outDir`](/config/out-dir) - 출력 디렉토리
+- [`entry`](/ko/config/entry) - Entry 구성
+- [`appDir`](/ko/config/app-dir) - 애플리케이션 디렉토리
+- [`outDir`](/ko/config/out-dir) - 출력 디렉토리

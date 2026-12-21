@@ -2,28 +2,30 @@ import { Tab, Tabs, TabLabelPnpm, TabLabelNpm, TabLabelYarn, TabLabelBun } from 
 
 # debug
 
-`debug` enables the **extension error monitor** in dev mode by adding the `@addfox/rsbuild-plugin-extension-monitor` plugin. It surfaces runtime errors from the extension into a dedicated panel and terminal-friendly output, designed to work well with AI assistants.
+`debug` enables verbose runtime error output in `addfox dev`: structured AI-ready error blocks in the terminal and an `.addfox/error.md` report file.
 
 ## Type and default
 
 - **Type**: `boolean | undefined`
-- **Default**: `false`
+- **Default**: `false` (`true` when `addfox dev --mcp` is used unless explicitly set to `false`)
 - **CLI equivalence**: CLI flag `--debug` is equivalent to `debug: true` in config for that run and has higher priority.
 
 ## Role
 
-- When `debug` is `true` (or `--debug` is passed) **and the command is `addfox dev`**:
-  - The monitor plugin is injected into the Rsbuild pipeline.
-  - Dev builds stream extension errors into:
-    - a browser UI panel (overlay or dedicated page, depending on setup),
-    - and terminal error blocks formatted for "Ask AI" workflows.
+In `addfox dev`, Addfox always injects the lightweight runtime event bridge to capture console logs, uncaught errors, unhandled rejections, and failed network requests into `.addfox/logs.ndjson` and the local event store.
+
+The `debug` option controls the detailed error report on top of that event stream:
+
+- When `debug` is `true` (or `--debug` / `--mcp` is passed):
+  - Uncaught runtime errors print a structured **AI prompt block** (entry, message, location, stack, bundler, framework) in the terminal.
+  - The latest error report is written to `.addfox/error.md` (cleared on dev server restart).
 - When `debug` is `false` or omitted:
-  - The monitor plugin is not added; dev behaves normally, without the extra error panel.
-- Has **no effect** on `addfox build`; the monitor is dev-only.
+  - Runtime events are still recorded to `.addfox/logs.ndjson` and visible via `addfox logs`, without the verbose AI block or `error.md`.
+- Has **no effect** on `addfox build`; all monitoring code is dev-only.
 
 ## Examples
 
-### Always enable monitor in dev via config
+### Always enable verbose error reports in dev
 
 ```ts
 export default defineConfig({
@@ -31,7 +33,7 @@ export default defineConfig({
 });
 ```
 
-### Enable monitor only when needed via CLI
+### Enable temporarily via CLI
 
 <Tabs>
   <Tab label={<TabLabelPnpm />}>
@@ -64,9 +66,13 @@ bun run dev -- --debug
   </Tab>
 </Tabs>
 
-This does not require `debug` in config and is useful for temporary debugging sessions.
+## Notes
+
+- Dev only (`addfox dev`).
+- Production builds strip all monitor code.
+- The event bridge runs in extension contexts and never uploads data.
 
 ## Related
 
-- CLI parser maps `--debug` to the same behaviour as `debug: true` in `addfox.config`.
-- Dev plugin [@addfox/rsbuild-plugin-extension-monitor](https://github.com/addfox/addfox/tree/main/packages/plugins/rsbuild-plugin-extension-monitor).
+- [Runtime Monitor](/guide/monitor) — event capture, log rotation, and `addfox logs`
+- [MCP Server](/guide/ai/mcp) — closed-loop debugging for AI agents

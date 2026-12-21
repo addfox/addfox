@@ -18,17 +18,17 @@ Incluye nombre del framework, nombre del proyecto, descripción, versión y núm
 ### Configuración de permisos
 
 Lista detalladamente los permisos solicitados por la extensión, divididos en tres categorías:
-- **Permissions**: Permisos de funcionalidad básica.
-- **Host Permissions**: Permisos de host.
-- **Optional Permissions**: Permisos opcionales.
+- **Permissions**: permisos de funcionalidad básica.
+- **Host Permissions**: permisos de host.
+- **Optional Permissions**: permisos opcionales.
 
 ### Mapeo de entradas
 
 Esta es la parte más importante, lista la información detallada de todas las entradas de extensión:
-- **Source**: Ruta absoluta del archivo de código fuente.
-- **HTML**: Ruta de la plantilla HTML asociada (si existe).
-- **JS Output**: Ruta del script generado por la construcción.
-- **Flags**: Marcas de configuración de esta entrada (como `html: true`, `scriptInject: body`, etc.).
+- **Source**: ruta absoluta del archivo de código fuente.
+- **HTML**: ruta de la plantilla HTML asociada (si existe).
+- **JS Output**: ruta del script generado por la construcción.
+- **Flags**: marcas de configuración de esta entrada (como `html: true`, `scriptInject: body`, etc.).
 
 ---
 

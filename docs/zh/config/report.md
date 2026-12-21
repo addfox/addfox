@@ -1,4 +1,4 @@
-﻿# report
+# report
 
 `report` 用于启用 Rsdoctor 构建分析报告。
 
@@ -83,6 +83,22 @@ CLI 参数会覆盖配置中的 `report` 值。
 - 报告功能会增加构建时间
 - 建议在排查构建问题时启用
 - 生产构建也可以使用
+
+## 已知问题：Bundle Size 标签页
+
+多入口扩展构建（popup、options、content、background 等）时，Rsdoctor 的 **Bundle Size** 标签页可能报错：
+
+```
+TypeError: Cannot destructure property 'size' of 'en.find(...)' as it is undefined.
+```
+
+这是 Rsdoctor 客户端的问题：某些 chunk 在报告数据里没有对应的体积记录。属于上游客户端的 bug，不是 Addfox 的代码。
+
+**替代做法：**
+
+- 改用其他标签页（Overview、Modules、Compilation）看分析结果。
+- 尝试升级 `@rsdoctor/rspack-plugin` / `@rsdoctor/core`。
+- 如果仍然报错，可以到 [web-infra-dev/rsdoctor](https://github.com/web-infra-dev/rsdoctor) 提 issue。
 
 ## 相关链接
 

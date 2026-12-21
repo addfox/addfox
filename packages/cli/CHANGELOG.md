@@ -1,5 +1,34 @@
 # @addfox/cli
 
+## 0.2.10
+
+### Patch Changes
+
+- Keep generated agent instructions aligned with the official Addfox Skills and MCP tools. Expose the session event cursor, reject unknown reload commands, and configure `.mcp.json` using the active session. Avoid competing reload manager connections on startup and probe the Rsbuild port on localhost.
+- Add experimental project defaults for MCP, CDP and headless browser launches under `experiments` in `addfox.config.ts`. CLI flags take precedence, including the new `--no-mcp` and `--no-headless` switches. These dev-only options may change or be removed in future releases.
+- Add a unified AI-native dev runtime and closed-loop debugging workflow. Dev builds now always enable a single bounded runtime event pipeline (console, uncaught errors, and failed network requests with `seq`/`buildId`, 100 ms deduplication, and 5 MB NDJSON rotation) and a token-authenticated loopback control WebSocket, shared equally by human developers and agents without a separate agent mode. Includes dynamic port fallback, `.addfox/session.json` (with `0600` session token), a loopback CDP endpoint plus `--headless` mode with non-TTY stdin protection, five redesigned MCP tools (`get_session`, `query_events`, `inspect_extension`, `control_extension`, `query_extension_docs`) with legacy aliases, `addfox logs --json`, and `addfox mcp init` for `.mcp.json` configuration.
+- feat: upgrade Rstack (Rsbuild 2.3.8, Rspack 2.3.6, Rslib 1.1.1, Rstest 0.12.6), terminal loading indicator, and dev/build performance optimizations
+
+  - Upgrade Rstack toolchain to Rsbuild 2.3.8 (enabling Rspack 2.3.6 `experiments.newCache` by default), Rslib 1.1.1, and Rstest 0.12.6
+  - Add terminal loading spinner (`@addfox/common`) integrated into dev first-compile, production build, and browser launch
+  - Scope HMR `api.transform` to exact reload-manager entry paths in Rust so non-entry project files and `node_modules` skip N-API JS transform crossings
+  - Track `addfox.config.*` in `buildCache.buildDependencies` and include private background env, `debug`, and `hotReload` in `cacheDigest`
+  - Skip redundant `manifest.json` disk writes during dev rebuilds when content is unchanged
+
+- Suppress the noisy `browserslist` outdated `caniuse-lite` warning by default during `addfox` CLI runs (unless `BROWSERSLIST_IGNORE_OLD_DATA` is explicitly set by the user), keeping dev/build terminal output focused on extension code.
+- Extract the local Streamable HTTP MCP server and Chrome/MDN extension docs lookup into the standalone `@addfox/mcp` package so MCP tools can be versioned independently of the build pipeline.
+- Updated dependencies
+  - @addfox/mcp@0.1.1
+  - @addfox/rsbuild-plugin-extension-hmr@0.2.9
+  - @addfox/rsbuild-plugin-extension-manifest@0.2.9
+  - create-addfox-app@0.2.9
+  - @addfox/core@0.2.9
+  - @addfox/common@0.2.7
+  - @addfox/rsbuild-plugin-extension-monitor@0.2.9
+  - @addfox/rsbuild-plugin-extension-entry@0.2.10
+  - @addfox/rsbuild-plugin-vue@0.2.7
+  - @addfox/pkg-manager@0.2.6
+
 ## 0.2.9
 
 ### Patch Changes

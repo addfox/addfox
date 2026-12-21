@@ -8,6 +8,12 @@
 - **デフォルト値**: `"extension"`
 - **必須**: いいえ
 
+## 機能
+
+- すべてのエントリー成果物（JS、CSS、HTML）と生成された `manifest.json` はこのディレクトリに入ります
+- `addfox dev` はこのパスから拡張を読み込みます
+- [`zip`](/ja/config/zip) が有効なとき、`addfox build` は outputRoot 配下に `outDir.zip`（例：`extension.zip`）を出力します
+
 ## 使い方
 
 ```ts

@@ -207,9 +207,9 @@ export default defineConfig({
 
 Каждая запись браузера поддерживает поля:
 
-- `path` — путь к исполняемому файлу браузера
-- `profile` — пользовательская директория user-data (профиля); относительные пути разрешаются относительно корня проекта (по умолчанию `<outputRoot>/cache/browser-profile/<name>-user-data`)
-- `keepBrowserProfile` — сохранять профиль этого браузера между запусками, переопределяя верхнеуровневый `keepBrowserProfile`
+- `path`: путь к исполняемому файлу браузера
+- `profile`: пользовательская директория user-data (профиля); относительные пути разрешаются относительно корня проекта (по умолчанию `<outputRoot>/cache/browser-profile/<name>-user-data`)
+- `keepBrowserProfile`: сохранять профиль этого браузера между запусками, переопределяя верхнеуровневый `keepBrowserProfile`
 
 :::warning
 `browserPath` устарел (deprecated). Мигрируйте на `browser`:
@@ -463,7 +463,7 @@ bunx addfox dev --debug
 
 ## Связанная конфигурация
 
-- [`browser`](/config/launch) — конфигурация браузера (путь, профиль, keepBrowserProfile)
-- [`keepBrowserProfile` / `buildCache`](/config/cache) — конфигурация кэширования
-- [`hotReload`](/config/hot-reload) — конфигурация горячей перезагрузки
-- [`debug`](/config/debug) — конфигурация мониторинга ошибок
+- [`browser`](/ru/config/launch): конфигурация браузера (путь, профиль, keepBrowserProfile)
+- [`keepBrowserProfile` / `buildCache`](/ru/config/cache): конфигурация кэширования
+- [`hotReload`](/ru/config/hot-reload): конфигурация горячей перезагрузки
+- [`debug`](/ru/config/debug): конфигурация мониторинга ошибок

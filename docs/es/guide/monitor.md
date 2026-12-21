@@ -1,52 +1,54 @@
-# Monitoreo de errores
+---
+title: Monitor de ejecución
+---
 
-Addfox puede inyectar capacidad de monitoreo de errores en modo de desarrollo, agregando errores en tiempo de ejecución de múltiples entradas al terminal y página de monitoreo para facilitar la ubicación rápida.
+# Monitor de ejecución
 
-## Valor principal
+En desarrollo (`addfox dev`), Addfox inyecta automáticamente un puente ligero de eventos de ejecución en cada entrada de la extensión. Captura salidas de consola, excepciones no capturadas, rechazos de promesas no manejados y peticiones de red fallidas, poniéndolos a disposición en la terminal, archivos de log locales y herramientas MCP.
 
-- Capturar automáticamente errores de entradas como `background`, `content`, `popup`, `options`, `sidepanel`
-- Salida de bloque de error estructurado en terminal (entrada, mensaje, ubicación, pila), más adecuado para análisis directo por AI
-- Proporcionar página de monitoreo (`/_addfox-monitor/`) para ver lista de errores y detalles
+## Qué captura
 
-## Forma de habilitar
+- **Contextos**: `background`, `content`, `popup`, `options`, `sidepanel` y otras entradas
+- **Consola**: llamadas a `debug`, `log`, `info`, `warn` y `error`
+- **Errores**: errores de script no capturados y eventos `unhandledrejection`, con deduplicación de 100 ms para reportes repetidos del mismo error
+- **Red**: peticiones `fetch` / `XMLHttpRequest` fallidas y respuestas HTTP 4xx/5xx
 
-Bajo `addfox dev` habilitar:
+## A dónde van los datos
 
-```ts
-// addfox.config.ts
-export default defineConfig({
-  debug: true,
-});
-```
+1. **Terminal**: los errores no capturados se imprimen de inmediato. Pasar `--debug` (o definir `debug: true`) también imprime un bloque de error estructurado listo para IA y escribe `.addfox/error.md`.
+2. **Archivo de log NDJSON**: todos los eventos se añaden a `.addfox/logs.ndjson` (rotación a 5 MB con una copia de respaldo). El búfer en memoria está limitado a **500 eventos y 1 MB**.
+3. **CLI y MCP**: consulta logs desde la terminal con `addfox logs`, o inicia el servidor MCP con `addfox dev --mcp` para que los agentes consulten eventos en vivo.
 
-O habilitar temporalmente desde línea de comandos:
+## Consultar logs
 
 ```bash
-addfox dev --debug
+# Imprimir logs recientes (formato legible)
+addfox logs
+
+# NDJSON legible por máquina para scripts y agentes (sin banner de inicio)
+addfox logs --json
+
+# Incluir todos los niveles (debug/log/info/warn/error), no solo errores y advertencias
+addfox logs --all --limit 100
 ```
 
-## Salida amigable para AI en terminal
+## Seguridad local
 
-Cuando el monitoreo está habilitado, Addfox mostrará en el terminal el contexto de error conveniente para uso de AI, generalmente incluyendo:
+El tráfico de desarrollo se vincula estrictamente a `127.0.0.1`. Addfox genera un `sessionToken` aleatorio por sesión, lo guarda en `.addfox/session.json` (permisos `0600` en POSIX) y lo exige en los handshakes del WebSocket de control y en la ingesta de eventos. Los orígenes de páginas web (`http://` / `https://`) siempre se rechazan.
 
-- Entrada (entry)
-- Mensaje de error (message)
-- Ubicación de ocurrencia (location)
-- Pila (stack)
+## Nota sobre Firefox
 
-Puedes copiar directamente este bloque de error al AI, reduciendo el costo de ida y vuelta para complementar contexto.
+Las mecánicas de ejecución/depuración de extensiones en Firefox difieren de Chromium (especialmente el ciclo de vida en segundo plano y los canales de depuración), por lo que el comportamiento puede no ser idéntico entre navegadores.
 
-## Notas de Firefox
-
-El mecanismo de ejecución de extensiones de Firefox es diferente al de Chromium (especialmente el ciclo de vida del script de fondo y el canal de depuración), por lo tanto el comportamiento de monitoreo de errores puede no ser completamente consistente con el de Chromium.  
-Si encuentras inconsistencias en Firefox, se recomienda combinar con la página de depuración nativa del navegador (`about:debugging`) para confirmación cruzada.
+Si el comportamiento difiere en Firefox, valida junto con las herramientas nativas (`about:debugging`).
 
 ## Notas
 
-- Solo tiene efecto en modo de desarrollo (`addfox dev`)
-- La construcción de producción eliminará la inyección de monitoreo
-- Los datos de error son visibles localmente por defecto, no se suben automáticamente
+- Solo en desarrollo (`addfox dev`)
+- Se elimina en las builds de producción
+- Los datos de eventos permanecen en tu máquina local y nunca se suben
 
-## Configuraciones relacionadas
+## Relacionado
 
-- [`debug`](/es/config/debug) - Configuración de monitoreo de errores
+- [`debug`](/es/config/debug) — bloques de error detallados y `.addfox/error.md`
+- [Servidor MCP](/es/guide/ai/mcp) — consulta eventos en vivo y controla la extensión desde herramientas de IA

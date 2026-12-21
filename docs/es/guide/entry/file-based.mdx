@@ -8,7 +8,7 @@ Cuando **no configuras** el campo `entry` en `addfox.config.ts`, Addfox descubri
 
 ### Construcción basada en Rsbuild
 
-- **La entrada debe ser JS/TS**: Las entradas reales de construcción solo pueden ser scripts `.js`, `.jsx`, `.ts`, `.tsx`
+- **La entrada debe ser JS/TS**: las entradas reales de construcción solo pueden ser scripts `.js`, `.jsx`, `.ts`, `.tsx`
 - **Manejo de HTML**:
   - No proporcionar HTML → Rsbuild genera automáticamente
   - Proporcionar HTML → Se usa como plantilla, pero debe marcar el script de entrada mediante `data-addfox-entry`
@@ -64,9 +64,9 @@ Solo escribe script, no escribas HTML. Rsbuild generará automáticamente HTML e
 
 Cuando **no** se proporciona `index.html` u otra plantilla, el HTML se genera automáticamente por construcción, Addfox / Rsbuild convendrá:
 
-- **Nodo de montaje**: La página contendrá **`<div id="root"></div>`**, para uso con `createRoot` / `mount` de React / Vue, etc.
-- **`<title>`**: Consistente con **`manifest.name`** de la extensión (se actualiza con los cambios de manifest).
-- **Icono de pestaña (favicon)**: Se inyecta a través de **`<link rel="icon">`**, el **`href`** proviene de **`manifest.icons`** (se selecciona el tamaño apropiado según reglas, la ruta se resuelve como relativa a la ubicación del HTML de salida).
+- **Nodo de montaje**: la página contendrá **`<div id="root"></div>`**, para uso con `createRoot` / `mount` de React / Vue, etc.
+- **`<title>`**: consistente con **`manifest.name`** de la extensión (se actualiza con los cambios de manifest).
+- **Icono de pestaña (favicon)**: se inyecta a través de **`<link rel="icon">`**, el **`href`** proviene de **`manifest.icons`** (se selecciona el tamaño apropiado según reglas, la ruta se resuelve como relativa a la ubicación del HTML de salida).
 
 Si usas **plantillas HTML personalizadas** en esta entrada, no se aplicarán automáticamente las inyecciones de `title` / icono anteriores; necesitas escribir `<title>` e icono `<link>` tú mismo en la plantilla (aún necesitas conservar `data-addfox-entry` y el nodo de montaje, generalmente sigue siendo `#root`).
 
@@ -257,6 +257,6 @@ Verificar:
 
 ## Siguientes pasos
 
-- [Entradas basadas en configuración](/guide/entry/config-based) — Aprender cómo configurar rutas de entrada explícitamente
-- [Configuración de appDir](/config/app-dir) — Modificar el directorio de código fuente
-- [Configuración de manifest](/config/manifest) — Configurar el manifiesto de extensión
+- [Entradas basadas en configuración](/es/guide/entry/config-based): aprender cómo configurar rutas de entrada explícitamente
+- [Configuración de appDir](/es/config/app-dir): modificar el directorio de código fuente
+- [Configuración de manifest](/es/config/manifest): configurar el manifiesto de extensión

@@ -107,5 +107,5 @@ export default defineConfig({
 
 ## 관련 설정
 
-- [`rsbuild`](/config/rsbuild) - Rsbuild 구성
+- [`rsbuild`](/ko/config/rsbuild) - Rsbuild 구성
 - [Rsbuild 플러그인 목록](https://rsbuild.dev/plugins/list)

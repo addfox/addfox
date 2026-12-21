@@ -207,9 +207,9 @@ export default defineConfig({
 
 각 브라우저 항목은 다음 필드를 지원합니다:
 
-- `path` — 브라우저 실행 파일 경로
-- `profile` — 사용자 정의 user-data(profile) 디렉토리. 상대 경로는 프로젝트 루트 기준으로 해석됩니다 (기본값: `<outputRoot>/cache/browser-profile/<name>-user-data`)
-- `keepBrowserProfile` — 실행 사이에 이 브라우저의 profile을 유지하며, 최상위 `keepBrowserProfile`을 재정의합니다
+- `path`: 브라우저 실행 파일 경로
+- `profile`: 사용자 정의 user-data(profile) 디렉토리. 상대 경로는 프로젝트 루트 기준으로 해석됩니다 (기본값: `<outputRoot>/cache/browser-profile/<name>-user-data`)
+- `keepBrowserProfile`: 실행 사이에 이 브라우저의 profile을 유지하며, 최상위 `keepBrowserProfile`을 재정의합니다
 
 :::warning
 `browserPath`는 deprecated입니다. `browser`로 마이그레이션하세요:
@@ -463,7 +463,7 @@ bunx addfox dev --debug
 
 ## 관련 설정
 
-- [`browser`](/config/launch) - 브라우저 구성 (경로, profile, keepBrowserProfile)
-- [`keepBrowserProfile` / `buildCache`](/config/cache) - 캐시 구성
-- [`hotReload`](/config/hot-reload) - 핫 리로드 구성
-- [`debug`](/config/debug) - 오류 모니터링 구성
+- [`browser`](/ko/config/launch) - 브라우저 구성 (경로, profile, keepBrowserProfile)
+- [`keepBrowserProfile` / `buildCache`](/ko/config/cache) - 캐시 구성
+- [`hotReload`](/ko/config/hot-reload) - 핫 리로드 구성
+- [`debug`](/ko/config/debug) - 오류 모니터링 구성

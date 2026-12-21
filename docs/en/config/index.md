@@ -11,3 +11,4 @@ This page summarizes Addfox configuration options. Common entries:
 - [appDir](/config/app-dir)
 - [envPrefix](/config/env-prefix)
 - [hotReload](/config/hot-reload)
+- [experiments](/config/experiments) · Experimental features

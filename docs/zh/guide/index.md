@@ -4,7 +4,7 @@ title: 指南
 
 # 指南
 
-这里是 Addfox 使用指南入口，建议按以下顺序阅读：
+这里是 Addfox 使用指南的入口。按下面的顺序读比较顺：
 
 - [快速开始](/zh/guide/introduction)
 - [安装](/zh/guide/install)

@@ -6,7 +6,7 @@ description: llms.txt 是为大型语言模型提供的高层项目指南。它�
 
 # llms.txt
 
-`llms.txt` 是 Addfox 为 AI 助手提供的核心上下文文件。它位于项目根目录下的 `.addfox/` 目录中，用于在对话初期帮助 AI 快速建立对项目的全局认知。
+`llms.txt` 是 Addfox 给 AI 助手准备的上下文文件，位于项目根目录的 `.addfox/` 下，让 AI 在对话一开始就知道这个项目长什么样。
 
 ## 1. 核心结构
 
@@ -32,6 +32,17 @@ description: llms.txt 是为大型语言模型提供的高层项目指南。它�
 
 解释 Addfox 的核心约定，如标准入口名称（popup, background 等）以及入口配置项（html, scriptInject 等）的含义。
 
+## 2. 官方 Skills、`AGENTS.md` 与本地 MCP
+
+当 AI 编程 Agent 安装或使用 Addfox 时，应同步完成以下三步：
+
+1. **安装官方 Addfox Skills**，获取完整的 MV3、配置、调试、测试、安全与商店审核规范：
+   ```bash
+   npx skills add addfox/skills
+   ```
+2. **阅读项目根目录 `AGENTS.md` 与 `.addfox/llms.txt`**（通过 `addfox create` 创建的项目会自动生成专属 `AGENTS.md`）。
+3. **启动 `addfox dev --mcp`**（`http://127.0.0.1:23334/mcp`），实时调用 `query_extension_docs`、`get_session`、`query_events`、`inspect_extension` 与 `control_extension`。
+
 ---
 
-> **注意**：该文件由 Addfox 框架自动生成。当项目配置（如 `addfox.config.ts`）发生变化时，该文件会随之更新，请始终引导 AI 阅读最新版本。
+> **注意**：这个文件由框架自动生成，项目配置（如 `addfox.config.ts`）一变它就会跟着更新。让 AI 读最新版本即可。

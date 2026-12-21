@@ -31,6 +31,17 @@ AI에게 "처음 프로젝트 접근", "구조 이해", "빌드 문제", "런타
 
 Addfox의 핵심 규칙을 설명하며, 표준 Entry 이름(popup, background 등) 및 Entry 구성 항목(html, scriptInject 등)의 의미를 포함합니다.
 
+## 2. 공식 Skills, `AGENTS.md`, 로컬 MCP
+
+AI 코딩 에이전트가 Addfox를 설치하거나 사용할 때는 다음 세 가지를 함께 합니다.
+
+1. **공식 Addfox Skills 설치**: MV3, 설정, 디버깅, 테스트, 보안, 스토어 심사 기준을 갖춥니다:
+   ```bash
+   npx skills add addfox/skills
+   ```
+2. **프로젝트 루트의 `AGENTS.md`와 `.addfox/llms.txt` 읽기** (`addfox create`로 만든 프로젝트에는 전용 `AGENTS.md`가 자동 생성됩니다).
+3. **`addfox dev --mcp` 실행** (`http://127.0.0.1:23334/mcp`). `query_extension_docs`, `get_session`, `query_events`, `inspect_extension`, and `control_extension`을 실시간으로 호출할 수 있습니다.
+
 ---
 
 > **참고**: 이 파일은 Addfox 프레임워크에 의해 자동으로 생성됩니다. 프로젝트 구성(예: `addfox.config.ts`)이 변경되면 이 파일도 업데이트되므로, AI에게 항상 최신 버전을 읽도록 안내하세요.

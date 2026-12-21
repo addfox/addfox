@@ -1,6 +1,6 @@
 # test
 
-`test` 用于将测试配置直接透传给 **Rstest** —— 其内容等价于 `rstest.config` 的导出，因此无需新建单独的 rstest.config 文件。类似于 Vite 通过 `test` 字段集成 Vitest。
+`test` 用于把测试配置直接交给 **Rstest**，内容等价于 `rstest.config` 的导出，所以不用再单独建一个 rstest.config 文件。这和 Vite 用 `test` 字段集成 Vitest 是一个思路。
 
 ## 概述
 
@@ -31,7 +31,7 @@ export default defineConfig({
 
 ## 与 rstest.config 的优先级
 
-遵循业界惯例（同 `vitest.config` 优先于 `vite.config` 的 `test` 字段）,`addfox test` 按以下顺序解析测试配置（优先级从高到低）:
+沿用业界惯例（`vitest.config` 优先于 `vite.config` 的 `test` 字段），`addfox test` 按下面的顺序解析测试配置（优先级从高到低）：
 
 1. `rstest.config.*`（如果存在）
 2. `addfox.config` 中的 `test` 字段

@@ -1,10 +1,31 @@
-import { Tab, Tabs, TabLabelPnpm, TabLabelNpm, TabLabelYarn, TabLabelBun } from '@rspress/core/theme';
+import { Tab, Tabs, TabLabelPnpm, TabLabelNpm, TabLabelYarn, TabLabelBun, AgentInstallPrompt } from '@rspress/core/theme';
 
 # 설치
 
-## 방법 1: CLI로 생성 (권장)
+## 방법 1: AI Agent로 설치 및 구성 (권장)
 
-공식 CLI를 사용하여 프로젝트를 빠르게 생성하면 개발 환경이 자동으로 구성됩니다:
+예시를 수정하고 기술 스택을 선택한 뒤 코딩 에이전트에 프롬프트를 붙여넣으세요. 에이전트가 기능을 구현하고 브라우저에서 검증합니다.
+
+<AgentInstallPrompt showHeader={false} />
+
+<details>
+<summary>기본 일반 텍스트 Prompt (AI / llms.txt가 그대로 읽습니다)</summary>
+
+```text
+다음 요구사항에 맞는 브라우저 확장 프로그램을 Addfox로 구현하고 직접 테스트하세요.
+
+나중에 읽을 목록을 만들어 주세요. 팝업에서 클릭 한 번으로 현재 탭의 제목과 URL을 저장하고 중복 URL은 제외하세요. 항목 삭제가 가능하고 팝업을 다시 열어도 목록이 유지되어야 합니다.
+
+1. `my-extension` 디렉터리가 없으면 `npx addfox@latest create my-extension --framework react --language ts --style none --unit --skills`와 `npm install`을 실행한 뒤 `my-extension`에서 작업하세요. 기존 프로젝트를 덮어쓰지 마세요. AGENTS.md, .mcp.json, 공식 Skills는 스캐폴드가 자동으로 생성합니다.
+2. AGENTS.md를 읽고 설치된 addfox-best-practices Skill을 따르세요. `npx addfox dev --mcp`를 백그라운드에서 시작하고 .mcp.json(또는 .addfox/session.json의 mcpUrl)으로 MCP에 연결하세요. 포트가 바뀌면 `npx addfox mcp init`을 실행한 뒤 다시 연결하세요. sessionToken은 공개하지 마세요.
+3. 최소 권한으로 기능을 구현하고 Addfox MCP 루프로 브라우저에서 검증하세요. 테스트를 추가하고 `npx addfox test`와 `npx addfox build --no-open`를 실행하세요. 문제가 있으면 수정 후 다시 테스트하세요(MCP를 사용할 수 없다면 `npx addfox logs --follow --all --json` 사용). 사용법, 통과한 검사, 검증하지 못한 항목을 보고하세요.
+```
+
+</details>
+
+## 방법 2: CLI로 생성
+
+공식 CLI를 사용하여 프로젝트를 빠르게 생성하면 개발 환경이 자동으로 구성되며 `AGENTS.md`와 `.mcp.json`도 함께 생성됩니다:
 
 <Tabs>
   <Tab label={<TabLabelPnpm />}>
@@ -41,15 +62,51 @@ bunx addfox@latest create
 
 CLI가 다음 단계를 안내합니다:
 
-1. **프로젝트 이름** — 프로젝트 디렉토리 이름 입력 (기본값: `my-extension`)
-2. **프레임워크 선택** — 선호하는 frontend framework 선택: Vanilla / Vue / React / Preact / Svelte / Solid
-3. **스타일 엔진** — 스타일 솔루션 선택: `none` / `tailwindcss` / `unocss` / `less` / `sass`
-4. **언어 선택** — TypeScript 또는 JavaScript 선택
-5. **패키지 매니저** — pnpm, npm, yarn 또는 bun 선택
-6. **엔트리 선택** — 포함할 extension entry 선택: Background / Content Script / Popup / Options Page / Side Panel / DevTools
-7. **테스트 기능 (선택)** — Unit (rstest) 또는 E2E (rstest + Playwright) 초기화 여부 선택
-8. **Rsdoctor (선택)** — `@rsdoctor/rspack-plugin` 설치 여부 선택
-9. **Skills 설치** — 프로젝트에 addfox skills 설치 여부 선택
+1. **프로젝트 이름**: 프로젝트 디렉토리 이름 (기본값 `my-extension`)
+2. **프레임워크**: Vanilla / Vue / React / Preact / Svelte / Solid 중 선택
+3. **스타일 엔진**: `none` / `tailwindcss` / `unocss` / `less` / `sass`
+4. **언어**: TypeScript 또는 JavaScript
+5. **패키지 매니저**: pnpm, npm, yarn, bun
+6. **엔트리**: 포함할 엔트리 선택 (Background / Content Script / Popup / Options Page / Side Panel / DevTools)
+7. **테스트(선택)**: Unit(rstest) 또는 E2E(rstest + Playwright) 초기화 여부
+8. **Rsdoctor(선택)**: `@rsdoctor/rspack-plugin` 설치 여부
+9. **Skills**: 프로젝트에 addfox skills 설치 여부
+
+### 스캐폴드 옵션
+
+인자로 일부 대화형 질문을 건너뛸 수 있습니다(최신 `create-addfox-app` 기준).
+
+```bash
+addfox create [프로젝트 이름] [옵션]
+```
+
+| 옵션 | 설명 |
+|------|------|
+| `[프로젝트 이름]` | 프로젝트 디렉토리 이름 (기본값 `my-extension`) |
+| `--framework <name>` | 프레임워크 지정: `vanilla` \| `vue` \| `react` \| `preact` \| `svelte` \| `solid` |
+| `--language <lang>` | 언어 지정: `ts` \| `js` |
+| `--style <name>` | 스타일 엔진 지정: `none` \| `tailwindcss` \| `unocss` \| `less` \| `sass` (기본값 `tailwindcss`) |
+| `--unit` | Unit 테스트(rstest) 초기화 추가 |
+| `--e2e` | E2E 테스트(rstest + Playwright) 초기화 추가 |
+| `--rsdoctor` | `@rsdoctor/rspack-plugin` 설치(나중에 `--report`와 함께 사용) |
+| `--skills` | 공식 Addfox Skills(`addfox/skills`) 설치 |
+| `--help` | 도움말 표시 |
+| `--version` | 버전 표시 |
+
+> 참고: `--style`, `--unit`, `--e2e`, `--rsdoctor`는 `--framework`와 `--language`를 함께 넘기는 비대화형 상황에서 씁니다.
+
+예시:
+
+```bash
+# React + TypeScript 프로젝트 생성
+pnpm dlx addfox@latest create my-extension --framework react --language ts
+
+# Vue + JavaScript + UnoCSS로 생성하고 단위 테스트까지 초기화
+npx addfox@latest create my-vue-ext --framework vue --language js --style unocss --unit
+
+# Solid + TypeScript로 생성하고 E2E와 Rsdoctor 활성화
+pnpm dlx addfox@latest create my-solid-ext --framework solid --language ts --e2e --rsdoctor
+```
 
 생성 완료 후 CLI가 다음 단계를 표시합니다:
 
@@ -59,7 +116,7 @@ pnpm install
 pnpm dev
 ```
 
-## 방법 2: 기존 프로젝트에 수동 통합
+## 방법 3: 기존 프로젝트에 수동 통합
 
 ### 1. 의존성 설치
 
@@ -150,7 +207,7 @@ my-extension/
 
 `-b chrome|chromium|edge|brave|vivaldi|opera|santa|arc|yandex|browseros|custom|firefox`로 대상 browser 지정:
 
-미지정 시 기본값은 Chrome입니다.
+지정하지 않으면 기본값은 Chromium(`chromium`)입니다.
 
 ## 전체 설정 예시
 
@@ -171,6 +228,6 @@ export default defineConfig({
 
 ## 다음 단계
 
-- [디렉토리 구조](/ko/guide/app-dir) — 프로젝트 파일 구성 방식 이해
-- [엔트리 설정](/ko/guide/entry/concept) — extension entry 설정 방법 학습
-- [Manifest 설정](/ko/config/manifest) — 전체 manifest 설정 옵션 보기
+- [디렉토리 구조](/ko/guide/app-dir): 프로젝트 파일 구성 방식 이해
+- [엔트리 설정](/ko/guide/entry/concept): extension entry 설정 방법 학습
+- [Manifest 설정](/ko/config/manifest): 전체 manifest 설정 옵션 보기

@@ -1,0 +1,109 @@
+import { AgentInstallPrompt } from '@rspress/core/theme';
+
+# 介绍
+
+**Addfox** 是一个基于 [Rsbuild](https://rsbuild.dev) 的浏览器扩展开发框架。你可以在同一个工程里开发、构建 Chrome 和 Firefox 扩展。
+
+![Addfox 架构概览](/addfox-architecture.png)
+
+## 为什么用 Addfox
+
+浏览器扩展用的还是 HTML、JavaScript、CSS 这套东西，入门门槛并不高。真正费时间的是工程环节：热更新、错误调试、前端框架接入，这几件事一直没多少省心的做法。
+
+Addfox 主要就是在补这些环节。同时，考虑到越来越多人用 AI 写扩展，它把 AI 需要的上下文也一并准备好了：
+
+- **AI 友好的项目结构**：自动生成 `llms.txt`、`meta.md` 等结构化文档，AI 助手据此就能了解项目架构和配置
+- **终端错误输出**：开发时的报错直接打到终端，不用打开浏览器 DevTools，在任何编辑器里都能直接 Ask AI
+- **Skills 支持**：内置可复用的技能库（如 migrate-to-addfox、addfox-debugging），让 AI 助手按 Addfox 的方式迁移代码、排查问题
+- **代码约束很少**：不强制某种代码组织方式，AI 生成的代码可以直接放进来
+
+## 功能特性
+
+### 为开发者
+
+| 特性 | 说明 |
+|------|------|
+| **极速 HMR** | 由独立的 Reloader 控制扩展更新，content_script 和 background 都能热更新 |
+| **多浏览器支持** | 支持主流 Chromium 系浏览器和 Firefox，无需配置即可自动识别浏览器默认安装地址并启动 |
+| **框架无关** | 可以用 Vanilla，也可以用 Vue、React、Preact、Svelte、Solid 等框架 |
+| **Content UI 支持** | 内置 `@addfox/utils` 的 `defineContentUI`、`defineShadowContentUI` 与 `defineIframeContentUI`，轻松集成 Iframe、Shadow DOM 或原生内容 |
+| **Rstack 生态** | 内置支持 Rsdoctor 与 Rstest，可用于打包分析和单元、e2e 测试 |
+| **Zip 输出** | 构建时自动输出扩展 zip 包，方便安装和分发 |
+
+### 为 AI
+
+| 特性 | 说明 |
+|------|------|
+| **llms.txt 和 markdown 元信息** | 提供插件信息、错误信息和 prompts，帮助 AI agent 开发 |
+| **统一运行时事件总线** | dev 默认将跨上下文 console、异常与网络失败写入 `.addfox/logs.ndjson`（`addfox logs --json` 查询）；`--debug` 额外输出 AI 错误块并写入 `.addfox/error.md` |
+| **本地 MCP + CDP** | 带本地鉴权的五大工具（`get_session`、`query_events`、`inspect_extension`、`control_extension`、`query_extension_docs`），结合 CDP 完成真实浏览器闭环验证 |
+
+## 核心概念
+
+框架内部处理了扩展开发里几个常见的麻烦：
+
+- **入口自动发现**：按约定放置文件即可，不用手动配置 entry
+- **Manifest 智能处理**：构建后的路径自动注入
+- **开发时自动重载**：通过 WebSocket 监听构建完成，自动刷新扩展
+
+## 与其他方案对比
+
+浏览器扩展这个方向已经有不少成熟框架。WXT 基于 Vite，插件系统和约定式开发做得比较完整；Plasmo 提供了云服务集成和开箱即用的体验；Extension.js 主打简单，适合快速做原型。横向比较如下：
+
+| 方案 | 构建工具 | 版本 | 开发体验 | 灵活性 |
+|------|----------|------|----------|--------|
+| 手写 Webpack/Vite | 自行配置 | - | 需手动处理 HMR | 完全可控 |
+| Plasmo | Parcel | latest | 开箱即用 | 基于约定，含云服务 |
+| WXT | Vite | ^0.20.18 | 开箱即用 | 基于约定，插件生态丰富 |
+| Extension.js | Rspack | latest | 开箱即用 | 零配置，极简入门 |
+| **Addfox** | **Rsbuild 2.3.8** | **0.2.10** | **开箱即用** | **最小约定 + Agent 友好** |
+
+比起这几个方案，Addfox 的侧重在于：
+
+- **冷启动和热更新更快**：底层是 Rsbuild，相比 Vite、Parcel 方案速度更好
+- **为 AI 辅助开发准备**：内置 `llms.txt`、结构化错误输出和 Skills 支持
+- **约定很少**：不强制文件结构，没有自定义 API，代码怎么组织由你决定
+- **框架无关**：不需要包装组件或额外适配器，UI 框架可以直接用
+
+## 快速上手
+
+### 让 AI Agent 帮你创建并配置
+
+<AgentInstallPrompt showHeader={false} />
+
+<details>
+<summary>查看默认纯文本 Prompt（供 AI / llms.txt 直接读取）</summary>
+
+```text
+请用 Addfox 实现并实测一个浏览器扩展。我的需求是
+
+做一个稍后阅读扩展。在弹窗中一键保存当前标签页的标题和网址，同一网址不重复收藏。支持删除，关闭再打开弹窗后仍能看到已保存的内容。
+
+1. 若 `my-extension` 目录不存在，运行 `npx addfox@latest create my-extension --framework react --language ts --style none --unit --skills` 和 `npm install`，后续都在 `my-extension` 中操作。不要覆盖已有项目。脚手架已自动生成 AGENTS.md、.mcp.json 和官方 Skills。
+2. 阅读 AGENTS.md 并遵循已安装的 addfox-best-practices Skill。在后台启动 `npx addfox dev --mcp`，通过 .mcp.json（或 .addfox/session.json 中的 mcpUrl）连接 MCP；若端口变化，运行 `npx addfox mcp init` 后重连。不要输出 sessionToken。
+3. 以最少权限实现完整功能，用 Addfox MCP 闭环在浏览器中验证，补充测试并运行 `npx addfox test` 和 `npx addfox build --no-open`。发现问题就修复并复测（MCP 不可用时改用 `npx addfox logs --follow --all --json`）。最后说明如何试用、哪些检查已通过、哪些尚未验证。
+```
+
+</details>
+
+### 或者手动创建
+
+```bash
+# 使用脚手架创建项目
+npx addfox@latest create
+# 或：pnpm dlx addfox@latest create
+
+# 进入项目目录
+cd my-extension
+
+# 启动开发服务器
+pnpm dev
+```
+
+编辑 `app/popup/index.tsx`，保存后扩展会自动重载。
+
+## 下一步
+
+- [安装](/zh/guide/install)：完整的项目创建步骤
+- [目录结构](/zh/guide/app-dir)：项目怎么组织
+- [配置参考](/zh/config/manifest)：所有配置项

@@ -47,7 +47,7 @@ export default defineConfig({
 
 - 由 Rsbuild 自动生成或使用自定义模板
 - 已注入对应的入口脚本
-- **自动生成**的页面（无自定义 `index.html`）会包含 **`<div id="root"></div>`**；**`<title>`** 与扩展 **`manifest.name`** 一致；**页面图标**通过 **`<link rel="icon">`** 引用 **`manifest.icons`**。自定义 HTML 模板时需自行维护 title 与图标。
+- 自动生成的页面（没有自定义 `index.html`）会带上 `<div id="root"></div>`，`<title>` 取自 `manifest.name`，页面图标通过 `<link rel="icon">` 引用 `manifest.icons`。自己写 HTML 模板时，title 和图标要自己维护。
 
 ### CSS 文件
 
@@ -99,5 +99,5 @@ export default defineConfig({
 
 ## 相关配置
 
-- [`outDir`](/config/out-dir) - 输出目录名称
-- [`zip`](/config/zip) - 打包配置
+- [`outDir`](/zh/config/out-dir)：输出目录名称
+- [`zip`](/zh/config/zip)：打包配置

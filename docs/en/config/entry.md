@@ -1,4 +1,4 @@
-﻿# entry
+# entry
 
 `entry` defines the **entry map**: keys are entry names, values are **JS/TS script paths** or **structured objects** relative to baseDir. When omitted, the framework discovers `background`, `content`, `popup`, `options`, `sidepanel`, `devtools` under [appDir](/config/app-dir) (default `app/`) by directory name.
 
@@ -21,6 +21,27 @@ These names are fixed by the extension spec and framework:
 | `devtools` | Script + HTML | DevTools page |
 
 Other names can be **custom entries** (e.g. `capture`, `offscreen`) as long as the directory has the corresponding script.
+
+## Configuration forms
+
+### Object form
+
+Use an object when you need finer control over the HTML:
+
+```ts
+export default defineConfig({
+  entry: {
+    // Generate the HTML page
+    popup: { src: "popup/index.tsx", html: true },
+
+    // Use a custom HTML template
+    options: { src: "options/index.tsx", html: "options/template.html" },
+
+    // Script only, no page
+    worker: { src: "worker/index.ts", html: false },
+  },
+});
+```
 
 ## Path rules
 

@@ -8,7 +8,7 @@
 import type { RsbuildPlugin, RsbuildPluginAPI } from "@rsbuild/core";
 import { HTML_ENTRY_NAMES } from "@addfox/core";
 import { clearOutdatedHotUpdateFiles } from "./hmr/cleanup";
-import { transformCodeToDisableHmr } from "./hmr/disable";
+import { buildReloadEntryTest, transformCodeToDisableHmr } from "./hmr/disable";
 import { createHmrRspackPlugin, getLastCompiler, getModifiedFilesFromCompiler } from "./hmr/rspack-plugin";
 import {
   getReloadManagerDecision,
@@ -32,7 +32,20 @@ export { RELOAD_ENTRY_NAMES, CONTENT_ENTRY_NAMES, getEntryTag } from "./constant
 export { clearOutdatedHotUpdateFiles } from "./hmr/cleanup";
 export { getLaunchPathFromOptions, buildDefaultPaths, getBrowserPath, isChromiumBrowser } from "./browser/paths";
 export type { LaunchPathOptions } from "./browser/paths";
-export { startWebSocketServer, notifyReload, setFirefoxReloadHandler } from "./server/ws-server";
+export {
+  startWebSocketServer,
+  closeWebSocketServer,
+  notifyReload,
+  setFirefoxReloadHandler,
+  getRuntimeErrors,
+  clearRuntimeErrors,
+  getEventStore,
+  setCurrentBuildId,
+  getCurrentBuildId,
+  getWebSocketPort,
+  isBrowserAttached,
+  sendControlCommand,
+} from "./server/ws-server";
 export type { ExtensionErrorPayload, DebugServerOpts, WsServerMode } from "./server/ws-server";
 export {
   getCompilationFromStats,
@@ -154,9 +167,10 @@ export function hmrPlugin(
       });
 
       api.onBeforeStartDevServer(() => {
-        if (entriesOrPaths.length === 0) return;
+        const entryTest = buildReloadEntryTest(entriesOrPaths);
+        if (!entryTest) return;
         api.transform(
-          { test: /\.(js|jsx|ts|tsx|mjs|cjs)$/, environments: ["web"] },
+          { test: entryTest, environments: ["web"] },
           ({ resourcePath, code }) =>
             transformCodeToDisableHmr(resourcePath, entriesOrPaths, code)
         );

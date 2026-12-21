@@ -16,12 +16,12 @@
     "es": "Inicio"
   },
   "homeHeroLine1": {
-    "en": "Build Better Extensions",
-    "zh": "构建更好的浏览器扩展",
-    "ja": "より良いブラウザ拡張を構築",
-    "ko": "더 나은 브라우저 확장 프로그램 구축",
-    "ru": "Создавайте лучшие браузерные расширения",
-    "es": "Construye mejores extensiones de navegador"
+    "en": "Ship Browser Extensions",
+    "zh": "现代浏览器扩展框架",
+    "ja": "ブラウザ拡張開発を",
+    "ko": "브라우저 확장 개발,",
+    "ru": "Браузерные расширения,",
+    "es": "Extensiones de navegador,"
   },
   "homeHeroLine2Orange": {
     "en": "Faster",
@@ -32,20 +32,20 @@
     "es": "más rápido"
   },
   "homeHeroLine2Purple": {
-    "en": "for Developers and AI",
-    "zh": "为开发者和AI",
-    "ja": "開発者とAIのために",
-    "ko": "개발자와 AI를 위해",
-    "ru": "Для разработчиков и ИИ",
-    "es": "para desarrolladores e IA"
+    "en": "Fast & Agent-Ready",
+    "zh": "极速构建，Agent 友好",
+    "ja": "高速かつ AI ネイティブに",
+    "ko": "빠르고 AI 친화적으로",
+    "ru": "Быстро и готово для ИИ",
+    "es": "Rápido y listo para IA"
   },
   "homeHeroTagline": {
-    "en": "Accelerate your browser extension development. Built on Rsbuild — fast, simple, and free.",
-    "zh": "加速你的浏览器插件开发。基于 Rsbuild，快速，简单，自由。",
-    "ja": "ブラウザ拡張開発を加速。Rsbuild ベースで、高速、シンプル、自由。",
-    "ko": "브라우저 확장 프로그램 개발을 가속화하세요. Rsbuild 기반, 빠르고, 간단하고, 자유롭습니다.",
-    "ru": "Ускорьте разработку ваших браузерных расширений. На базе Rsbuild: быстро, просто, свободно.",
-    "es": "Acelera el desarrollo de tus extensiones de navegador. Basado en Rsbuild, rápido, simple y libre."
+    "en": "Built on Rsbuild. Sub-second builds, minimal config, and native MCP & Skills for coding agents.",
+    "zh": "基于 Rsbuild 打造。秒级启动与构建、极简配置，内置本地 MCP 与官方 Skills。",
+    "ja": "Rsbuild ベース。秒速ビルド、最小限の設定、ローカル MCP と公式 Skills を標準搭載。",
+    "ko": "Rsbuild 기반. 초고속 빌드, 간결한 설정, 로컬 MCP와 공식 Skills를 기본 제공합니다.",
+    "ru": "На базе Rsbuild. Мгновенная сборка, минимум настроек, встроенный MCP и официальные Skills.",
+    "es": "Impulsado por Rsbuild. Compilación instantánea, configuración mínima, MCP local y Skills oficiales."
   },
   "homeHeroGetStarted": {
     "en": "Get Started",
@@ -144,12 +144,12 @@
     "es": "Resumen de funciones"
   },
   "homeFeaturesRow1Title": {
-    "en": "For developers",
-    "zh": "为开发者",
-    "ja": "開発者のために",
-    "ko": "개발자를 위해",
-    "ru": "Для разработчиков",
-    "es": "Para desarrolladores"
+    "en": "Crafted for Developer Experience",
+    "zh": "专为开发体验打造",
+    "ja": "開発体験のために設計",
+    "ko": "개발자 경험을 위해 설계",
+    "ru": "Создано для удобства разработки",
+    "es": "Diseñado para la experiencia de desarrollo"
   },
   "homeFeaturesRow1Subtitle": {
     "en": "Hot reload, multi-browser support, and minimal config to help you ship extensions faster.",
@@ -160,20 +160,20 @@
     "es": "Hot reload, soporte multi-navegador y configuración minimalista para entregar extensiones más rápido."
   },
   "homeFeaturesRow2Title": {
-    "en": "For AI",
-    "zh": "为AI",
-    "ja": "AIのために",
-    "ko": "AI를 위해",
-    "ru": "Для ИИ",
-    "es": "Para IA"
+    "en": "Agent-Ready by Default",
+    "zh": "开箱即用的 AI Agent 支持",
+    "ja": "AI Agent に標準対応",
+    "ko": "기본 탑재된 AI Agent 지원",
+    "ru": "Готово для AI-агентов из коробки",
+    "es": "Listo para agentes IA por defecto"
   },
   "homeFeaturesRow2Subtitle": {
-    "en": "Structured meta, terminal error output, and Skills — so AI can understand and work with your extension.",
-    "zh": "结构化 meta、终端错误输出与 Skills，让 AI 能理解并扩展你的扩展。",
-    "ja": "構造化されたメタ情報、ターミナルエラー出力、Skills により、AI が拡張機能を理解・拡張できるよう設計されています。",
-    "ko": "구조화된 meta, 터미널 오류 출력 및 Skills로 AI가 확장 프로그램을 이해하고 확장할 수 있게 합니다.",
-    "ru": "Структурированный meta, вывод ошибок в терминале и Skills — позволяют ИИ понимать и расширять ваше расширение.",
-    "es": "Meta estructurada, salida de errores en terminal y Skills para que la IA entienda y extienda tu extensión."
+    "en": "Structured metadata, a unified runtime event bus, token-authenticated local MCP + CDP, and version-matched Skills — full context out of the box.",
+    "zh": "结构化元数据、统一运行时事件总线、带本地鉴权的 MCP + CDP 与版本匹配的官方 Skills，让编程 Agent 开箱即可完成闭环开发。",
+    "ja": "構造化メタデータ、統一イベントバス、トークン認証付きローカル MCP + CDP、バージョン一致の公式 Skills を標準搭載。",
+    "ko": "구조화된 메타데이터, 통합 런타임 이벤트 버스, 토큰 인증 로컬 MCP + CDP, 버전 맞춤 공식 Skills를 기본 제공합니다.",
+    "ru": "Структурированные метаданные, единая шина событий, локальный MCP + CDP с токеном и Skills вашей версии — полный контекст из коробки.",
+    "es": "Metadatos estructurados, bus unificado de eventos, MCP + CDP local con token y Skills acordes a tu versión, listos para usar."
   },
   "homeFeature1Title": {
     "en": "Same experience in dev and production",
@@ -264,44 +264,44 @@
     "es": "Soporte para content-ui"
   },
   "homeFeature6Details": {
-    "en": "Built-in createContentUI method for easy integration of Iframe, ShadowDom, and native content.",
-    "zh": "提供了内置的 createContentUI 方法，可轻松集成 Iframe、ShadowDom 和原生内容。",
-    "ja": "組み込みの createContentUI メソッドにより、Iframe、ShadowDom、ネイティブコンテンツを簡単に統合できます。",
-    "ko": "Iframe, ShadowDom 및 네이티브 콘텐츠를 쉽게 통합할 수 있는 내장 createContentUI 메서드를 제공합니다.",
-    "ru": "Предоставляет встроенный метод createContentUI для легкой интеграции Iframe, ShadowDom и нативного контента.",
-    "es": "Proporciona el método integrado createContentUI para integrar fácilmente Iframe, ShadowDom y contenido nativo."
+    "en": "Built-in defineContentUI, defineShadowContentUI, and defineIframeContentUI helpers in @addfox/utils for style-isolated content scripts.",
+    "zh": "内置 @addfox/utils 的 defineContentUI、defineShadowContentUI 与 defineIframeContentUI，轻松实现样式隔离的网页内 UI。",
+    "ja": "@addfox/utils の defineContentUI・defineShadowContentUI・defineIframeContentUI で、スタイルを分離したコンテンツ UI を簡単に実装。",
+    "ko": "@addfox/utils의 defineContentUI, defineShadowContentUI, defineIframeContentUI로 스타일이 격리된 content UI를 쉽게 구현합니다.",
+    "ru": "Встроенные defineContentUI, defineShadowContentUI и defineIframeContentUI из @addfox/utils для изолированного UI на странице.",
+    "es": "defineContentUI, defineShadowContentUI y defineIframeContentUI en @addfox/utils para integrar UI aislada en la página."
   },
   "homeFeature7Title": {
-    "en": "AI-friendly error monitor",
-    "zh": "AI 友好的错误监控",
-    "ja": "AI フレンドリーなエラー監視",
-    "ko": "AI 친화적인 오류 모니터링",
-    "ru": "ИИ-дружелюбный мониторинг ошибок",
-    "es": "Monitoreo de errores amigable con IA"
+    "en": "Terminal Error Streaming",
+    "zh": "终端运行时错误捕获",
+    "ja": "ターミナルエラー監視",
+    "ko": "터미널 런타임 오류 캡처",
+    "ru": "Поток ошибок в терминал",
+    "es": "Errores en tiempo real en terminal"
   },
   "homeFeature7Details": {
-    "en": "Enable terminal error output with --debug. Capture all extension errors without browser DevTools, so you can Ask AI directly in any editor.",
-    "zh": "使用 --debug 时启用终端错误输出。无需在浏览器操作即可掌握插件所有报错信息，方便你在任何 Editor 中直接 Ask AI。",
-    "ja": "--debug でターミナルエラー出力を有効化。ブラウザ操作なしでプラグインの全エラー情報を把握でき、任意の Editor で直接 Ask AI が可能です。",
-    "ko": "--debug 사용 시 터미널 오류 출력을 활성화합니다. 브라우저 조작 없이 모든 오류 정보를 파악하여 Editor에서 바로 Ask AI할 수 있습니다.",
-    "ru": "Включите вывод ошибок в терминале с помощью --debug. Получайте все сообщения об ошибках плагина без действий в браузере, удобно для прямого обращения к ИИ в любом Editor.",
-    "es": "Habilita la salida de errores en terminal con --debug. Sin necesidad de operar en el navegador, domina todos los errores del plugin, facilitando el uso de Ask AI en cualquier Editor."
+    "en": "Every dev session records console, errors, and failed network requests across contexts to .addfox/logs.ndjson (addfox logs --json). --debug also writes AI-ready blocks and .addfox/error.md.",
+    "zh": "dev 模式默认将跨上下文的 console、异常与失败网络请求写入 .addfox/logs.ndjson（可用 addfox logs --json 查询）；--debug 额外输出 AI 错误块并写入 .addfox/error.md。",
+    "ja": "dev 実行時に console・例外・ネットワーク失敗を .addfox/logs.ndjson に記録（addfox logs --json で参照）。--debug で AI 向けエラーブロックと .addfox/error.md も出力。",
+    "ko": "dev 모드에서 콘솔, 예외, 네트워크 실패를 .addfox/logs.ndjson에 기록합니다(addfox logs --json). --debug는 AI 오류 블록과 .addfox/error.md도 생성합니다.",
+    "ru": "В dev-режиме события console, ошибки и сбои сети пишутся в .addfox/logs.ndjson (addfox logs --json). Флаг --debug добавляет ИИ-блоки и .addfox/error.md.",
+    "es": "En dev, consola, excepciones y fallos de red se guardan en .addfox/logs.ndjson (addfox logs --json). --debug añade bloques para IA y .addfox/error.md."
   },
   "homeFeatureAiMetadataTitle": {
-    "en": "llms.txt and markdown metadata support",
-    "zh": "llms.txt 和 markdown 元信息支持",
-    "ja": "llms.txt と markdown メタ情報のサポート",
-    "ko": "llms.txt 및 마크다운 메타정보 지원",
-    "ru": "Поддержка llms.txt и markdown метаданных",
-    "es": "Soporte para llms.txt y metadatos markdown"
+    "en": "Machine-Readable Context",
+    "zh": "机器可读的项目上下文",
+    "ja": "機械可読なプロジェクトコンテキスト",
+    "ko": "기계 판독 가능한 프로젝트 컨텍스트",
+    "ru": "Машиночитаемый контекст",
+    "es": "Contexto legible por máquinas"
   },
   "homeFeatureAiMetadataDetails": {
-    "en": "Provides clear extension info, error details, and prompts to help AI agents develop.",
-    "zh": "提供明确的插件信息、错误信息和 prompts，帮助 AI agent 开发。",
-    "ja": "明確なプラグイン情報、エラー情報、prompts を提供し、AI agent の開発を支援します。",
-    "ko": "AI agent 개발을 돕기 위해 명확한 플러그인 정보, 오류 정보 및 prompts를 제공합니다.",
-    "ru": "Предоставляет четкую информацию о плагине, сообщения об ошибках и prompts для помощи в разработке AI agent.",
-    "es": "Proporciona información clara del plugin, errores y prompts para ayudar al desarrollo con AI agent."
+    "en": "Auto-generates llms.txt and meta.md with manifest, permissions, and entry-to-output trees so agents never guess your project layout.",
+    "zh": "自动生成 llms.txt 与 meta.md，完整记录 manifest、权限与入口产物树，让 AI 精准掌握项目结构。",
+    "ja": "manifest・権限・エントリ出力ツリーを含む llms.txt と meta.md を自動生成し、Agent が構成を正確に把握できます。",
+    "ko": "manifest, 권한 및 엔트리 출력 트리가 포함된 llms.txt와 meta.md를 자동 생성해 Agent가 프로젝트 구조를 정확히 파악합니다.",
+    "ru": "Автоматически генерирует llms.txt и meta.md с манифестом, правами и деревом сборок, чтобы агенты точно знали структуру проекта.",
+    "es": "Genera automáticamente llms.txt y meta.md con el manifest, permisos y árbol de salidas para que los agentes conozcan tu proyecto."
   },
   "homeFeatureBundleAnalysisTitle": {
     "en": "Rstack Ecosystem",
@@ -368,36 +368,116 @@
     "es": "Salida de meta estructurada, fácil de consumir por IA y herramientas."
   },
   "homeFeatureSkillsTitle": {
-    "en": "Skills support",
-    "zh": "Skills 支持",
-    "ja": "Skills サポート",
-    "ko": "Skills 지원",
-    "ru": "Поддержка Skills",
-    "es": "Soporte de Skills"
+    "en": "Official Agent Skills & MCP",
+    "zh": "官方 Agent Skills 与 MCP",
+    "ja": "公式 Agent Skills & MCP",
+    "ko": "공식 Agent Skills & MCP",
+    "ru": "Официальные Skills и MCP",
+    "es": "Skills oficiales y MCP"
   },
   "homeFeatureSkillsDetails": {
-    "en": "Extensible Skills to support Agents and automation.",
-    "zh": "可扩展的 Skills，支持 Agent 与自动化。",
-    "ja": "拡張可能な Skills で、Agent と自動化に対応します。",
-    "ko": "확장 가능한 Skills로 Agent 및 자동화를 지원합니다.",
-    "ru": "Расширяемые Skills с поддержкой Agent и автоматизации.",
-    "es": "Skills extensibles, con soporte para Agent y automatización."
+    "en": "Curated skills for MV3/MV2, debugging, testing, store publishing, and migration — install with npx skills add addfox/skills, and start the local MCP server with --mcp.",
+    "zh": "覆盖 MV3/MV2、调试、测试、上架与迁移的官方 Skills；通过 npx skills add addfox/skills 一键安装，配合 --mcp 启动本地 MCP 服务。",
+    "ja": "MV3/MV2・デバッグ・テスト・公開・移行の公式 Skills。npx skills add addfox/skills でインストールし、--mcp でローカル MCP を起動します。",
+    "ko": "MV3/MV2, 디버깅, 테스트, 스토어 배포, 마이그레이션 공식 Skills. npx skills add addfox/skills로 설치하고 --mcp로 MCP를 시작합니다.",
+    "ru": "Официальные Skills для MV3/MV2, отладки, тестов, публикации и миграции. Устанавливайте через npx skills add addfox/skills и запускайте MCP с --mcp.",
+    "es": "Skills oficiales para MV3/MV2, depuración, pruebas, publicación y migración. Instálalas con npx skills add addfox/skills y arranca MCP con --mcp."
+  },
+  "homeFeatureMcpTitle": {
+    "en": "Local MCP Server (--mcp)",
+    "zh": "本地 MCP 服务（--mcp）",
+    "ja": "ローカル MCP サーバー（--mcp）",
+    "ko": "로컬 MCP 서버 (--mcp)",
+    "ru": "Локальный MCP-сервер (--mcp)",
+    "es": "Servidor MCP local (--mcp)"
+  },
+  "homeFeatureMcpDetails": {
+    "en": "Five token-authenticated loopback tools — get_session, query_events, inspect_extension, control_extension (ACK reload), and query_extension_docs — plus CDP for real browser gestures.",
+    "zh": "五个带本地令牌鉴权的 MCP 工具（get_session、query_events、inspect_extension、control_extension、query_extension_docs），并可结合 CDP 完成真实浏览器交互闭环。",
+    "ja": "トークン認証付きの 5 つの MCP ツール（get_session・query_events・inspect_extension・control_extension・query_extension_docs）と CDP 連携で検証を自動化。",
+    "ko": "토큰 인증 기반 5개 MCP 도구(get_session, query_events, inspect_extension, control_extension, query_extension_docs)와 CDP 연동으로 브라우저 검증까지 자동화합니다.",
+    "ru": "Пять MCP-инструментов с токен-аутентификацией (get_session, query_events, inspect_extension, control_extension, query_extension_docs) и CDP для проверки в браузере.",
+    "es": "Cinco herramientas MCP con token local (get_session, query_events, inspect_extension, control_extension, query_extension_docs) y CDP para probar en el navegador."
+  },
+  "homeFeaturesRow3Title": {
+    "en": "Thoughtful Developer Ergonomics",
+    "zh": "顺手的开发细节",
+    "ja": "快適な開発者体験の細部",
+    "ko": "세심한 개발자 경험",
+    "ru": "Продуманная эргономика разработки",
+    "es": "Detalles pensados para desarrolladores"
+  },
+  "homeFeaturesRow3Subtitle": {
+    "en": "Sensible conventions, persistent caching, and a single config file that stay out of your way.",
+    "zh": "合理的目录约定、默认开启的持久化缓存与统一配置文件，把精力留给扩展本身。",
+    "ja": "自然な規約、永続キャッシュ、単一の設定ファイルで余計な手間を省きます。",
+    "ko": "합리적인 컨벤션, 영구 캐시, 단일 설정 파일로 불필요한 설정 부담을 줄였습니다.",
+    "ru": "Разумные соглашения, персистентный кэш и единый конфиг — ничего лишнего.",
+    "es": "Convenciones sensatas, caché persistente y un único archivo de configuración sin fricción."
+  },
+  "homeFeatureEntryAutoTitle": {
+    "en": "Zero-Boilerplate Entries",
+    "zh": "约定式入口自动发现",
+    "ja": "規約ベースの自動エントリ検出",
+    "ko": "규약 기반 엔트리 자동 탐색",
+    "ru": "Автообнаружение точек входа",
+    "es": "Entradas sin configuración"
+  },
+  "homeFeatureEntryAutoDetails": {
+    "en": "Place files in app/popup, app/background, or app/content — Addfox wires entries, HTML templates, and MV3 manifest outputs automatically.",
+    "zh": "按目录放置 app/popup、app/background 或 app/content，自动完成入口注册、HTML 模板关联与 MV3 manifest 路径映射。",
+    "ja": "app/popup・app/background・app/content にファイルを置くだけで、エントリ・HTML・manifest を自動配線します。",
+    "ko": "app/popup, app/background, app/content에 파일을 두면 엔트리·HTML·MV3 manifest 경로가 자동으로 연결됩니다.",
+    "ru": "Поместите файлы в app/popup, app/background или app/content — Addfox сам настроит точки входа, HTML и manifest.",
+    "es": "Coloca archivos en app/popup, app/background o app/content y Addfox conecta entradas, HTML y manifest automáticamente."
+  },
+  "homeFeatureCacheProfileTitle": {
+    "en": "Persistent Cache & Dev Profiles",
+    "zh": "持久化缓存与隔离 Profile",
+    "ja": "永続キャッシュと独立プロファイル",
+    "ko": "영구 빌드 캐시 및 격리 프로필",
+    "ru": "Кэш сборки и профили браузера",
+    "es": "Caché persistente y perfiles dev"
+  },
+  "homeFeatureCacheProfileDetails": {
+    "en": "Rspack 2.3 newCache speeds up restarts by default; dev launches start clean or keep login state per browser with keepBrowserProfile.",
+    "zh": "默认启用 Rspack 2.3 newCache 加速二次构建；开发启动默认干净 profile，也可按浏览器开启 keepBrowserProfile 保留登录态。",
+    "ja": "Rspack 2.3 newCache で再ビルドを高速化。起動時はクリーンなプロファイルを使用し、keepBrowserProfile でログイン保持も可能。",
+    "ko": "Rspack 2.3 newCache로 재빌드를 가속하며, 기본 클린 프로필 또는 keepBrowserProfile로 로그인 상태를 유지할 수 있습니다.",
+    "ru": "Rspack 2.3 newCache ускоряет повторные сборки; чистый профиль по умолчанию или сохранение сессии через keepBrowserProfile.",
+    "es": "Rspack 2.3 newCache acelera reinicios; cada sesión arranca limpia o conserva logins por navegador con keepBrowserProfile."
+  },
+  "homeFeatureSingleConfigTitle": {
+    "en": "All-in-One Config",
+    "zh": "一份配置统一管理",
+    "ja": "単一設定ファイルで完結",
+    "ko": "하나의 설정 파일로 통합 관리",
+    "ru": "Единый файл конфигурации",
+    "es": "Todo en un solo archivo"
+  },
+  "homeFeatureSingleConfigDetails": {
+    "en": "Manage manifest, framework plugins, browser options, buildCache, and Rstest (addfox test) inside a single addfox.config.ts.",
+    "zh": "在一份 addfox.config.ts 内统一配置 manifest、框架插件、浏览器路径、缓存与 Rstest 测试（addfox test），告别碎片化配置。",
+    "ja": "manifest・プラグイン・ブラウザ設定・buildCache・Rstest（addfox test）を 1 つの addfox.config.ts に集約。",
+    "ko": "manifest, 플러그인, 브라우저 설정, buildCache, Rstest(addfox test)를 하나의 addfox.config.ts에서 관리합니다.",
+    "ru": "Управляйте manifest, плагинами, браузерами, кэшем и Rstest (addfox test) в одном addfox.config.ts.",
+    "es": "Gestiona manifest, plugins, navegadores, buildCache y Rstest (addfox test) desde un único addfox.config.ts."
   },
   "reallyFastTitle": {
-    "en": "Ultimate Experience",
-    "zh": "极致的体验",
-    "ja": "究極の体験",
-    "ko": "궁극적인 경험",
-    "ru": "Максимальный опыт",
-    "es": "Experiencia suprema"
+    "en": "Built for Speed",
+    "zh": "极致性能",
+    "ja": "圧倒的なスピード",
+    "ko": "압도적인 속도",
+    "ru": "Создано для скорости",
+    "es": "Hecho para la velocidad"
   },
   "reallyFastSubtitle": {
-    "en": "Start your business, instant startup and optimized builds",
-    "zh": "开始你的业务，即时启动和优化构建",
-    "ja": "ビジネスを開始し、即座の起動と最適化されたビルド",
-    "ko": "비즈니스를 시작하고, 즉각적인 시작과 최적화된 빌드",
-    "ru": "Начните свой бизнес, мгновенный запуск и оптимизированная сборка",
-    "es": "Comience su negocio, inicio instantáneo y builds optimizados"
+    "en": "Instant dev startup, lean production bundles.",
+    "zh": "秒级开发启动，轻量生产构建。",
+    "ja": "瞬時の開発起動と軽量な本番ビルド。",
+    "ko": "즉각적인 개발 시작과 가벼운 프로덕션 빌드.",
+    "ru": "Мгновенный старт разработки и компактные сборки.",
+    "es": "Inicio de desarrollo instantáneo y bundles ligeros."
   },
   "reallyFastDevTitle": {
     "en": "Dev Server Startup",
@@ -416,12 +496,12 @@
     "es": "Tiempo de construcción"
   },
   "reallyFastDevDesc": {
-    "en": "Minimum time to start dev server (lower is better)",
-    "zh": "启动开发服务器的最短时间（越短越好）",
-    "ja": "開発サーバー起動の最小時間（短い方が良い）",
-    "ko": "개발 서버 시작 최소 시간 (짧을수록 좋음)",
-    "ru": "Минимальное время запуска dev-сервера (меньше - лучше)",
-    "es": "Tiempo mínimo para iniciar el servidor de desarrollo (menor es mejor)"
+    "en": "Average dev startup time across 8 runs (lower is better)",
+    "zh": "8 轮实测平均开发启动耗时（越短越好）",
+    "ja": "8 回計測の平均開発起動時間（短いほど良い）",
+    "ko": "8회 측정 평균 개발 시작 시간 (짧을수록 좋음)",
+    "ru": "Среднее время запуска dev за 8 прогонов (меньше — лучше)",
+    "es": "Tiempo promedio de inicio en dev en 8 ejecuciones (menor es mejor)"
   },
   "reallyFastSizeTitle": {
     "en": "Build Output Size",
@@ -440,20 +520,20 @@
     "es": "Tamaño de salida del build de producción (menor es mejor)"
   },
   "reallyFastBuildDesc": {
-    "en": "Minimum time to build extension (lower is better)",
-    "zh": "构建扩展的最短时间（越短越好）",
-    "ja": "拡張機能ビルドの最小時間（短い方が良い）",
-    "ko": "확장 프로그램 빌드 최소 시간 (짧을수록 좋음)",
-    "ru": "Минимальное время сборки расширения (меньше - лучше)",
-    "es": "Tiempo mínimo para construir la extensión (menor es mejor)"
+    "en": "Average production build time across 8 runs (lower is better)",
+    "zh": "8 轮实测平均生产构建耗时（越短越好）",
+    "ja": "8 回計測の平均本番ビルド時間（短いほど良い）",
+    "ko": "8회 측정 평균 프로덕션 빌드 시간 (짧을수록 좋음)",
+    "ru": "Среднее время сборки за 8 прогонов (меньше — лучше)",
+    "es": "Tiempo promedio de compilación en 8 ejecuciones (menor es mejor)"
   },
   "reallyFastFootnote": {
-    "en": "Benchmarked on identical projects. Results may vary based on project complexity.",
-    "zh": "在相同项目上进行的基准测试。结果可能因项目复杂度而异。",
-    "ja": "同一プロジェクトでのベンチマーク結果。プロジェクトの複雑さにより結果は異なる場合があります。",
-    "ko": "동일한 프로젝트에서 벤치마크됨. 프로젝트 복잡도에 따라 결과가 다를 수 있습니다.",
-    "ru": "Тестирование проводилось на идентичных проектах. Результаты могут отличаться в зависимости от сложности проекта.",
-    "es": "Evaluado en proyectos idénticos. Los resultados pueden variar según la complejidad del proyecto."
+    "en": "8-run average on identical extensions · AMD Ryzen 9 7940HS (16 threads), 64 GB RAM, Windows 11, Node v24.16.0.",
+    "zh": "相同扩展项目 8 轮均值 · AMD Ryzen 9 7940HS（16 线程）、64 GB 内存、Windows 11、Node v24.16.0。",
+    "ja": "同一拡張機能での 8 回平均 · AMD Ryzen 9 7940HS (16 スレッド)、64 GB RAM、Windows 11、Node v24.16.0。",
+    "ko": "동일 확장 프로그램 8회 평균 · AMD Ryzen 9 7940HS(16스레드), 64GB RAM, Windows 11, Node v24.16.0.",
+    "ru": "Среднее за 8 запусков на идентичных расширениях · AMD Ryzen 9 7940HS (16 потоков), 64 ГБ ОЗУ, Windows 11, Node v24.16.0.",
+    "es": "Promedio de 8 ejecuciones en extensiones idénticas · AMD Ryzen 9 7940HS (16 hilos), 64 GB RAM, Windows 11, Node v24.16.0."
   },
   "homeFooterFriendlyLinks": {
     "en": "Friendly links",
@@ -680,12 +760,12 @@
     "es": "Editar esta página"
   },
   "creatorSaysTitle": {
-    "en": "What Creator Says",
-    "zh": "听听作者怎么说",
-    "ja": "作者より",
-    "ko": "제작자의 말",
-    "ru": "Слова автора",
-    "es": "Palabras del creador"
+    "en": "Why I Built Addfox",
+    "zh": "为什么创造 Addfox",
+    "ja": "Addfox を作った理由",
+    "ko": "Addfox를 만든 이유",
+    "ru": "Почему я создал Addfox",
+    "es": "Por qué creé Addfox"
   },
   "creatorSaysContent": {
     "en": "I'm Gomi, the creator of Video Roll, a browser extension featured on both Chrome Web Store and Edge with over 35K users. Despite its success, I still felt unsatisfied with the extension development experience. After trying Parcel, Vite, and other tools, I decided to tackle the pain points myself. Even with excellent solutions like WXT and Plasmo available, I didn't want to reinvent the wheel. The speed of Rsbuild and the AI-friendly development paradigm fascinated me, so I created Addfox.",
@@ -774,5 +854,141 @@
     "ko": "WXT, Plasmo, Extension.js는 모두 우수한 프레임워크로, 브라우저 확장 프로그램 개발 생태계를 크게 발전시켰습니다. WXT는 Vite의 강력한 성능과 세심하게 설계된 플러그인 시스템을 가져왔습니다. Plasmo는 완벽한 클라우드 서비스 통합과 뛰어난 개발 경험을 제공합니다. Extension.js는 간결하고 사용하기 쉬운 것으로 유명합니다. Addfox는 다른 길을 선택했습니다: Rsbuild를 기반으로 극한의 빌드 속도를 얻습니다. AI 보조 개발을 위해 설계되어 구조화된 메타데이터와 터미널 오류 출력을 제공합니다. 최소한의 규칙을 통해 최대한의 유연성을 제공합니다—원하는 방식으로 코드를 구성하면서도 즉시 사용 가능한 핫 업데이트와 다중 브라우저 지원을 누릴 수 있습니다.",
     "ru": "WXT, Plasmo и Extension.js — отличные фреймворки, значительно продвинувшие экосистему разработки браузерных расширений. WXT принес мощь Vite и продуманную систему плагинов; Plasmo предоставил полную интеграцию облачных сервисов и отличный опыт разработки; Extension.js известен своей простотой и удобством. Addfox выбрал другой путь: построен на Rsbuild для максимальной скорости сборки; специально разработан для ИИ-ассистированной разработки с структурированными метаданными и выводом ошибок в терминал; дает максимальную гибкость через минимальные соглашения — вы можете организовывать код по своему усмотрению, наслаждаясь готовой горячей перезагрузкой и поддержкой нескольких браузеров.",
     "es": "WXT, Plasmo y Extension.js son frameworks excelentes que han impulsado enormemente el ecosistema de desarrollo de extensiones de navegador. WXT aporta el rendimiento de Vite y un sistema de plugins bien diseñado; Plasmo ofrece integración completa con servicios en la nube y excelente experiencia de desarrollo; Extension.js es conocido por su simplicidad. Addfox elige un camino diferente: construir sobre Rsbuild para velocidad extrema; diseñado específicamente para desarrollo asistido por IA, proporcionando metadatos estructurados y salida de errores en terminal; máxima flexibilidad con mínimas convenciones—puedes organizar tu código como prefieras mientras disfrutas de hot reload y soporte multi-navegador listo para usar."
+  },
+  "homeAgentPromptTitle": {
+    "en": "Build an extension with your AI agent",
+    "zh": "让 AI Agent 帮你开发扩展",
+    "ja": "AI エージェントと拡張機能を作成",
+    "ko": "AI 에이전트와 확장 프로그램 만들기",
+    "ru": "Создайте расширение с ИИ-агентом",
+    "es": "Crea una extensión con tu agente de IA"
+  },
+  "homeAgentPromptSubtitle": {
+    "en": "Edit the example, choose your stack and paste the prompt into your coding agent. It will build the extension and check it in a browser.",
+    "zh": "把示例改成你的需求，选好技术栈，再将提示词复制给编程 Agent，让它实现功能并在浏览器中验证。",
+    "ja": "例を編集して技術構成を選び、プロンプトをコーディングエージェントに貼り付けると、拡張機能を実装してブラウザで検証します。",
+    "ko": "예시를 수정하고 기술 스택을 선택한 뒤 코딩 에이전트에 프롬프트를 붙여넣으세요. 에이전트가 기능을 구현하고 브라우저에서 검증합니다.",
+    "ru": "Измените пример, выберите технологии и передайте промпт агенту. Он реализует расширение и проверит его в браузере.",
+    "es": "Edita el ejemplo, elige las tecnologías y pega el prompt en tu agente de programación para que implemente la extensión y la pruebe en el navegador."
+  },
+  "homeAgentPromptFeature": {
+    "en": "What should your extension do?",
+    "zh": "你想做一个什么样的浏览器扩展？",
+    "ja": "どんな拡張機能を作りたいですか？",
+    "ko": "어떤 확장 프로그램을 만들고 싶나요?",
+    "ru": "Что должно делать расширение?",
+    "es": "¿Qué debe hacer tu extensión?"
+  },
+  "homeAgentPromptReset": {
+    "en": "Restore example",
+    "zh": "恢复示例",
+    "ja": "例に戻す",
+    "ko": "예시 복원",
+    "ru": "Вернуть пример",
+    "es": "Restaurar ejemplo"
+  },
+  "homeAgentPromptExample": {
+    "en": "Build a reading list. In the popup, save the current tab’s title and URL in one click. Avoid duplicates, let me remove items and keep the list when I reopen the popup.",
+    "zh": "做一个稍后阅读扩展。在弹窗中一键保存当前标签页的标题和网址，同一网址不重复收藏。支持删除，关闭再打开弹窗后仍能看到已保存的内容。",
+    "ja": "後で読むリストを作る。ポップアップからワンクリックで現在のタブのタイトルと URL を保存する。同じ URL は重複させず、削除もでき、開き直してもリストを保持する。",
+    "ko": "나중에 읽을 목록을 만들어 주세요. 팝업에서 클릭 한 번으로 현재 탭의 제목과 URL을 저장하고 중복 URL은 제외하세요. 항목 삭제가 가능하고 팝업을 다시 열어도 목록이 유지되어야 합니다.",
+    "ru": "Создай список для чтения. В один клик во всплывающем окне сохраняй заголовок и URL текущей вкладки без повторов. Позволь удалять записи и сохраняй список при повторном открытии окна.",
+    "es": "Crea una lista de lectura. Desde el panel emergente, guarda el título y la URL de la pestaña actual con un clic y sin duplicados. Permite eliminar entradas y conserva la lista al volver a abrir el panel."
+  },
+  "homeAgentPromptHint": {
+    "en": "Describe the trigger, the action and the expected result.",
+    "zh": "写下使用场景、用户操作和期望结果。",
+    "ja": "利用場面、操作、期待する結果を入力してください。",
+    "ko": "사용 상황, 동작, 기대하는 결과를 적어 주세요.",
+    "ru": "Опишите сценарий, действие и ожидаемый результат.",
+    "es": "Describe la situación, la acción y el resultado esperado."
+  },
+  "homeAgentPromptEmpty": {
+    "en": "Ask me what to build before creating the project.",
+    "zh": "先问我扩展需要实现什么功能，确认后再创建项目。",
+    "ja": "作成前に必要な機能を私に確認してください。",
+    "ko": "프로젝트를 만들기 전에 원하는 기능을 물어보세요.",
+    "ru": "До создания проекта уточни у меня, какие функции нужны.",
+    "es": "Pregúntame qué debe hacer la extensión antes de crear el proyecto."
+  },
+  "homeAgentPromptInvalid": {
+    "en": "Start with a letter or digit. Use only letters A–Z, digits, hyphens and underscores.",
+    "zh": "项目名请以英文字母或数字开头，只使用英文字母、数字、短横线和下划线。",
+    "ja": "先頭は半角英数字にし、半角英数字と -、_ のみを使ってください。",
+    "ko": "영문 또는 숫자로 시작하고 영문, 숫자, -, _만 사용하세요.",
+    "ru": "Начните с латинской буквы или цифры. Допустимы латинские буквы, цифры, - и _.",
+    "es": "Empieza por una letra o un número. Usa solo letras A–Z, números, guiones y guiones bajos."
+  },
+  "homeAgentPromptManual": {
+    "en": "Select the preview and copy it manually.",
+    "zh": "请选中下方提示词手动复制。",
+    "ja": "プレビューを選択して手動でコピーしてください。",
+    "ko": "미리보기를 선택해 직접 복사해 주세요.",
+    "ru": "Выделите текст ниже и скопируйте вручную.",
+    "es": "Selecciona el texto y cópialo manualmente."
+  },
+  "homeAgentPromptText": {
+    "en": "Build and test a working Addfox browser extension for this goal.\n\n{feature}\n\n1. If {name} is new, run {create} and {install}, then work inside {name}. Never overwrite an existing project. The scaffold already generates AGENTS.md, .mcp.json, and official Skills.\n2. Read AGENTS.md and follow the installed addfox-best-practices skill. Start {dev} in the background and connect via .mcp.json (or mcpUrl in .addfox/session.json). If the MCP port changed, run {mcpInit} and reload the MCP connection. Keep sessionToken private.\n3. Implement the complete flow with minimal permissions, verify it in the browser using the Addfox MCP loop, add tests, and run {test} and {build}. Fix any errors and retest (if MCP is unavailable, use {logs}). Report how to try it, what passed, and what remains unverified.",
+    "zh": "请用 Addfox 实现并实测一个浏览器扩展。我的需求是\n\n{feature}\n\n1. 若 {name} 目录不存在，运行 {create} 和 {install}，后续都在 {name} 中操作。不要覆盖已有项目。脚手架已自动生成 AGENTS.md、.mcp.json 和官方 Skills。\n2. 阅读 AGENTS.md 并遵循已安装的 addfox-best-practices Skill。在后台启动 {dev}，通过 .mcp.json（或 .addfox/session.json 中的 mcpUrl）连接 MCP；若端口变化，运行 {mcpInit} 后重连。不要输出 sessionToken。\n3. 以最少权限实现完整功能，用 Addfox MCP 闭环在浏览器中验证，补充测试并运行 {test} 和 {build}。发现问题就修复并复测（MCP 不可用时改用 {logs}）。最后说明如何试用、哪些检查已通过、哪些尚未验证。",
+    "ja": "次の要件を満たすブラウザ拡張機能を Addfox で実装し、実際にテストしてください。\n\n{feature}\n\n1. {name} がなければ {create} と {install} を実行し、以降は {name} で作業してください。既存プロジェクトは上書きしないでください。AGENTS.md、.mcp.json、公式 Skills は雛形が自動生成します。\n2. AGENTS.md を読み、インストール済みの addfox-best-practices Skill に従ってください。{dev} をバックグラウンドで起動し、.mcp.json（または .addfox/session.json の mcpUrl）で MCP に接続します。ポートが変わった場合は {mcpInit} を実行して再接続してください。sessionToken は公開しないでください。\n3. 最小限の権限で機能を実装し、Addfox MCP のループでブラウザ検証し、テストを追加して {test} と {build} を実行してください。問題があれば修正して再テストします（MCP が使えない場合は {logs} を使用）。試し方、確認結果、未検証の項目を報告してください。",
+    "ko": "다음 요구사항에 맞는 브라우저 확장 프로그램을 Addfox로 구현하고 직접 테스트하세요.\n\n{feature}\n\n1. {name} 디렉터리가 없으면 {create}와 {install}을 실행한 뒤 {name}에서 작업하세요. 기존 프로젝트를 덮어쓰지 마세요. AGENTS.md, .mcp.json, 공식 Skills는 스캐폴드가 자동으로 생성합니다.\n2. AGENTS.md를 읽고 설치된 addfox-best-practices Skill을 따르세요. {dev}를 백그라운드에서 시작하고 .mcp.json(또는 .addfox/session.json의 mcpUrl)으로 MCP에 연결하세요. 포트가 바뀌면 {mcpInit}을 실행한 뒤 다시 연결하세요. sessionToken은 공개하지 마세요.\n3. 최소 권한으로 기능을 구현하고 Addfox MCP 루프로 브라우저에서 검증하세요. 테스트를 추가하고 {test}와 {build}를 실행하세요. 문제가 있으면 수정 후 다시 테스트하세요(MCP를 사용할 수 없다면 {logs} 사용). 사용법, 통과한 검사, 검증하지 못한 항목을 보고하세요.",
+    "ru": "Реализуй и проверь в браузере расширение на Addfox по этому запросу.\n\n{feature}\n\n1. Если каталога {name} нет, выполни {create} и {install}, затем работай в {name}. Не перезаписывай существующий проект. Шаблон уже создаёт AGENTS.md, .mcp.json и официальные Skills.\n2. Прочитай AGENTS.md и следуй установленному Skill addfox-best-practices. Запусти {dev} в фоне и подключись к MCP через .mcp.json (или mcpUrl из .addfox/session.json). Если порт изменился, выполни {mcpInit} и переподключись. Не раскрывай sessionToken.\n3. Реализуй полный сценарий с минимумом разрешений, проверь его в браузере через цикл Addfox MCP, добавь тесты и выполни {test} и {build}. Исправляй ошибки и повторяй проверку (если MCP недоступен, используй {logs}). Опиши способ проверки, результаты и что осталось непроверенным.",
+    "es": "Implementa y prueba en el navegador una extensión con Addfox que cumpla este objetivo.\n\n{feature}\n\n1. Si no existe {name}, ejecuta {create} e {install} y trabaja dentro de {name}. No sobrescribas proyectos existentes. El scaffold ya genera AGENTS.md, .mcp.json y las Skills oficiales.\n2. Lee AGENTS.md y sigue la Skill addfox-best-practices instalada. Inicia {dev} en segundo plano y conéctate a MCP mediante .mcp.json (o mcpUrl en .addfox/session.json). Si cambió el puerto, ejecuta {mcpInit} y vuelve a conectar. No reveles sessionToken.\n3. Implementa el flujo completo con los permisos mínimos, verifícalo en el navegador con el ciclo de Addfox MCP, añade pruebas y ejecuta {test} y {build}. Corrige los fallos y repite la prueba (si MCP no está disponible, usa {logs}). Explica cómo probar la extensión, qué verificaste y qué quedó pendiente."
+  },
+  "homeAgentPromptCopy": {
+    "en": "Copy Prompt",
+    "zh": "一键复制 Prompt",
+    "ja": "プロンプトをコピー",
+    "ko": "프롬프트 복사",
+    "ru": "Копировать промпт",
+    "es": "Copiar prompt"
+  },
+  "homeAgentPromptCopied": {
+    "en": "Copied",
+    "zh": "已复制",
+    "ja": "コピーしました",
+    "ko": "복사됨",
+    "ru": "Скопировано",
+    "es": "Copiado"
+  },
+  "homeAgentPromptFramework": {
+    "en": "Framework",
+    "zh": "框架",
+    "ja": "フレームワーク",
+    "ko": "프레임워크",
+    "ru": "Фреймворк",
+    "es": "Framework"
+  },
+  "homeAgentPromptLanguage": {
+    "en": "Language",
+    "zh": "语言",
+    "ja": "言語",
+    "ko": "언어",
+    "ru": "Язык",
+    "es": "Lenguaje"
+  },
+  "homeAgentPromptName": {
+    "en": "Name",
+    "zh": "名称",
+    "ja": "名前",
+    "ko": "이름",
+    "ru": "Имя",
+    "es": "Nombre"
+  },
+  "homeAgentPromptRunner": {
+    "en": "Runner",
+    "zh": "工具",
+    "ja": "実行",
+    "ko": "실행",
+    "ru": "Инструмент",
+    "es": "Ejecutor"
+  },
+  "homeAgentPromptStyle": {
+    "en": "Style",
+    "zh": "样式",
+    "ja": "スタイル",
+    "ko": "스타일",
+    "ru": "Стили",
+    "es": "Estilo"
   }
 }

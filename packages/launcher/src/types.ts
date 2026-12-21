@@ -14,6 +14,7 @@ export type ChromiumTarget =
   | "arc"
   | "yandex"
   | "browseros"
+  | "ego"
   | "custom";
 
 /** Gecko-based browser targets */
@@ -37,6 +38,8 @@ export interface CommonLaunchOptions {
   startUrl?: string;
   /** Extra CLI arguments passed to the browser */
   args?: string[];
+  /** Expose a loopback CDP WebSocket port alongside pipe mode for external tools (Playwright / chrome-devtools-mcp). */
+  remoteDebuggingPort?: number;
   /** Enable verbose logging */
   verbose?: boolean;
   /** Callback invoked when the browser process exits */
@@ -64,6 +67,7 @@ export interface PathOptions {
   arcPath?: string;
   yandexPath?: string;
   browserosPath?: string;
+  egoPath?: string;
   customPath?: string;
   firefoxPath?: string;
   zenPath?: string;

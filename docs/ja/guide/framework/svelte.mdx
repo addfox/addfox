@@ -138,6 +138,30 @@ export function increment() {
 </button>
 ```
 
+## Chrome API との相互作用
+
+```svelte
+<script>
+  import { onMount } from 'svelte';
+
+  let tabs = [];
+
+  onMount(async () => {
+    tabs = await chrome.tabs.query({});
+  });
+
+  function activate(tabId) {
+    chrome.tabs.update(tabId, { active: true });
+  }
+</script>
+
+<ul>
+  {#each tabs as tab (tab.id)}
+    <li onclick={() => activate(tab.id)}>{tab.title}</li>
+  {/each}
+</ul>
+```
+
 ## 関連リンク
 
 - [Rsbuild Svelte プラグイン](https://rsbuild.dev/plugins/list/plugin-svelte)

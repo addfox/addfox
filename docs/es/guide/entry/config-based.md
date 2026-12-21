@@ -5,14 +5,14 @@ Al usar `entry` y `manifest` en `addfox.config.ts` para la configuración basada
 - Sobrescribir resultados de descubrimiento automático
 - Agregar **entradas personalizadas** (como `capture`, `my-page`, etc.)
 
-Las entradas no listadas en `entry` aún se descubrirán automáticamente a través de las [reglas basadas en archivos](/guide/entry/file-based).
+Las entradas no listadas en `entry` aún se descubrirán automáticamente a través de las [reglas basadas en archivos](/es/guide/entry/file-based).
 
 ## Principios fundamentales
 
 Consistente con las entradas basadas en archivos:
-- **La entrada debe ser JS/TS**: La construcción se basa en Rsbuild, la entrada real solo puede ser archivos de script
-- **Manejo de HTML**: Las entradas HTML integradas (popup/options, etc.) se generan automáticamente; cuando se usa plantilla HTML personalizada, el script de entrada debe marcarse mediante `data-addfox-entry`
-- **Al generar HTML automáticamente** (sin plantilla personalizada): La página contiene **`<div id="root"></div>`**; El **`<title>`** usa **`manifest.name`**; El **favicon** se inyecta a través de **`<link rel="icon">`** usando las rutas en **`manifest.icons`**. Al personalizar `index.html`, estos dos elementos no se inyectan automáticamente, necesitas escribirlos tú mismo.
+- **La entrada debe ser JS/TS**: la construcción se basa en Rsbuild, la entrada real solo puede ser archivos de script
+- **Manejo de HTML**: las entradas HTML integradas (popup/options, etc.) se generan automáticamente; cuando se usa plantilla HTML personalizada, el script de entrada debe marcarse mediante `data-addfox-entry`
+- **Al generar HTML automáticamente** (sin plantilla personalizada): la página contiene **`<div id="root"></div>`**; El **`<title>`** usa **`manifest.name`**; El **favicon** se inyecta a través de **`<link rel="icon">`** usando las rutas en **`manifest.icons`**. Al personalizar `index.html`, estos dos elementos no se inyectan automáticamente, necesitas escribirlos tú mismo.
 
 ## Formas de escritura de configuración
 
@@ -157,7 +157,7 @@ export default defineConfig({
 
 ### Relativo a baseDir
 
-Todas las rutas en `entry` son **relativas a baseDir**, baseDir está determinado por [`appDir`](/config/app-dir) (predeterminado `app`):
+Todas las rutas en `entry` son **relativas a baseDir**, baseDir está determinado por [`appDir`](/es/config/app-dir) (predeterminado `app`):
 
 ```ts
 export default defineConfig({
@@ -179,6 +179,6 @@ export default defineConfig({
 
 ## Siguientes pasos
 
-- [Entradas basadas en archivos](/es/guide/entry/file-based) — Conocer las reglas de descubrimiento automático
-- [Configuración de appDir](/es/config/app-dir) — Modificar el directorio de código fuente
-- [Configuración de manifest](/es/config/manifest) — Configurar el manifiesto de extensión
+- [Entradas basadas en archivos](/es/guide/entry/file-based): conocer las reglas de descubrimiento automático
+- [Configuración de appDir](/es/config/app-dir): modificar el directorio de código fuente
+- [Configuración de manifest](/es/config/manifest): configurar el manifiesto de extensión

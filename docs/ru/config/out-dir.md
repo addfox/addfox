@@ -8,6 +8,12 @@
 - **Значение по умолчанию**: `"extension"`
 - **Обязательный**: Нет
 
+## Влияние
+
+- Все артефакты точек входа (JS, CSS, HTML) и сгенерированный `manifest.json` попадают в этот каталог
+- `addfox dev` загружает расширение из этого пути
+- При включённом [`zip`](/ru/config/zip) команда `addfox build` создаёт `outDir.zip` (например, `extension.zip`) в outputRoot
+
 ## Использование
 
 ```ts
@@ -68,5 +74,5 @@ export default defineConfig({
 
 ## Связанная конфигурация
 
-- [`zip`](/config/zip) — конфигурация упаковки
-- [guide/output](/guide/output) — руководство по выводу
+- [`zip`](/ru/config/zip): конфигурация упаковки
+- [guide/output](/ru/guide/output): руководство по выводу

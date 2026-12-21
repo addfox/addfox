@@ -2,9 +2,17 @@ import { Tab, Tabs, TabLabelPnpm, TabLabelNpm, TabLabelYarn, TabLabelBun } from 
 
 # Vue
 
-Add `@addfox/rsbuild-plugin-vue` to **plugins** in `addfox.config.ts` to enable Vue 3 (SFC, Vue runtime).
+Vue 3 works directly, and `.vue` single-file components are supported.
 
-## Setup
+## Install
+
+Pick the Vue template when creating a project:
+
+```bash
+pnpm dlx addfox@latest create --framework vue
+```
+
+Or add it to an existing project:
 
 <Tabs>
   <Tab label={<TabLabelPnpm />}>
@@ -41,6 +49,8 @@ bun add @addfox/rsbuild-plugin-vue -D
   </Tab>
 </Tabs>
 
+## Configure
+
 ```ts
 // addfox.config.ts
 import { defineConfig } from "addfox";
@@ -51,13 +61,13 @@ export default defineConfig({
 });
 ```
 
-## TSX/JSX Support
+## TSX/JSX support
 
-`@addfox/rsbuild-plugin-vue` supports both Vue SFC (`.vue`) and TSX/JSX out of the box. No additional configuration needed.
+`@addfox/rsbuild-plugin-vue` handles both Vue SFCs (`.vue`) and TSX/JSX without extra configuration.
 
-### Manual Setup (if not using @addfox/rsbuild-plugin-vue)
+### Manual setup (without @addfox/rsbuild-plugin-vue)
 
-If you prefer to use the official Rsbuild plugins manually, you need to install additional dependencies:
+If you'd rather use the official Rsbuild plugins yourself, install these additional dependencies:
 
 <Tabs>
   <Tab label={<TabLabelPnpm />}>
@@ -106,6 +116,199 @@ export default defineConfig({
 });
 ```
 
+## Project structure
+
+```
+app/
+├── background/
+│   └── index.ts
+├── content/
+│   └── index.ts
+├── popup/
+│   ├── App.vue
+│   ├── index.html
+│   └── index.ts
+├── options/
+│   ├── App.vue
+│   ├── index.html
+│   └── index.ts
+└── manifest.json
+```
+
+## Examples
+
+### Popup
+
+```ts
+// app/popup/index.ts
+import { createApp } from 'vue';
+import App from './App.vue';
+import './index.css';
+
+createApp(App).mount('#root');
+```
+
+```vue
+<!-- app/popup/App.vue -->
+<template>
+  <div class="p-4">
+    <h1 class="text-xl font-bold">Hello Vue!</h1>
+    <button class="mt-2 px-4 py-2 bg-emerald-500 text-white rounded" @click="count++">
+      Count: {{ count }}
+    </button>
+  </div>
+</template>
+
+<script setup>
+import { ref } from 'vue';
+
+const count = ref(0);
+</script>
+```
+
+If you drop the `index.html` below and keep only `index.ts`, the build generates the HTML for you, including `id="root"`, with the title and favicon taken from `manifest.name` / `manifest.icons` (see [File-based Entry](/guide/entry/file-based)). The template shown here is the optional hand-written version:
+
+```html
+<!-- app/popup/index.html (optional; write the title and icons yourself) -->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Popup</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./index.ts" data-addfox-entry></script>
+  </body>
+</html>
+```
+
+### Content script
+
+```ts
+// app/content/index.ts
+import { createApp } from 'vue';
+import ContentApp from './ContentApp.vue';
+
+// Create a mount point
+const container = document.createElement('div');
+container.id = 'my-extension-root';
+document.body.appendChild(container);
+
+createApp(ContentApp).mount(container);
+```
+
+Content scripts share the page's DOM, so give the mount node a unique id and keep your styles scoped.
+
+## State management
+
+### Pinia
+
+```bash
+pnpm add pinia
+```
+
+```ts
+// app/stores/counter.ts
+import { defineStore } from 'pinia';
+
+export const useCounterStore = defineStore('counter', {
+  state: () => ({ count: 0 }),
+  actions: {
+    increment() {
+      this.count++;
+    },
+  },
+});
+```
+
+Register the store in each entry that uses it:
+
+```ts
+import { createApp } from 'vue';
+import { createPinia } from 'pinia';
+import App from './App.vue';
+
+createApp(App).use(createPinia()).mount('#root');
+```
+
+### VueUse
+
+```bash
+pnpm add @vueuse/core
+```
+
+```vue
+<script setup>
+import { useMouse } from '@vueuse/core';
+
+const { x, y } = useMouse();
+</script>
+
+<template>
+  <p>Mouse: {{ x }}, {{ y }}</p>
+</template>
+```
+
+## Calling extension APIs
+
+```vue
+<script setup>
+import { onMounted, ref } from 'vue';
+
+const tabs = ref([]);
+
+onMounted(async () => {
+  tabs.value = await chrome.tabs.query({});
+});
+
+function activate(tabId) {
+  chrome.tabs.update(tabId, { active: true });
+}
+</script>
+
+<template>
+  <ul>
+    <li v-for="tab in tabs" :key="tab.id" @click="activate(tab.id)">
+      {{ tab.title }}
+    </li>
+  </ul>
+</template>
+```
+
+## Styling
+
+### Tailwind CSS
+
+See [Tailwind CSS integration](/guide/style-integration/tailwindcss). Set `content` to include `.vue` files:
+
+```js
+// tailwind.config.js
+module.exports = {
+  content: ["./app/**/*.{js,ts,vue}"],
+  theme: { extend: {} },
+  plugins: [],
+};
+```
+
+### Scoped CSS
+
+`.vue` single-file components support scoped styles out of the box:
+
+```vue
+<template>
+  <div class="box">Hello</div>
+</template>
+
+<style scoped>
+.box {
+  padding: 16px;
+}
+</style>
+```
+
 ## Related
 
-- [Basics](/guide/manifest), [entry](/guide/entry).
+- [@addfox/rsbuild-plugin-vue](https://www.npmjs.com/package/@addfox/rsbuild-plugin-vue)
+- [Vue 3 docs](https://vuejs.org/)
+- [Pinia docs](https://pinia.vuejs.org/)

@@ -16,7 +16,7 @@ npx addfox-launcher <browser> [url] [options]
 
 ### Browsers
 
-- **Chromium**: `chrome`, `chromium`, `edge`, `brave`, `vivaldi`, `opera`, `santa`, `arc`, `yandex`, `browseros`, `custom`
+- **Chromium**: `chrome`, `chromium`, `edge`, `brave`, `vivaldi`, `opera`, `santa`, `arc`, `yandex`, `browseros`, `ego`, `custom`
 - **Gecko**: `firefox`, `zen`, `librewolf`, `waterfox`, `floorp`
 
 ### Options

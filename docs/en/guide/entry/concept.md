@@ -4,7 +4,7 @@ title: Entry Concepts
 
 # Entry Concepts
 
-**Entries** correspond to the functional modules of browser extensions, such as background scripts, content scripts, popup pages, etc. Addfox provides three configuration methods that can be used individually or in combination.
+**Entries** are the functional modules of an extension: background script, content script, popup page, and so on. There are three ways to configure them, and you can mix them.
 
 ## What are Entries
 
@@ -40,9 +40,9 @@ app/
 ```
 
 Advantages:
-- Zero configuration, follow conventions
-- Add new entries by simply creating directories
-- Clear code structure
+- No config: follow the convention and it works
+- Adding an entry just means creating a directory
+- The directory tree doubles as documentation
 
 See [File-based Entry](/guide/entry/file-based).
 
@@ -65,9 +65,9 @@ export default defineConfig({
 ```
 
 Advantages:
-- Centralized entry and manifest configuration
-- Support custom entry names
-- Can override auto-discovery results
+- Entries and manifest live in one place
+- Custom entry names are allowed
+- Auto-discovery can still be overridden
 
 See [Config-based Entry](/guide/entry/config-based) and [manifest configuration](/config/manifest).
 
@@ -75,9 +75,9 @@ See [Config-based Entry](/guide/entry/config-based) and [manifest configuration]
 
 These three methods can be used in combination with the following priority:
 
-1. **Highest**: `entry` in config
-2. **Second**: Source file paths in manifest
-3. **Third**: Auto-discovery
+1. `entry` in config, highest priority
+2. Source file paths in the manifest
+3. Auto-discovery
 
 ```ts
 export default defineConfig({
@@ -162,6 +162,6 @@ Custom entries produce standalone pages accessible via `chrome-extension://<id>/
 
 ## Next Steps
 
-- [File-based Entry](/guide/entry/file-based) — Learn convention-based entry discovery
-- [Config-based Entry](/guide/entry/config-based) — Learn explicit entry + manifest configuration
-- [manifest configuration](/config/manifest) — Configure extension capabilities
+- [File-based Entry](/guide/entry/file-based): how convention-based discovery works
+- [Config-based Entry](/guide/entry/config-based): declaring entries explicitly
+- [manifest configuration](/config/manifest): describing extension capabilities

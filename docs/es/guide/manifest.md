@@ -3,19 +3,19 @@
 `manifest` se utiliza para declarar el manifiesto (Manifest) de la extensión de navegador, es decir, el contenido de `manifest.json` en el directorio de salida final.
 
 Soporta tres formas de configuración:
-- **Objeto en línea**: Escribir contenido del manifest directamente en la configuración
-- **Dividir por navegador**: Configurar manifest de Chrome y Firefox separadamente
-- **Ruta de archivo**: Especificar la ubicación del archivo manifest
+- **Objeto en línea**: escribir contenido del manifest directamente en la configuración
+- **Dividir por navegador**: configurar manifest de Chrome y Firefox separadamente
+- **Ruta de archivo**: especificar la ubicación del archivo manifest
 
 También se puede **omitir completamente**, y el framework cargará automáticamente desde el directorio de código fuente.
 
 ## Tipo y comportamiento predeterminado
 
 - **Tipo**: `ManifestConfig | ManifestPathConfig | undefined`
-- **Comportamiento predeterminado**: Cuando no está configurado, el framework buscará automáticamente desde `appDir` o su subdirectorio `manifest/`:
-  - `manifest.json` — Configuración base (un navegador o parte común)
-  - `manifest.chromium.json` — Configuración de sobrescritura de Chrome
-  - `manifest.firefox.json` — Configuración de sobrescritura de Firefox
+- **Comportamiento predeterminado**: cuando no está configurado, el framework buscará automáticamente desde `appDir` o su subdirectorio `manifest/`:
+  - `manifest.json`: configuración base (un navegador o parte común)
+  - `manifest.chromium.json`: configuración de sobrescritura de Chrome
+  - `manifest.firefox.json`: configuración de sobrescritura de Firefox
 
 Durante la construcción, el framework fusionará según el navegador objetivo especificado en CLI (`-b chrome|firefox`) y generará en `outputRoot/outDir/manifest.json`.
 
@@ -189,6 +189,6 @@ export default defineConfig({
 
 ## Configuraciones relacionadas
 
-- [entry](/es/guide/entry/file-based) — Reglas de descubrimiento de entradas
-- [appDir](/es/config/app-dir) — Configuración del directorio de aplicación
-- [outDir](/es/config/out-dir) — Configuración del directorio de salida
+- [entry](/es/guide/entry/file-based): reglas de descubrimiento de entradas
+- [appDir](/es/config/app-dir): configuración del directorio de aplicación
+- [outDir](/es/config/out-dir): configuración del directorio de salida

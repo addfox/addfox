@@ -899,7 +899,7 @@ describe("plugin-extension", () => {
 
   /** Dev CSP connect-src hosts for [23333, 3000] plus localhost wildcard ports for Rsbuild fallback. */
   const DEV_CONNECT_SRC_23333_3000 =
-    "connect-src 'self' http://127.0.0.1:* ws://127.0.0.1:* http://localhost:* ws://localhost:* http://127.0.0.1:23333 ws://127.0.0.1:23333 http://localhost:23333 ws://localhost:23333 http://127.0.0.1:3000 ws://127.0.0.1:3000 http://localhost:3000 ws://localhost:3000;";
+    "connect-src 'self' https: http: ws: wss: http://127.0.0.1:* ws://127.0.0.1:* http://localhost:* ws://localhost:* http://127.0.0.1:23333 ws://127.0.0.1:23333 http://localhost:23333 ws://localhost:23333 http://127.0.0.1:3000 ws://127.0.0.1:3000 http://localhost:3000 ws://localhost:3000;";
 
   describe("dev CSP injection", () => {
     it("does not inject CSP when devConnectPorts is undefined", async () => {
@@ -920,6 +920,26 @@ describe("plugin-extension", () => {
       expect(manifest.content_security_policy).toEqual({
         extension_pages: `script-src 'self'; object-src 'self'; ${DEV_CONNECT_SRC_23333_3000}`,
       });
+    });
+
+    it("keeps external https/wss APIs reachable when user CSP has no connect-src", async () => {
+      const config = createMockConfig(testRoot);
+      config.manifest = {
+        name: "DefaultConnectSchemes",
+        version: "1.0.0",
+        manifest_version: 3,
+        content_security_policy: {
+          extension_pages: "script-src 'self'; object-src 'self';",
+        },
+      };
+      const afterEmitFn = await getAfterEmitFn(config, createMockEntries(), "chromium", undefined, [23333, 3000]);
+      afterEmitFn({});
+      const manifest = JSON.parse(readFileSync(resolve(testRoot, "dist", "manifest.json"), "utf-8"));
+      expect(manifest.content_security_policy.extension_pages).toBe(
+        `script-src 'self'; object-src 'self'; ${DEV_CONNECT_SRC_23333_3000}`
+      );
+      expect(manifest.content_security_policy.extension_pages).toContain("https:");
+      expect(manifest.content_security_policy.extension_pages).toContain("wss:");
     });
 
     it("merges connect-src into string CSP", async () => {

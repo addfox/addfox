@@ -29,12 +29,12 @@ console.log(process.env.PRIVATE_API_KEY);         // ❌ undefined
 
 環境変数はすべての**クライアントコード**エントリーに注入されます：
 
-- **background** — Service Worker / Background script
-- **content** — Content Script
-- **popup** — ポップアップページ
-- **options** — オプションページ
-- **sidepanel** — サイドパネル
-- **devtools** — 開発者ツール
+- **background**：Service Worker / バックグラウンドスクリプト
+- **content**：content script
+- **popup**：ポップアップページ
+- **options**：オプションページ
+- **sidepanel**：サイドパネル
+- **devtools**：開発者ツール
 
 :::tip サーバーとクライアントの違い
 - `manifest` 設定の `process.env.*` は**ビルド時**に解決されます（サーバー側）
@@ -76,10 +76,10 @@ ADDFOX_PUBLIC_DEBUG=false
 
 ### 環境ファイルの優先順位
 
-1. `.env.{mode}.local` — ローカル固有モード（最高優先度、Git にコミットしない）
-2. `.env.{mode}` — 固有モード
-3. `.env.local` — ローカル環境（Git にコミットしない）
-4. `.env` — デフォルト（最低優先度）
+1. `.env.{mode}.local`：モードごとのローカル設定。優先度が最も高く、Git にコミットしない
+2. `.env.{mode}`：モードごとの設定
+3. `.env.local`：ローカル環境用。Git にコミットしない
+4. `.env`：既定。優先度が最も低い
 
 ## 完全な例
 

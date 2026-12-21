@@ -19,6 +19,7 @@ export interface BrowserPathConfig {
   arc?: string;
   yandex?: string;
   browseros?: string;
+  ego?: string;
   /** Required when launch target is "custom" */
   custom?: string;
   firefox?: string;
@@ -54,6 +55,7 @@ export interface BrowserConfig {
   arc?: BrowserLaunchOptions;
   yandex?: BrowserLaunchOptions;
   browseros?: BrowserLaunchOptions;
+  ego?: BrowserLaunchOptions;
   custom?: BrowserLaunchOptions;
   firefox?: BrowserLaunchOptions;
   zen?: BrowserLaunchOptions;
@@ -66,6 +68,15 @@ export interface BuildCacheConfig {
    * Defaults to `<outputRoot>/cache/build`.
    */
   cacheDirectory?: string;
+  /**
+   * Additional files whose content hashes invalidate the persistent build cache.
+   * Relative paths resolve against the project root.
+   */
+  buildDependencies?: string[];
+  /**
+   * Additional cache digests; the persistent cache is invalidated whenever any value changes.
+   */
+  cacheDigest?: (string | undefined)[];
 }
 
 /**
@@ -107,8 +118,21 @@ export interface RsbuildConfigHelpers {
   merge: (base: RsbuildConfig, user: RsbuildConfig) => RsbuildConfig;
 }
 
+/** @experimental Names, defaults and behavior may change in future releases. */
+export interface AddfoxExperiments {
+  /** Start the local MCP server in dev. Defaults to false. */
+  mcp?: boolean | { port: number };
+  /** Expose Chromium's local debugging endpoint. Defaults to the MCP setting. */
+  cdp?: boolean | { port: number };
+  /** Launch Chromium or Firefox without a window. Defaults to false. */
+  headless?: boolean;
+}
+
 /** User ext config */
 export interface AddfoxUserConfig {
+  /** @experimental Opt-in dev features. Options may change or be removed. */
+  experiments?: AddfoxExperiments;
+
   /**
    * Extension manifest: object config, path config (relative to appDir), or omit to auto-read
    * manifest.json / manifest.chromium.json / manifest.firefox.json from appDir.

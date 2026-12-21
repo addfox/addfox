@@ -25,7 +25,7 @@ Lists permissions requested by the extension in three categories:
 
 ### Entry Mappings
 
-The most critical section, listing detailed information for all extension entries:
+This is the part that matters most. It lists every entry in detail:
 - **Source**: Absolute path to the source code file.
 - **HTML**: Path to the associated HTML template (if it exists).
 - **JS Output**: Path to the generated script in the build output.
@@ -33,4 +33,4 @@ The most critical section, listing detailed information for all extension entrie
 
 ---
 
-> **Note**: Before making complex architectural adjustments or modifying `addfox.config.ts`, always guide the AI to read this file to ensure compatibility with the current project structure.
+> **Note**: Before a structural change or any edit to `addfox.config.ts`, have the agent read this file so its plan fits the existing structure.

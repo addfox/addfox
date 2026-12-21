@@ -207,9 +207,9 @@ export default defineConfig({
 
 Cada entrada de navegador soporta los campos:
 
-- `path` — ruta del archivo ejecutable del navegador
-- `profile` — directorio user-data (perfil) personalizado; las rutas relativas se resuelven desde la raíz del proyecto (por defecto: `<outputRoot>/cache/browser-profile/<name>-user-data`)
-- `keepBrowserProfile` — conservar el perfil de este navegador entre ejecuciones, sobrescribiendo el `keepBrowserProfile` de nivel superior
+- `path`: ruta del archivo ejecutable del navegador
+- `profile`: directorio user-data (perfil) personalizado; las rutas relativas se resuelven desde la raíz del proyecto (por defecto: `<outputRoot>/cache/browser-profile/<name>-user-data`)
+- `keepBrowserProfile`: conservar el perfil de este navegador entre ejecuciones, sobrescribiendo el `keepBrowserProfile` de nivel superior
 
 :::warning
 `browserPath` está obsoleto (deprecated). Migra a `browser`:
@@ -463,7 +463,7 @@ bunx addfox dev --debug
 
 ## Configuraciones relacionadas
 
-- [`browser`](/config/launch) - Configuración del navegador (ruta, perfil, keepBrowserProfile)
-- [`keepBrowserProfile` / `buildCache`](/config/cache) - Configuración de caché
-- [`hotReload`](/config/hot-reload) - Configuración de recarga en caliente
-- [`debug`](/config/debug) - Configuración de monitoreo de errores
+- [`browser`](/es/config/launch) - Configuración del navegador (ruta, perfil, keepBrowserProfile)
+- [`keepBrowserProfile` / `buildCache`](/es/config/cache) - Configuración de caché
+- [`hotReload`](/es/config/hot-reload) - Configuración de recarga en caliente
+- [`debug`](/es/config/debug) - Configuración de monitoreo de errores

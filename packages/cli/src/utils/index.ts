@@ -37,4 +37,6 @@ export type { ZipDistDeps } from "./zipDist.ts";
 export {
   getVersion,
   getRsbuildVersion,
+  getExpectedRsbuildVersion,
+  isVersionBelow,
 } from "./version.ts";

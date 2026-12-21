@@ -60,7 +60,7 @@ Usage:
   addfox-launcher <browser> [url] [options]
 
 Browsers:
-  chrome, chromium, edge, brave, vivaldi, opera, santa, arc, yandex, browseros
+  chrome, chromium, edge, brave, vivaldi, opera, santa, arc, yandex, browseros, ego
   firefox, zen, librewolf, waterfox, floorp
 
 Options:
@@ -90,7 +90,7 @@ async function main(): Promise<void> {
 
   const target = (args.target as string) ?? "chrome";
   const validTargets: BrowserTarget[] = [
-    "chrome", "chromium", "edge", "brave", "vivaldi", "opera", "santa", "arc", "yandex", "browseros", "custom",
+    "chrome", "chromium", "edge", "brave", "vivaldi", "opera", "santa", "arc", "yandex", "browseros", "ego", "custom",
     "firefox", "zen", "librewolf", "waterfox", "floorp",
   ];
 

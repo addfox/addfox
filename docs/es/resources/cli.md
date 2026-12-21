@@ -4,53 +4,53 @@ title: '@addfox/cli'
 
 # @addfox/cli
 
-The `addfox` CLI entry point: it parses arguments, runs the config → entry → Rsbuild pipeline, wraps terminal output, and drives Rsbuild for `dev` / `build`.
+El paquete principal del CLI `addfox`. Analiza los argumentos, ejecuta la cadena config → entry → Rsbuild, ordena la salida en terminal y lanza Rsbuild para `dev` / `build`.
 
-You can use it programmatically to build custom extension tooling on top of Addfox.
+También se puede llamar desde código para construir tus propias herramientas sobre Addfox.
 
-## Installation
+## Instalación
 
 ```bash
 npm install @addfox/cli
 ```
 
-## What it does
+## Qué hace
 
-- Parses `addfox dev | build | test [options]` from `process.argv`
-- Loads and resolves `addfox.config.ts`
-- Discovers or validates extension entries
-- Builds the final Rsbuild configuration
-- Starts the dev server or runs a production build
-- Optionally launches the browser with the extension loaded
+- Analiza `addfox dev | build | test [options]` desde `process.argv`
+- Carga y resuelve `addfox.config.ts`
+- Descubre o valida las entradas de la extensión
+- Construye la configuración final de Rsbuild
+- Arranca el servidor de desarrollo o ejecuta el build de producción
+- Si hace falta, abre el navegador con la extensión cargada
 
-## Commands
+## Comandos
 
-| Command | Description |
+| Comando | Descripción |
 |---------|-------------|
-| `dev` | Start development mode with hot reload support |
-| `build` | Build production output |
-| `test` | Run tests (forwards args to rstest) |
+| `dev` | Inicia el modo desarrollo con recarga en caliente |
+| `build` | Ejecuta el build de producción |
+| `test` | Ejecuta las pruebas (los argumentos se pasan a rstest) |
 
-> `addfox test` reads its config from `rstest.config.*` or the [`test`](/config/test) field in `addfox.config`; when both exist, `rstest.config.*` takes precedence.
+> `addfox test` lee la configuración de `rstest.config.*` o del campo [`test`](/es/config/test) en `addfox.config`. Si existen ambos, gana `rstest.config.*`.
 
-## Common Options
+## Opciones habituales
 
-| Option | Description |
+| Opción | Descripción |
 |--------|-------------|
-| `-b, --browser <browser>` | Target/launch browser |
-| `--port <port>` | Rsbuild dev server port (dev only, default `3000`) |
-| `--no-open` | Do not auto-open browser |
-| `--keep-browser-profile` | Keep browser profile between launches |
-| `--no-keep-browser-profile` | Use a fresh browser profile for this run |
-| `-r, --report` | Enable Rsdoctor build report |
-| `--debug` | Enable debug mode |
+| `-b, --browser <browser>` | Navegador objetivo y que se lanza |
+| `--port <port>` | Puerto del servidor de desarrollo de Rsbuild (solo dev, por defecto `3000`) |
+| `--no-open` | No abrir el navegador automáticamente |
+| `--keep-browser-profile` | Conservar el perfil del navegador entre ejecuciones |
+| `--no-keep-browser-profile` | Usar un perfil nuevo en esta ejecución |
+| `-r, --report` | Activar el informe de build de Rsdoctor |
+| `--debug` | Activar el modo de depuración |
 
-> `-c, --cache` and `--no-cache` are deprecated aliases of `--keep-browser-profile` / `--no-keep-browser-profile`; they still work but print a deprecation warning.
+> `-c, --cache` y `--no-cache` son alias obsoletos de `--keep-browser-profile` / `--no-keep-browser-profile`. Siguen funcionando, pero muestran un aviso.
 
-## Dev server and HMR
+## Servidor de desarrollo y HMR
 
-`addfox dev` uses **Rsbuild dev server** with `writeToDisk: true` so the extension can be loaded from `.addfox/<outDir>`. The `@addfox/rsbuild-plugin-extension-hmr` plugin handles full extension reload when build output changes, so the extension works from both disk and `chrome-extension://` origins.
+`addfox dev` usa el **servidor de desarrollo de Rsbuild** con `writeToDisk: true`, así que la extensión se carga desde `.addfox/<outDir>`. Cuando cambia la salida del build, `@addfox/rsbuild-plugin-extension-hmr` recarga la extensión completa, de modo que funciona igual desde disco y desde `chrome-extension://`.
 
-## Programmatic usage
+## Uso desde código
 
-Most users will call the CLI binary. If you need to embed the CLI in another tool, import from `@addfox/cli` and call the same pipeline functions used by the binary.
+Lo normal es llamar al CLI directamente. Si necesitas integrarlo en otra herramienta, importa desde `@addfox/cli` y llama a las mismas funciones de pipeline que usa el binario.

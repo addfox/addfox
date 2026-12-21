@@ -1,6 +1,6 @@
 {
   "name": "@addfox/utils",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "description": "Extension utils: content UI (defineContentUI / mountContentUI) for content scripts",
   "license": "MIT",
   "type": "module",

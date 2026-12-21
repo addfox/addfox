@@ -2,7 +2,7 @@ import { Tab, Tabs, TabLabelPnpm, TabLabelNpm, TabLabelYarn, TabLabelBun } from 
 
 # Vue
 
-Addfox 完全支持 Vue 3，可以使用 `.vue` 单文件组件开发扩展。
+Vue 3 可以直接用，`.vue` 单文件组件照常写。
 
 ## 安装
 
@@ -63,11 +63,11 @@ export default defineConfig({
 
 ## TSX/JSX 支持
 
-`@addfox/rsbuild-plugin-vue` 插件**同时支持 Vue SFC (`.vue`) 和 TSX/JSX**，无需额外配置。
+`@addfox/rsbuild-plugin-vue` 同时支持 `.vue` 单文件组件和 TSX/JSX，不用额外配置。
 
 ### 手动配置（如果不使用 @addfox/rsbuild-plugin-vue）
 
-如果你希望手动使用 Rsbuild 官方插件，需要安装额外的依赖：
+如果想手动用 Rsbuild 官方插件，需要额外装这些依赖：
 
 <Tabs>
   <Tab label={<TabLabelPnpm />}>
@@ -190,7 +190,7 @@ import App from './App.vue';
 createApp(App).mount('#root');
 ```
 
-若**省略**下面的 `index.html`、只保留 `index.ts`，构建会自动生成 HTML，并包含 **`id="root"`**、与 **`manifest.name` / `manifest.icons`** 同步的 **title** 与 **favicon**（见 [基于文件的入口](/zh/guide/entry/file-based)）。下面示例为**可选**的自定义模板：
+如果省掉下面的 `index.html`、只留 `index.ts`，构建会自动生成 HTML，带上 `id="root"`，title 和 favicon 跟着 `manifest.name` / `manifest.icons` 走（见[基于文件的入口](/zh/guide/entry/file-based)）。下面的示例是可选的自己写的模板：
 
 ```html
 <!-- app/popup/index.html（可选；自定义时需自行写 title / 图标） -->
@@ -350,7 +350,7 @@ npx tailwindcss init -p
 
 ### Scoped CSS
 
-Vue 单文件组件天然支持 scoped CSS：
+`.vue` 单文件组件本身就支持 scoped CSS：
 
 ```vue
 <style scoped>

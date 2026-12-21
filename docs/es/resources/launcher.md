@@ -4,50 +4,50 @@ title: '@addfox/launcher'
 
 # @addfox/launcher
 
-Browser launcher for extension development. Supports the Chromium family (Chrome, Edge, Brave, etc.) and the Gecko family (Firefox, Zen, LibreWolf, etc.).
+Lanzador de navegadores para desarrollo de extensiones. Cubre la familia Chromium (Chrome, Edge, Brave, etc.) y la familia Gecko (Firefox, Zen, LibreWolf, etc.).
 
-## Installation
+## Instalación
 
 ```bash
 npm install @addfox/launcher
 ```
 
-## CLI Usage
+## Uso del CLI
 
 ```bash
 npx addfox-launcher <browser> [url] [options]
 ```
 
-### Supported Browsers
+### Navegadores compatibles
 
 - **Chromium**: `chrome`, `chromium`, `edge`, `brave`, `vivaldi`, `opera`, `santa`, `arc`, `yandex`, `browseros`, `custom`
 - **Gecko**: `firefox`, `zen`, `librewolf`, `waterfox`, `floorp`
 
-### Options
+### Opciones
 
-| Option | Description |
+| Opción | Descripción |
 |--------|-------------|
-| `--binary <path>` | Path to browser binary |
-| `--extension <path>` | Extension directory to load (repeatable) |
-| `--profile <path>` | User profile / data directory |
-| `--watch <path>` | Watch directory for changes and restart (repeatable) |
-| `--devtools` | Open DevTools automatically |
-| `--remote-debugging-port <port>` | Enable remote debugging |
-| `--args "<flags>"` | Extra browser arguments |
-| `--verbose, -v` | Verbose logging |
-| `--help, -h` | Show help |
+| `--binary <path>` | Ruta del ejecutable del navegador |
+| `--extension <path>` | Directorio de la extensión a cargar (se puede repetir) |
+| `--profile <path>` | Directorio de perfil y datos de usuario |
+| `--watch <path>` | Directorio a vigilar para reiniciar (se puede repetir) |
+| `--devtools` | Abrir DevTools automáticamente |
+| `--remote-debugging-port <port>` | Activar depuración remota |
+| `--args "<flags>"` | Argumentos extra para el navegador |
+| `--verbose, -v` | Log detallado |
+| `--help, -h` | Mostrar ayuda |
 
-### Examples
+### Ejemplos
 
 ```bash
-# Launch Chrome with an extension
+# Lanzar Chrome con una extensión
 npx addfox-launcher chrome --extension ./dist
 
-# Launch Firefox with extension and file watching
+# Lanzar Firefox con extensión y vigilancia de archivos
 npx addfox-launcher firefox --extension ./dist --watch ./src --verbose
 ```
 
-## Programmatic API
+## Uso desde código
 
 ```ts
 import { launchBrowser } from "@addfox/launcher";
@@ -58,16 +58,16 @@ const browser = await launchBrowser({
   devtools: true,
 });
 
-// Later
+// Más tarde
 await browser.exit();
 ```
 
-### Subpath Exports
+### Exportaciones por subruta
 
 ```ts
-// Chromium-specific APIs
+// API específica de Chromium
 import { launchChromium } from "@addfox/launcher/chromium";
 
-// Gecko-specific APIs
+// API específica de Gecko
 import { launchGecko, createGeckoProfile, reinstallTemporaryAddonViaRDP } from "@addfox/launcher/gecko";
 ```

@@ -4,7 +4,7 @@ title: Guide
 
 # Guide
 
-This is the Addfox guide entry page. Recommended reading order:
+Start here. Reading in this order works well:
 
 - [Introduction](/guide/introduction)
 - [Installation](/guide/install)

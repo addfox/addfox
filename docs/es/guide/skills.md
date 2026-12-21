@@ -1,48 +1,53 @@
 ---
 name: addfox-skills
-description: Documentación de Skills instalables de Addfox. Esta página está alineada con el contenido actual de c:/programs/skills, incluyendo comandos de instalación, lista de skills y estructura de directorios.
+description: Skills instalables para desarrollar extensiones con Addfox: comandos de instalación, lista de skills y estructura del repositorio.
 ---
 
 # Skills
 
-El contenido de esta página se mantiene consistente con el repositorio actual de `c:/programs/skills`.
+Repositorio con un conjunto de skills instalables para crear extensiones con Addfox: migración, buenas prácticas, implementación de funciones, depuración, pruebas, rendimiento, seguridad y publicación en las tiendas.
 
-Este repositorio proporciona Skills de desarrollo de extensiones Addfox instalables.
+## Instalación
 
-## Agregar uso
-
-Ejecutar en la raíz del proyecto:
+Los proyectos creados con `addfox create` ya incluyen `AGENTS.md` y `.mcp.json` configurados. En un proyecto existente, ejecuta `addfox mcp init` en la raíz del proyecto para crear o actualizar `.mcp.json` para el servidor MCP local:
 
 ```bash
-# Instalar todos los skills de este repositorio
-npx skills add addmo-dev/skills
+addfox mcp init
+```
 
-# Solo instalar skills específicos
-npx skills add addmo-dev/skills --skill migrate-to-addfox
-npx skills add addmo-dev/skills --skill addfox-best-practices
-npx skills add addmo-dev/skills --skill extension-functions-best-practices
-npx skills add addmo-dev/skills --skill addfox-debugging
-npx skills add addmo-dev/skills --skill addfox-testing
+O instalar la biblioteca completa de skills oficiales desde GitHub:
 
-# Primero listar skills disponibles
-npx skills add addmo-dev/skills --list
+```bash
+# Instalar todos los skills
+npx skills add addfox/skills
+
+# O solo los que necesites
+npx skills add addfox/skills --skill migrate-to-addfox
+npx skills add addfox/skills --skill addfox-debugging
+
+# Ver antes qué hay disponible
+npx skills add addfox/skills --list
 ```
 
 También puedes usar la URL completa de GitHub:
 
 ```bash
-npx skills add https://github.com/addmo-dev/skills
+npx skills add https://github.com/addfox/skills
 ```
 
-## Lista de Skills
+## Lista de skills
 
-| Skill | Uso |
-|-------|------|
-| **migrate-to-addfox** | Migrar proyectos existentes desde WXT, Plasmo, Extension.js o soluciones sin framework a Addfox. |
-| **addfox-best-practices** | Mejores prácticas para proyectos Addfox: entradas, configuración, manifest, permisos, navegadores cruzados, estilos de framework, comunicación de mensajes, etc. |
-| **extension-functions-best-practices** | Guía de implementación de funciones de extensión: video/audio/imagen/descarga/AI/traducción/gestor de contraseñas/Web3 y otros escenarios de capacidades. |
-| **addfox-debugging** | Resolución de problemas de construcción y ejecución de Addfox: combinando terminal, `.addfox/error.md`, `.addfox/meta.md` para ubicación. |
-| **addfox-testing** | Prácticas de pruebas de Addfox: selección, configuración e implementación de pruebas unitarias y E2E. |
+| Skill | Para qué sirve |
+|-------|----------------|
+| **migrate-to-addfox** | Pasar un proyecto existente desde WXT, Plasmo, Extension.js o una configuración propia a Addfox. |
+| **addfox-best-practices** | Cómo se escriben los proyectos de Addfox: entradas, configuración, manifest, permisos, compatibilidad entre navegadores, frameworks y estilos, mensajería. |
+| **extension-functions-best-practices** | Cómo implementar funciones de la extensión: vídeo, audio, imágenes, descargas, IA, traducción, gestores de contraseñas, Web3. |
+| **convert-web-pages-to-browser-extensions** | Convertir una página web existente en una página de la extensión: popup, options, sidepanel, devtools, newtab o una entrada propia. |
+| **addfox-debugging** | Diagnóstico de problemas de build y de ejecución con la salida de terminal, `.addfox/error.md` y `.addfox/meta.md`. |
+| **addfox-testing** | Cómo probar: cuándo usar tests unitarios o E2E y cómo configurarlos. |
+| **addfox-performance-and-bundle** | Acelerar el build y el HMR y reducir el tamaño del bundle y el coste en ejecución (Rsbuild 2.3+, `newCache`, Rsdoctor). |
+| **addfox-security-hardening** | Endurecimiento de seguridad: CSP, `web_accessible_resources`, aislamiento de content scripts, validación de postMessage y alcance de las variables de entorno. |
+| **addfox-store-publishing** | Preparación para la revisión en Chrome Web Store, Edge Add-ons y Firefox AMO: permisos, declaración de privacidad, política de MV3 y empaquetado. |
 
 ## Estructura del repositorio
 
@@ -57,16 +62,27 @@ skills/
 │   └── rules/
 ├── extension-functions-best-practices/
 │   ├── SKILL.md
-│   └── reference.md
+│   ├── reference.md
+│   └── rules/
+├── convert-web-pages-to-browser-extensions/
+│   ├── SKILL.md
+│   ├── reference.md
+│   └── examples.md
 ├── addfox-debugging/
 │   ├── SKILL.md
 │   └── reference.md
-└── addfox-testing/
-    ├── SKILL.md
-    └── reference.md
+├── addfox-testing/
+│   ├── SKILL.md
+│   └── reference.md
+├── addfox-performance-and-bundle/
+│   └── SKILL.md
+├── addfox-security-hardening/
+│   └── SKILL.md
+└── addfox-store-publishing/
+    └── SKILL.md
 ```
 
 ## Notas
 
-- Los Skills se instalan a través de `skills CLI`, luego se copian al directorio de skills del proyecto (como `.cursor/skills/` o `.agents/skills/`).
-- Puedes instalar completamente primero, luego retener skills comunes según las necesidades del equipo.
+- Tras instalarlos con `skills CLI`, los skills se copian al directorio de skills del proyecto, por ejemplo `.cursor/skills/` o `.agents/skills/`.
+- Puedes instalarlos todos y luego borrar los que no uses.

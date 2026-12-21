@@ -99,5 +99,5 @@ export default defineConfig({
 
 ## Связанная конфигурация
 
-- [`outDir`](/config/out-dir) — имя директории вывода
-- [`zip`](/config/zip) — конфигурация упаковки
+- [`outDir`](/ru/config/out-dir): имя директории вывода
+- [`zip`](/ru/config/zip): конфигурация упаковки

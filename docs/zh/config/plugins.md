@@ -107,5 +107,5 @@ export default defineConfig({
 
 ## 相关配置
 
-- [`rsbuild`](/config/rsbuild) - Rsbuild 配置
+- [`rsbuild`](/zh/config/rsbuild)：Rsbuild 配置
 - [Rsbuild 插件列表](https://rsbuild.dev/plugins/list)

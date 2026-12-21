@@ -1,4 +1,4 @@
-﻿# outDir
+# outDir
 
 `outDir` 用于指定构建输出的目录名称。
 
@@ -7,6 +7,12 @@
 - **类型**：`string`
 - **默认值**：`"extension"`
 - **是否必需**：否
+
+## 作用
+
+- 所有入口产物（JS、CSS、HTML）和生成的 `manifest.json` 都放在这个目录下
+- `addfox dev` 从这个路径加载扩展
+- 启用 [`zip`](/zh/config/zip) 时，`addfox build` 会在 outputRoot 下生成 `outDir.zip`（例如 `extension.zip`）
 
 ## 用法
 
@@ -68,5 +74,5 @@ export default defineConfig({
 
 ## 相关配置
 
-- [`zip`](/config/zip) - 打包配置
-- [guide/output](/guide/output) - 输出指南
+- [`zip`](/zh/config/zip)：打包配置
+- [构建输出](/zh/guide/output)：输出目录的结构说明

@@ -4,44 +4,44 @@ title: create-addfox-app
 
 # create-addfox-app
 
-Interactive scaffolder that generates a new Addfox-based browser extension project from a few prompts.
+Скаффолдер, который по нескольким вопросам создаёт проект браузерного расширения на Addfox.
 
-## Usage
+## Использование
 
-Use it as an `addfox` subcommand:
+Запускается как подкоманда `addfox`:
 
 ```bash
 addfox create [project-name]
-# or
+# или
 npx addfox@latest create [project-name]
 ```
 
-Or use the legacy package name:
+Можно и через прежнее имя пакета:
 
 ```bash
 npx create-addfox-app [project-name]
-# or
+# или
 pnpm create addfox-app [project-name]
 ```
 
-## Flow
+## Порядок вопросов
 
-1. Select a framework: `vanilla`, `vue`, `react`, `preact`, `svelte`, or `solid`
-2. Choose language: **TypeScript** or **JavaScript**
-3. Choose package manager: `pnpm`, `npm`, `yarn`, or `bun`
-4. Select entries to include (multi-select)
-5. Decide whether to install Addfox skills
+1. Фреймворк: `vanilla`, `vue`, `react`, `preact`, `svelte` или `solid`
+2. Язык: **TypeScript** или **JavaScript**
+3. Пакетный менеджер: `pnpm`, `npm`, `yarn` или `bun`
+4. Какие точки входа включить (можно несколько)
+5. Устанавливать ли Addfox skills
 
-The project is written to the current directory or to the directory you specify.
+Проект создаётся в текущем каталоге или в указанном вами.
 
-## Output
+## Что получается
 
-The generated project includes:
+В созданном проекте есть:
 
-- `addfox.config.ts` (or `.js`) with minimal manifest and entry discovery
-- A scaffold matching your selected framework and entries
-- No hard-coded entry paths in the manifest by default
+- `addfox.config.ts` (или `.js`) с минимальным manifest и автопоиском точек входа
+- скаффолд под выбранный фреймворк и точки входа
+- по умолчанию в manifest нет жёстко прописанных путей точек входа
 
-## Templates
+## Шаблоны
 
-Templates ship inside the package under `templates/` (e.g. `template-vanilla-ts`, `template-react-ts`). The chosen folder is copied into your new project without remote downloads. The template's `addfox.config` is preserved; the CLI only merges Rsbuild Less/Sass plugins when those style engines are selected.
+Шаблоны лежат внутри пакета в `templates/` (например, `template-vanilla-ts`, `template-react-ts`). Выбранная папка копируется в новый проект без скачивания из сети. `addfox.config` из шаблона сохраняется; CLI вмешивается только в слияние плагинов Rsbuild для Less/Sass, если выбран такой движок стилей.

@@ -12,9 +12,9 @@ import { Tab, Tabs, TabLabelPnpm, TabLabelNpm, TabLabelYarn, TabLabelBun } from 
 
 Cada entrada de navegador soporta los campos:
 
-- `path` — ruta del archivo ejecutable del navegador
-- `profile` — directorio user-data (perfil) personalizado; las rutas relativas se resuelven desde la raíz del proyecto (por defecto: `<outputRoot>/cache/browser-profile/<name>-user-data`)
-- `keepBrowserProfile` — conservar el perfil de este navegador entre ejecuciones, sobrescribiendo el [`keepBrowserProfile`](/config/cache) de nivel superior
+- `path`: ruta del archivo ejecutable del navegador
+- `profile`: directorio user-data (perfil) personalizado; las rutas relativas se resuelven desde la raíz del proyecto (por defecto: `<outputRoot>/cache/browser-profile/<name>-user-data`)
+- `keepBrowserProfile`: conservar el perfil de este navegador entre ejecuciones, sobrescribiendo el [`keepBrowserProfile`](/es/config/cache) de nivel superior
 
 ## Navegadores basados en Chromium
 
@@ -189,5 +189,5 @@ Si tanto `browserPath` como `browser` configuran una ruta para el mismo navegado
 
 ## Configuraciones relacionadas
 
-- [guide/launch](/guide/launch) - Guía de inicio de navegador
-- [`keepBrowserProfile` / `buildCache`](/config/cache) - Configuración de caché
+- [guide/launch](/es/guide/launch) - Guía de inicio de navegador
+- [`keepBrowserProfile` / `buildCache`](/es/config/cache) - Configuración de caché

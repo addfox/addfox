@@ -51,11 +51,11 @@ The framework automatically recognizes the following reserved entry names:
 
 `popup`, `options`, `sidepanel`, `devtools`, `offscreen` need HTML templates:
 
-1. **Auto-generated HTML** (no `index.html` in the entry folder): Rsbuild generates a page that includes:
-   - **`<div id="root"></div>`** as the mount point (for `createRoot`, `mount`, etc.).
-   - **`<title>`** taken from **`manifest.name`**.
-   - A **favicon** via **`<link rel="icon">`**, whose **`href` comes from `manifest.icons`** (a suitable size is chosen; the URL is resolved relative to the emitted HTML).
-2. **Custom HTML template**: Create `index.html` in the same directory and mark the entry script with `data-addfox-entry`. In this case, **manifest-driven `title` / icon injection is not applied**—set `<title>` and any `<link rel="icon">` yourself (you usually still keep **`id="root"`** for framework mounts).
+1. **Auto-generated HTML** (no `index.html` in the entry folder): Rsbuild emits a page with:
+   - `<div id="root"></div>` as the mount point, for `createRoot`, `mount`, and friends
+   - `<title>` taken from `manifest.name`
+   - a favicon `<link rel="icon">` whose `href` comes from `manifest.icons` (a suitable size is picked, resolved relative to the emitted HTML)
+2. **Custom HTML template**: create `index.html` in the same directory and mark the entry script with `data-addfox-entry`. In this case the manifest-driven title and icon injection does not apply: set `<title>` and any `<link rel="icon">` yourself. You usually still keep `id="root"` for framework mounts.
 
 ### Example: Custom HTML Template
 
@@ -74,6 +74,14 @@ The framework automatically recognizes the following reserved entry names:
   </body>
 </html>
 ```
+
+:::tip Things to know about HTML templates
+- `data-addfox-entry` may appear only **once** per HTML file.
+- `src` may be relative and can point anywhere, not just the same directory.
+- Import CSS, images, and other assets from the entry script, not from the HTML.
+- The HTML file is not compiled; it is only a template.
+- A custom template does **not** get `manifest.name` / `manifest.icons` synced into its `<title>` and favicon. Only auto-generated HTML does.
+:::
 
 ## Advantages
 
@@ -105,8 +113,30 @@ export default defineConfig({
 
 Priority: `config.entry` > manifest source paths > auto-discovery
 
+## FAQ
+
+### Does the entry file have to be named index.ts?
+
+In the directory layout, yes: `index.(js|ts|jsx|tsx)`. In the single-file layout it takes the entry name, for example `popup.ts`.
+
+### Can entry folders be nested?
+
+No. Entry folders are one level deep: `app/popup/index.ts` works, `app/pages/popup/index.ts` does not.
+
+### Can auto-generated and custom HTML be mixed?
+
+Yes. Each entry decides for itself; some can use generated HTML and others a custom template.
+
+### How do I debug an HTML template that isn't picked up?
+
+Check three things:
+
+1. Does the HTML have a `data-addfox-entry` attribute?
+2. Does its `src` point at the entry script?
+3. Is only one script tag marked with `data-addfox-entry`?
+
 ## Next Steps
 
-- [Entry Concepts](/guide/entry/concept) — Learn about entry types and principles
-- [Config-based Entry](/guide/entry/config-based) — Learn explicit entry configuration
-- [manifest configuration](/config/manifest) — Configure extension manifest
+- [Entry Concepts](/guide/entry/concept): entry types and the rules behind them
+- [Config-based Entry](/guide/entry/config-based): configuring entries explicitly
+- [manifest configuration](/config/manifest): configure the extension manifest

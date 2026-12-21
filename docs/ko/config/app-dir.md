@@ -23,9 +23,9 @@ export default defineConfig({
 
 `appDir`을 설정하면 다음 동작에 영향을 줍니다:
 
-1. **Entry 발견** — `appDir` 디렉토리에서 Entry를 자동 발견
-2. **entry 경로 해석** — `entry` 설정의 경로는 `appDir`을 기준으로 함
-3. **manifest 로딩** — `appDir` 또는 그 하위 디렉토리에서 manifest 파일 로드
+1. **Entry 발견**: `appDir` 디렉토리에서 Entry를 자동 발견
+2. **entry 경로 해석**: `entry` 설정의 경로는 `appDir`을 기준으로 함
+3. **manifest 로딩**: `appDir` 또는 그 하위 디렉토리에서 manifest 파일 로드
 
 ## 예시
 
@@ -71,6 +71,6 @@ export default defineConfig({
 
 ## 관련 설정
 
-- [`entry`](/config/entry) - Entry 설정
-- [`manifest`](/config/manifest) - 확장 Manifest 설정
-- [guide/app-dir](/guide/app-dir) - 디렉토리 구조 가이드
+- [`entry`](/ko/config/entry) - Entry 설정
+- [`manifest`](/ko/config/manifest) - 확장 Manifest 설정
+- [guide/app-dir](/ko/guide/app-dir) - 디렉토리 구조 가이드

@@ -4,44 +4,44 @@ title: create-addfox-app
 
 # create-addfox-app
 
-Interactive scaffolder that generates a new Addfox-based browser extension project from a few prompts.
+Scaffolding interactivo que crea un proyecto de extensión para navegador basado en Addfox a partir de unas pocas preguntas.
 
-## Usage
+## Uso
 
-Use it as an `addfox` subcommand:
+Se ejecuta como subcomando de `addfox`:
 
 ```bash
 addfox create [project-name]
-# or
+# o
 npx addfox@latest create [project-name]
 ```
 
-Or use the legacy package name:
+También puedes usar el nombre de paquete anterior:
 
 ```bash
 npx create-addfox-app [project-name]
-# or
+# o
 pnpm create addfox-app [project-name]
 ```
 
-## Flow
+## Flujo
 
-1. Select a framework: `vanilla`, `vue`, `react`, `preact`, `svelte`, or `solid`
-2. Choose language: **TypeScript** or **JavaScript**
-3. Choose package manager: `pnpm`, `npm`, `yarn`, or `bun`
-4. Select entries to include (multi-select)
-5. Decide whether to install Addfox skills
+1. Elige el framework: `vanilla`, `vue`, `react`, `preact`, `svelte` o `solid`
+2. Elige el lenguaje: **TypeScript** o **JavaScript**
+3. Elige el gestor de paquetes: `pnpm`, `npm`, `yarn` o `bun`
+4. Elige qué entradas incluir (selección múltiple)
+5. Decide si instalar Addfox skills
 
-The project is written to the current directory or to the directory you specify.
+El proyecto se crea en el directorio actual o en el que indiques.
 
-## Output
+## Qué genera
 
-The generated project includes:
+El proyecto generado incluye:
 
-- `addfox.config.ts` (or `.js`) with minimal manifest and entry discovery
-- A scaffold matching your selected framework and entries
-- No hard-coded entry paths in the manifest by default
+- `addfox.config.ts` (o `.js`) con un manifest mínimo y descubrimiento de entradas
+- un scaffold acorde al framework y las entradas elegidas
+- por defecto, ninguna ruta de entrada escrita a mano en el manifest
 
-## Templates
+## Plantillas
 
-Templates ship inside the package under `templates/` (e.g. `template-vanilla-ts`, `template-react-ts`). The chosen folder is copied into your new project without remote downloads. The template's `addfox.config` is preserved; the CLI only merges Rsbuild Less/Sass plugins when those style engines are selected.
+Las plantillas viajan dentro del paquete, en `templates/` (por ejemplo `template-vanilla-ts`, `template-react-ts`). La carpeta elegida se copia al proyecto nuevo sin descargas remotas. El `addfox.config` de la plantilla se conserva; el CLI solo combina los plugins de Rsbuild de Less/Sass cuando eliges ese motor de estilos.

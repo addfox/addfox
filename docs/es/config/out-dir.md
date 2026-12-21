@@ -8,6 +8,12 @@
 - **Valor por defecto**: `"extension"`
 - **Requerido**: No
 
+## Función
+
+- Todos los artefactos de entrada (JS, CSS, HTML) y el `manifest.json` generado van en este directorio
+- `addfox dev` carga la extensión desde esta ruta
+- Con [`zip`](/es/config/zip) activado, `addfox build` genera `outDir.zip` (por ejemplo `extension.zip`) en outputRoot
+
 ## Uso
 
 ```ts
@@ -27,8 +33,8 @@ La ruta de salida final se compone de:
 {outputRoot}/{outDir}/
 ```
 
-- `outputRoot`: Fijo como `.addfox`
-- `outDir`: Predeterminado `"extension"`, puede personalizarse
+- `outputRoot`: fijo como `.addfox`
+- `outDir`: predeterminado `"extension"`, puede personalizarse
 
 Ruta completa predeterminada: `.addfox/extension/`
 
@@ -68,5 +74,5 @@ Directorio de salida: `.addfox/dist/`
 
 ## Configuraciones relacionadas
 
-- [`zip`](/config/zip) - Configuración de empaquetado
-- [guide/output](/guide/output) - Guía de salida
+- [`zip`](/es/config/zip) - Configuración de empaquetado
+- [guide/output](/es/guide/output) - Guía de salida

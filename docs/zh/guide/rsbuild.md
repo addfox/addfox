@@ -102,7 +102,7 @@ export default defineConfig({
 });
 ```
 
-详见 [Sass 集成指南](/guide/style-integration/sass)。
+详见 [Sass 集成](/zh/guide/style-integration/sass)。
 
 #### Less
 
@@ -122,11 +122,11 @@ export default defineConfig({
 });
 ```
 
-详见 [Less 集成指南](/guide/style-integration/less)。
+详见 [Less 集成](/zh/guide/style-integration/less)。
 
 #### Tailwind CSS
 
-详见 [Tailwind CSS 集成指南](/guide/style-integration/tailwindcss)。
+详见 [Tailwind CSS 集成](/zh/guide/style-integration/tailwindcss)。
 
 ### 构建优化
 
@@ -250,4 +250,4 @@ export default defineConfig({
 
 ## 相关配置
 
-- [`plugins`](/config/plugins) - Rsbuild 插件配置
+- [`plugins`](/zh/config/plugins)：Rsbuild 插件配置

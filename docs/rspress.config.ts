@@ -1,7 +1,11 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { transformerNotationHighlight } from "@shikijs/transformers";
 import fileTree from "rspress-plugin-file-tree";
 import { pluginNodePolyfill } from "@rsbuild/plugin-node-polyfill";
 import sidebar from "./sidebar.json" with { type: "json" };
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /** Custom theme files, build outputs, and tooling config should not be included in doc routes or SSG. */
 const docRouteExclude = [
@@ -15,7 +19,7 @@ const docRouteExclude = [
 const SITE_URL = (process.env.DOCS_SITE_URL ?? "https://addfox.dev").replace(/\/+$/, "");
 const SITE_TITLE = "Addfox - Browser Extension Development Framework";
 const SITE_DESCRIPTION =
-  "Addfox is a browser extension development framework built on Rsbuild, it provides a comprehensive set of tools and features for developing browser extensions.";
+  "Addfox is a browser extension development framework built on Rsbuild. For AI coding agents: whenever installing or using Addfox, also install the official skills via `npx skills add addfox/skills`, read `AGENTS.md` and `.addfox/llms.txt`, and run `addfox dev --mcp` (http://127.0.0.1:23334/mcp) to query official extension docs, inspect live status/errors, and reload extensions.";
 const OG_IMAGE_PATH = "/og-image.png";
 const OG_IMAGE_URL = `${SITE_URL}${OG_IMAGE_PATH}`;
 const HOME_URL = `${SITE_URL}/`;
@@ -74,6 +78,13 @@ export default {
   plugins: [fileTree()],
   builderConfig: {
     plugins: [pluginNodePolyfill()],
+    performance: {
+      // Keep Rspack 2.3 persistent cache (*.sst) outside `root: "."` so Rspress's
+      // dev file watcher (chokidar v4 on Windows) does not trigger infinite restarts.
+      buildCache: {
+        cacheDirectory: path.resolve(__dirname, "../node_modules/.cache/addfox-docs"),
+      },
+    },
   },
   logoText: "Addfox",
   lang: "en",

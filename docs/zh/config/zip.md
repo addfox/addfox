@@ -1,4 +1,4 @@
-﻿# zip
+# zip
 
 `zip` 用于控制构建完成后是否将输出目录打包为 zip 文件。
 
@@ -67,5 +67,5 @@ zip 文件包含构建输出的全部内容：
 
 ## 相关配置
 
-- [`outDir`](/config/out-dir) - 输出目录配置
-- [guide/zip](/guide/zip) - 打包指南
+- [`outDir`](/zh/config/out-dir)：输出目录配置
+- [打包](/zh/guide/zip)：打包的完整说明

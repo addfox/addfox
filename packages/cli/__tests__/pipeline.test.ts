@@ -202,6 +202,26 @@ describe("Pipeline buildCache", () => {
     const d2 = (ctx2.rsbuild.performance?.buildCache as { cacheDigest?: string[] }).cacheDigest;
     expect(d1?.[0]).not.toBe(d2?.[0]);
   });
+
+  it("includes addfox.config.* in buildDependencies and forwards user buildCache options", async () => {
+    const configPath = resolve(testRoot, "addfox.config.ts");
+    writeFileSync(configPath, "export default {};", "utf-8");
+    const ctx = await runWithConfig(
+      createMockConfig(testRoot, {
+        buildCache: {
+          buildDependencies: ["custom-dep.json"],
+          cacheDigest: ["custom-token"],
+        },
+      })
+    );
+    const bc = ctx.rsbuild.performance?.buildCache as {
+      buildDependencies?: string[];
+      cacheDigest?: (string | undefined)[];
+    };
+    expect(bc.buildDependencies).toContain(configPath);
+    expect(bc.buildDependencies).toContain(resolve(testRoot, "custom-dep.json"));
+    expect(bc.cacheDigest).toContain("custom-token");
+  });
 });
 
 describe("Pipeline Lifecycle Hooks", () => {

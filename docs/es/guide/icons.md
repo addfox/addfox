@@ -92,11 +92,11 @@ if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').match
 
 ## Recomendaciones de diseño de iconos
 
-1. **Simple y claro** — Reconocible en tamaños pequeños
-2. **Consistente con la marca** — Relacionado con la función de extensión o marca
-3. **Alto contraste** — Claramente visible en diferentes fondos
-4. **Evitar texto** — Texto difícil de reconocer en tamaños pequeños
-5. **Usar PNG** — Soporta fondo transparente
+1. **Simple y claro**: reconocible en tamaños pequeños
+2. **Consistente con la marca**: relacionado con la función de extensión o marca
+3. **Alto contraste**: claramente visible en diferentes fondos
+4. **Evitar texto**: texto difícil de reconocer en tamaños pequeños
+5. **Usar PNG**: soporta fondo transparente
 
 ## Iconos SVG
 
@@ -115,9 +115,9 @@ Pero algunos escenarios (como Web Store) aún necesitan PNG, se recomienda propo
 
 ## Herramientas de generación de iconos
 
-- [Figma](https://figma.com/) — Diseñar iconos y exportar múltiples tamaños
-- [Icon Kitchen](https://icon.kitchen/) — Generar iconos de extensión en línea
-- [RealFaviconGenerator](https://realfavicongenerator.net/) — Generar iconos de múltiples tamaños
+- [Figma](https://figma.com/): diseñar iconos y exportar múltiples tamaños
+- [Icon Kitchen](https://icon.kitchen/): generar iconos de extensión en línea
+- [RealFaviconGenerator](https://realfavicongenerator.net/): generar iconos de múltiples tamaños
 
 ## Ejemplo completo
 

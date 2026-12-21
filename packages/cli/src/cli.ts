@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 import { resolve } from "path";
 import { existsSync, watch } from "fs";
+import { randomBytes, randomUUID } from "node:crypto";
 import type { RsbuildConfig } from "@rsbuild/core";
 import { runPipeline, type PipelineOptions } from "./pipeline/index.ts";
 import { getLoadEnvPrefixes } from "./pipeline/Pipeline.ts";
 import { parseCliArgs } from "./cli/index.ts";
-import { resolveKeepBrowserProfile } from "./cli/args.ts";
+import { resolveDevExperiments, resolveKeepBrowserProfile } from "./cli/args.ts";
 import {
   wrapAddfoxOutput,
   getRawWrites,
@@ -14,13 +15,15 @@ import {
   zipDist,
   getVersion,
   getRsbuildVersion,
+  getExpectedRsbuildVersion,
+  isVersionBelow,
   getDistSizeSync,
   formatBytes,
   isSourceMapEnabled,
   getSourceMapLabel,
   getBuildOutputSize,
 } from "./utils/index.ts";
-import { runTest } from "./commands/index.ts";
+import { runTest, runLogs, runMcp } from "./commands/index.ts";
 import {
   log,
   logDone,
@@ -28,22 +31,53 @@ import {
   logDoneWithValue,
   isVerboseLogEnabled,
   setAddfoxLoggerRawWrites,
+  startLoading,
   warn,
   error,
   formatError,
   exitWithError,
   AddfoxError,
   ADDFOX_ERROR_CODES,
+  findAvailablePort,
+  writeSessionFile,
+  readSessionFile,
+  getSessionFilePath,
+  type AddfoxSessionInfo,
 } from "@addfox/common";
 import {
   CONFIG_FILES,
+  getManifestRecordForTarget,
   getResolvedConfigFilePath,
   clearConfigCache,
   resolveAddfoxConfig,
 } from "@addfox/core";
 import type { PipelineContext, AddfoxResolvedConfig, BrowserTarget, LaunchTarget } from "@addfox/core";
-import { launchBrowserOnly, startWebSocketServer, setFirefoxReloadHandler, getFirefoxRdpPort, reloadFirefoxAddonViaRdp, registerCleanupHandlers, cleanup as cleanupBrowserResources, type DebugServerOpts, type WsServerMode } from "@addfox/rsbuild-plugin-extension-hmr";
+import {
+  launchBrowserOnly,
+  startWebSocketServer,
+  notifyReload,
+  setFirefoxReloadHandler,
+  getFirefoxRdpPort,
+  reloadFirefoxAddonViaRdp,
+  getRuntimeErrors,
+  clearRuntimeErrors,
+  registerCleanupHandlers,
+  cleanup as cleanupBrowserResources,
+  getEventStore,
+  setCurrentBuildId,
+  isBrowserAttached,
+  sendControlCommand,
+  getWebSocketPort,
+  type DebugServerOpts,
+  type WsServerMode,
+} from "@addfox/rsbuild-plugin-extension-hmr";
 import { HMR_WS_PORT } from "@addfox/core";
+import {
+  startAddfoxMcpServer,
+  DEFAULT_MCP_PORT,
+  type AddfoxMcpServerHandle,
+  type DevCompileState,
+} from "@addfox/mcp";
 
 const root = process.cwd();
 
@@ -70,6 +104,8 @@ function printHelp(): void {
     dev                        Start development server with HMR
     build                      Build for production
     test                       Run tests with rstest (unit + optional E2E); forwards args to rstest
+    logs                       Query runtime logs recorded during dev
+    mcp init                   Write or update .mcp.json for the local MCP server
 
   Options:
     -b, --browser <browser>    Target/launch browser (chromium | firefox | zen | chrome | edge | brave | ...)
@@ -80,6 +116,11 @@ function printHelp(): void {
     --port <port>              Rsbuild dev server port (default 3000)
     --no-open                  Do not auto-open browser (dev/build)
     --debug                    Enable debug mode
+    --mcp / --no-mcp           Start or disable the local MCP server in dev (default port 23334)
+    --mcp-port <port>          Custom port for the local MCP server (implies --mcp)
+    --cdp / --no-cdp           Expose loopback CDP port for chrome-devtools-mcp / Playwright (default: on with --mcp)
+    --cdp-port <port>          Custom loopback CDP port (default 19222, auto-increments if busy; implies --cdp)
+    --headless / --no-headless Run Chromium or Firefox with or without a window in dev
     --help                     Show this help message
     --version                  Show version number
 `);
@@ -102,6 +143,16 @@ interface ResolvedCliOptions {
   open: boolean;
   /** Rsbuild dev server port from --port. */
   devServerPort?: number;
+  /** Enable local MCP server in dev mode (--mcp / --mcp-port). */
+  mcp: boolean;
+  /** Optional port for the local MCP server. */
+  mcpPort?: number;
+  /** Expose loopback CDP port for external browser automation. */
+  cdp: boolean;
+  /** Optional preferred CDP port. */
+  cdpPort?: number;
+  /** Launch Chromium or Firefox headless in dev. */
+  headless: boolean;
 }
 
 function resolveOptions(argv: string[], config: AddfoxResolvedConfig): ResolvedCliOptions {
@@ -135,8 +186,10 @@ function resolveOptions(argv: string[], config: AddfoxResolvedConfig): ResolvedC
     configCache: config.cache,
   });
 
-  // CLI overrides config: --debug takes precedence over config.debug
-  const debug = parsed.debug ?? config.debug ?? false;
+  // CLI overrides config: --debug takes precedence over config.debug.
+  // When --mcp is enabled, auto-enable debug error monitoring unless explicitly set to false in config.
+  const experiments = resolveDevExperiments(parsed, config.experiments);
+  const debug = parsed.debug ?? config.debug ?? experiments.mcp;
 
   return {
     browser,
@@ -147,7 +200,27 @@ function resolveOptions(argv: string[], config: AddfoxResolvedConfig): ResolvedC
     debug,
     open: parsed.open ?? true,
     devServerPort: parsed.port,
+    ...experiments,
   };
+}
+
+async function fetchCdpWebSocketUrl(port: number, timeoutMs = 4000): Promise<string | undefined> {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    try {
+      const res = await fetch(`http://127.0.0.1:${port}/json/version`, {
+        signal: AbortSignal.timeout(600),
+      });
+      if (res.ok) {
+        const info = (await res.json()) as { webSocketDebuggerUrl?: string };
+        if (info.webSocketDebuggerUrl) return info.webSocketDebuggerUrl;
+      }
+    } catch {
+      // Browser may still be starting up
+    }
+    await new Promise((r) => setTimeout(r, 150));
+  }
+  return undefined;
 }
 
 // ─── Shared Rsbuild instance creation ───
@@ -232,8 +305,17 @@ type DevServerHandle = { server?: { close?: () => Promise<unknown> | void } } | 
 
 /** Current dev server, updated on each (re)start so the signal handler always targets the live one. */
 let activeDevServer: DevServerHandle = null;
+let activeMcpServer: AddfoxMcpServerHandle | null = null;
+let activeSessionInfo: AddfoxSessionInfo | null = null;
+let activeSessionFilePath: string | null = null;
 let devSignalsRegistered = false;
 let devShutdownStarted = false;
+
+async function markSessionStopped(): Promise<void> {
+  if (!activeSessionInfo || !activeSessionFilePath) return;
+  activeSessionInfo.status = "stopped";
+  await writeSessionFile(activeSessionFilePath, activeSessionInfo).catch(() => {});
+}
 
 /** Force the terminal to release immediately if a graceful close stalls (e.g. browser-held HMR sockets on Windows). */
 const DEV_SHUTDOWN_TIMEOUT_MS = 2000;
@@ -252,9 +334,14 @@ async function shutdownDev(code: number): Promise<void> {
   const forceTimer = setTimeout(() => process.exit(code), DEV_SHUTDOWN_TIMEOUT_MS);
   if (typeof forceTimer.unref === "function") forceTimer.unref();
   try {
+    await markSessionStopped();
     // Kill browser + close WS/HTTP (port 23333) + restore stdin before waiting
     // on Rsbuild, otherwise browser-held HMR sockets can stall server.close().
     await cleanupBrowserResources().catch(() => {});
+    if (activeMcpServer) {
+      await activeMcpServer.close().catch(() => {});
+      activeMcpServer = null;
+    }
     await closeDevServerWithTimeout(activeDevServer);
   } finally {
     process.exit(code);
@@ -272,7 +359,7 @@ function registerDevSignalHandlers(): void {
 // ─── Dev / Build commands ───
 
 /** Dev mode: auto-restart dev server on addfox.config change. */
-async function runDev(root: string, argv: string[]): Promise<void> {
+async function runDev(root: string, argv: string[], previous?: AddfoxSessionInfo): Promise<void> {
   registerDevSignalHandlers();
   registerCleanupHandlers();
 
@@ -280,6 +367,19 @@ async function runDev(root: string, argv: string[]): Promise<void> {
   const { config, baseEntries, entries } = resolveAddfoxConfig(root);
   
   const resolved = resolveOptions(argv, config);
+  const hotReloadConfig = config.hotReload;
+  const hotReloadOpts =
+    typeof hotReloadConfig === "object" && hotReloadConfig !== null ? hotReloadConfig : undefined;
+  // The browser and reload manager outlive a config rebuild.
+  const wsPort = previous?.wsPort ?? hotReloadOpts?.wsPort ?? (await findAvailablePort(HMR_WS_PORT));
+  if (hotReloadOpts?.wsPort && hotReloadOpts.wsPort !== wsPort) {
+    warn("Restart addfox dev to change the reload manager port.");
+  }
+  const isGecko = resolved.launch === "firefox" || resolved.launch === "zen";
+  const cdpPort =
+    !isGecko && resolved.cdp && resolved.open ? previous?.cdpPort ?? await findAvailablePort(resolved.cdpPort ?? 19222) : undefined;
+  const devServerPort = resolved.devServerPort ?? (await findAvailablePort(3000, "localhost"));
+  const sessionToken = previous?.sessionToken ?? randomBytes(24).toString("hex");
   // Mutable bag passed to the HMR plugin; filled with the dev server URL once
   // startDevServer resolves so the plugin can print it in the shortcuts block.
   const devServerInfo: { url?: string } = {};
@@ -287,10 +387,14 @@ async function runDev(root: string, argv: string[]): Promise<void> {
     root,
     command: 'dev',
     ...resolved,
+    sessionToken,
+    devServerPort,
     config,
     baseEntries,
     entries,
     devServerInfo,
+    wsPortOverride: wsPort,
+    cdpPort,
   };
   const rsbuildReadyStart = performance.now();
   const ctx = await runPipeline(options);
@@ -301,52 +405,76 @@ async function runDev(root: string, argv: string[]): Promise<void> {
     logDoneTimed("Rsbuild ready", Math.round(performance.now() - rsbuildReadyStart));
   }
 
-  // Start WebSocket server immediately (parallel with dev server), don't wait for first compile
   const wsStartTime = performance.now();
   const hotReload = ctx.config.hotReload;
   const hotReloadEnabled = hotReload !== false;
-  const hotReloadOpts = typeof hotReload === "object" && hotReload !== null ? hotReload : undefined;
-  const wsPort = hotReloadOpts?.wsPort ?? HMR_WS_PORT;
   const wsMode: WsServerMode = hotReloadEnabled ? "full" : "httpOnly";
-  const wsDebugOpts: DebugServerOpts | undefined = ctx.config.debug ? {
-    debug: true,
+  const sessionId = previous?.sessionId ?? randomUUID();
+  const sessionFilePath = getSessionFilePath(root, ctx.config.outputRoot);
+  activeSessionFilePath = sessionFilePath;
+  const sessionInfo: AddfoxSessionInfo = {
+    schemaVersion: 1,
+    sessionId,
+    sessionToken,
+    pid: process.pid,
+    status: "starting",
+    root,
+    distPath: ctx.distPath,
+    browser: resolved.launch,
+    buildId: previous?.buildId ?? 0,
+    compileStatus: "compiling",
+    wsPort,
+    cdpPort,
+    startedAt: previous?.startedAt ?? new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+  activeSessionInfo = sessionInfo;
+  let restarting = false;
+  const persistSession = (patch?: Partial<AddfoxSessionInfo>): Promise<void> => {
+    if (restarting || devShutdownStarted || activeSessionInfo !== sessionInfo) return Promise.resolve();
+    Object.assign(sessionInfo, patch);
+    return writeSessionFile(sessionFilePath, sessionInfo).catch(() => {});
+  };
+  await persistSession();
+  const wsDebugOpts: DebugServerOpts = {
+    debug: Boolean(ctx.config.debug),
     root: ctx.root,
     outputRoot: ctx.config.outputRoot,
     distPath: ctx.distPath,
-  } : undefined;
-  // Fire-and-forget: WebSocket server starts immediately, reload manager will auto-connect when ready
-  startWebSocketServer(wsPort, wsStartTime, wsDebugOpts, wsMode).catch((err: unknown) => {
+    sessionId,
+    sessionToken,
+  };
+  try {
+    await startWebSocketServer(wsPort, wsStartTime, wsDebugOpts, wsMode);
+    const actualWsPort = getWebSocketPort();
+    if (actualWsPort && actualWsPort !== wsPort) {
+      await persistSession({ wsPort: actualWsPort });
+    }
+  } catch (err: unknown) {
     error("Failed to start WebSocket server:", err);
-  });
-
-  // Firefox: register RDP reload handler so reload manager can request addon reload via CLI
-  if (resolved.launch === "firefox" || resolved.launch === "zen") {
-    setFirefoxReloadHandler(async () => {
-      try {
-        const port = getFirefoxRdpPort();
-        if (!port) {
-          log(`${resolved.launch} RDP reload skipped: port not available yet`);
-          return;
-        }
-        await reloadFirefoxAddonViaRdp(ctx.distPath);
-        logDone(`${resolved.launch} addon reloaded via RDP`);
-      } catch (err: unknown) {
-        error(`${resolved.launch} RDP reload failed:`, err);
-      }
-    });
   }
+
+  // Firefox needs a temporary add-on reinstall to apply manifest changes.
+  const reloadGecko = async () => {
+    await reloadFirefoxAddonViaRdp(ctx.distPath);
+    logDone(`${resolved.launch} addon reloaded via RDP`);
+  };
+  setFirefoxReloadHandler(isGecko && resolved.open ? reloadGecko : null);
 
   const configPath = getResolvedConfigFilePath(ctx.root);
   let devServerRef: Awaited<ReturnType<typeof rsbuild.startDevServer>> | null = null;
   let watcherRef: { close: () => void } | null = null;
 
   const onAddfoxConfigChange = async (): Promise<void> => {
+    if (restarting || devShutdownStarted) return;
+    restarting = true;
     if (watcherRef) { watcherRef.close(); watcherRef = null; }
+    if (activeMcpServer) { await activeMcpServer.close().catch(() => {}); activeMcpServer = null; }
     if (devServerRef?.server?.close) await devServerRef.server.close();
     if (configPath) clearConfigCache(configPath);
     process.env.ADDFOX_CONFIG_RESTART = "1";
     try {
-      await runDev(root, argv);
+      if (!devShutdownStarted) await runDev(root, argv, sessionInfo);
     } finally {
       delete process.env.ADDFOX_CONFIG_RESTART;
     }
@@ -354,11 +482,142 @@ async function runDev(root: string, argv: string[]): Promise<void> {
 
   if (configPath) watcherRef = watchAddfoxConfig(configPath, onAddfoxConfigChange);
   const devServerStart = performance.now();
-  devServerRef = await rsbuild.startDevServer({ getPortSilently: true });
+  // Track live compile state for the local MCP server (when --mcp is enabled).
+  const compileState: DevCompileState = {
+    status: "compiling",
+    compileCount: sessionInfo.buildId,
+    lastCompileMs: null,
+    lastCompiledAt: null,
+    buildErrors: [],
+  };
+  let compilePhaseStart = performance.now();
+
+  // Loading for the first compile only; subsequent HMR recompiles stay silent.
+  const compileLoading = startLoading("Compiling extension...");
+  let firstCompileSeen = false;
+  rsbuild.addPlugins([
+    {
+      name: "addfox-first-compile-loading",
+      setup(api) {
+        api.onBeforeDevCompile(() => {
+          compileState.status = "compiling";
+          compilePhaseStart = performance.now();
+          void persistSession({ compileStatus: "compiling" });
+        });
+        // Attribute startup events to this build before the HMR plugin launches the browser.
+        api.onAfterDevCompile({ order: "pre", handler: ({ stats }) => {
+          compileState.compileCount += 1;
+          setCurrentBuildId(compileState.compileCount);
+          compileState.lastCompileMs = Math.round(performance.now() - compilePhaseStart);
+          compileState.lastCompiledAt = new Date().toISOString();
+          const hasErr = Boolean(stats?.hasErrors?.());
+          if (hasErr) {
+            compileState.status = "error";
+            try {
+              const json = stats?.toJson?.({ all: false, errors: true }) as
+                | { errors?: { message?: string }[] }
+                | undefined;
+              compileState.buildErrors = (json?.errors ?? [])
+                .map((e) => e?.message ?? String(e))
+                .filter(Boolean);
+            } catch {
+              compileState.buildErrors = ["Compilation failed with errors"];
+            }
+          } else {
+            compileState.status = "ready";
+            compileState.buildErrors = [];
+          }
+
+          void persistSession({
+            buildId: compileState.compileCount,
+            compileStatus: compileState.status,
+          });
+          if (firstCompileSeen) return;
+          firstCompileSeen = true;
+          compileLoading.stop();
+        } });
+        if (previous && isGecko && hotReloadEnabled && getFirefoxRdpPort()) {
+          let pending = true;
+          api.onAfterDevCompile(async ({ stats }) => {
+            if (!pending || stats?.hasErrors()) return;
+            pending = false;
+            await reloadGecko().catch(err => error("Firefox config reload failed:", err));
+          });
+        }
+      },
+    },
+  ]);
+
+  if (resolved.mcp) {
+    const mcpPort = resolved.mcpPort ?? (await findAvailablePort(DEFAULT_MCP_PORT));
+    try {
+      activeMcpServer = await startAddfoxMcpServer(
+        {
+          version: getVersion(),
+          root: ctx.root,
+          outputRoot: ctx.config.outputRoot,
+          distPath: ctx.distPath,
+          browser: ctx.browser,
+          launch: resolved.launch,
+          debug: Boolean(ctx.config.debug),
+          hotReload: hotReloadEnabled,
+          entries: ctx.entries,
+          sessionId,
+          wsPort,
+          cdpPort,
+          getCdpUrl: () => sessionInfo.cdpUrl,
+          resolveCdpUrl: async () => {
+            if (sessionInfo.cdpUrl) return sessionInfo.cdpUrl;
+            if (!cdpPort) return undefined;
+            const url = await fetchCdpWebSocketUrl(cdpPort, 800);
+            if (url) await persistSession({ cdpUrl: url });
+            return url;
+          },
+          getBuildId: () => compileState.compileCount,
+          getEventStore: () => getEventStore(wsDebugOpts),
+          getBrowserAttached: isBrowserAttached,
+          control: sendControlCommand,
+          readSession: () => readSessionFile(sessionFilePath),
+          getDevServerUrl: () => devServerInfo.url,
+          getCompileState: () => ({ ...compileState, buildErrors: [...compileState.buildErrors] }),
+          getManifestFallback: () => getManifestRecordForTarget(ctx.config.manifest, ctx.browser) ?? {},
+          getRuntimeErrors,
+          clearRuntimeErrors,
+          triggerReload: async (kind) => {
+            if (resolved.launch === "firefox" || resolved.launch === "zen") {
+              await reloadFirefoxAddonViaRdp(ctx.distPath);
+            } else {
+              notifyReload(kind);
+            }
+          },
+        },
+        mcpPort
+      );
+      await persistSession({ mcpPort: activeMcpServer.port, mcpUrl: activeMcpServer.url });
+      logDoneWithValue("MCP server:", activeMcpServer.url);
+    } catch (err: unknown) {
+      error("Failed to start MCP server:", err);
+    }
+  }
+  try {
+    devServerRef = await rsbuild.startDevServer({ getPortSilently: true });
+  } catch (e) {
+    compileLoading.stop();
+    throw e;
+  }
   activeDevServer = devServerRef as DevServerHandle;
   const urls = devServerRef?.urls ?? [];
   const mainUrl = urls[0] ?? `http://localhost:${devServerRef?.port ?? "?"}`;
   devServerInfo.url = mainUrl;
+  if (cdpPort) {
+    void fetchCdpWebSocketUrl(cdpPort).then((cdpUrl) => {
+      if (cdpUrl) {
+        void persistSession({ cdpUrl });
+        if (isVerboseLogEnabled()) logDoneWithValue("CDP endpoint:", `http://127.0.0.1:${cdpPort}`);
+      }
+    });
+  }
+  await persistSession({ status: "ready" });
   // Step timing hidden by default; ADDFOX_VERBOSE=1 re-enables for troubleshooting
   if (isVerboseLogEnabled()) {
     logDoneTimed("Dev server " + mainUrl, Math.round(performance.now() - devServerStart));
@@ -394,7 +653,13 @@ async function runBuild(root: string, argv: string[]): Promise<void> {
   }
 
   const buildStart = performance.now();
-  const buildResult = await rsbuild.build();
+  const buildLoading = startLoading("Building extension...");
+  let buildResult: Awaited<ReturnType<typeof rsbuild.build>>;
+  try {
+    buildResult = await rsbuild.build();
+  } finally {
+    buildLoading.stop();
+  }
   logDoneTimed("Rsbuild build", Math.round(performance.now() - buildStart));
   setOutputPrefixAddfox();
 
@@ -429,6 +694,7 @@ async function runBuild(root: string, argv: string[]): Promise<void> {
       arcPath: browserPathConfig.arc,
       yandexPath: browserPathConfig.yandex,
       browserosPath: browserPathConfig.browseros,
+      egoPath: browserPathConfig.ego,
       customPath: browserPathConfig.custom,
       firefoxPath: browserPathConfig.firefox,
       zenPath: browserPathConfig.zen,
@@ -437,6 +703,9 @@ async function runBuild(root: string, argv: string[]): Promise<void> {
 }
 
 async function main(): Promise<void> {
+  if (!process.env.BROWSERSLIST_IGNORE_OLD_DATA) {
+    process.env.BROWSERSLIST_IGNORE_OLD_DATA = "1";
+  }
   const argv = process.argv.slice(2);
 
   const command = argv[0];
@@ -457,9 +726,26 @@ async function main(): Promise<void> {
     return;
   }
 
+  if (command === "logs" || command === "mcp") {
+    const outputRoot = hasConfigFile()
+      ? resolveAddfoxConfig(root).config.outputRoot
+      : ".addfox";
+    if (command === "logs") await runLogs(root, argv, outputRoot);
+    else await runMcp(root, argv, outputRoot);
+    return;
+  }
+
   wrapAddfoxOutput();
   setAddfoxLoggerRawWrites(getRawWrites());
-  log("Addfox " + getVersion() + " with " + PURPLE + "Rsbuild " + getRsbuildVersion(root) + RESET);
+  const rsbuildVersion = getRsbuildVersion(root);
+  log("Addfox " + getVersion() + " with " + PURPLE + "Rsbuild " + rsbuildVersion + RESET);
+  const expectedRsbuild = getExpectedRsbuildVersion();
+  if (expectedRsbuild && isVersionBelow(rsbuildVersion, expectedRsbuild)) {
+    warn(
+      `Resolved @rsbuild/core@${rsbuildVersion} is older than @addfox/cli's expected >=${expectedRsbuild}. ` +
+      `Remove any pinned old @rsbuild/core from your project package.json or run your package manager's update command.`
+    );
+  }
 
   if (command === "test") {
     await runTest(root, argv);

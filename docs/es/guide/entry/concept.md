@@ -16,7 +16,7 @@ Las extensiones de navegador están compuestas por múltiples módulos funcional
 | `devtools` | Herramientas de desarrollador | Panel personalizado de DevTools |
 | `offscreen` | Documento Offscreen | Tareas de fondo que necesitan API DOM |
 
-Para las entradas que necesitan HTML como **`popup` / `options` / `sidepanel` / `devtools` / `offscreen`**: Si **no proporcionas** un `index.html` personalizado, la construcción **generará automáticamente** la página, que contiene **`<div id="root"></div>`**; El **`<title>`** es consistente con **`manifest.name`**; El **icono de pestaña** usa **`manifest.icons`** a través de **`<link rel="icon">`**. Cuando uses plantillas HTML personalizadas, debes escribir title, icono y nodo de montaje tú mismo (ver [Entradas basadas en archivos](/guide/entry/file-based) para más detalles).
+Para las entradas que necesitan HTML como **`popup` / `options` / `sidepanel` / `devtools` / `offscreen`**: Si **no proporcionas** un `index.html` personalizado, la construcción **generará automáticamente** la página, que contiene **`<div id="root"></div>`**; El **`<title>`** es consistente con **`manifest.name`**; El **icono de pestaña** usa **`manifest.icons`** a través de **`<link rel="icon">`**. Cuando uses plantillas HTML personalizadas, debes escribir title, icono y nodo de montaje tú mismo (ver [Entradas basadas en archivos](/es/guide/entry/file-based) para más detalles).
 
 ## Formas de configuración
 
@@ -40,7 +40,7 @@ Ventajas:
 - Agregar entradas solo requiere crear el directorio correspondiente
 - Estructura de código clara
 
-Ver [Entradas basadas en archivos](/guide/entry/file-based) para más detalles.
+Ver [Entradas basadas en archivos](/es/guide/entry/file-based) para más detalles.
 
 ### Método 2: Basado en configuración (entry + manifest)
 
@@ -71,9 +71,9 @@ Ver [Entradas basadas en configuración](/es/guide/entry/config-based) y [Config
 
 Las tres formas se pueden usar en combinación, con la siguiente prioridad:
 
-1. **Máxima**: Entradas configuradas en `config.entry`
-2. **Segunda**: Rutas de archivos fuente especificadas en el manifest
-3. **Tercera**: Descubrimiento automático
+1. **Máxima**: entradas configuradas en `config.entry`
+2. **Segunda**: rutas de archivos fuente especificadas en el manifest
+3. **Tercera**: descubrimiento automático
 
 ```ts
 export default defineConfig({
@@ -158,6 +158,6 @@ Las entradas personalizadas producirán páginas independientes, accesibles a tr
 
 ## Siguientes pasos
 
-- [Entradas basadas en archivos](/es/guide/entry/file-based) — Aprender las reglas de descubrimiento de entradas basadas en convenciones
-- [Entradas basadas en configuración](/es/guide/entry/config-based) — Saber cómo configurar entry + manifest explícitamente
-- [Configuración de manifest](/es/config/manifest) — Configurar capacidades de extensión en el manifest
+- [Entradas basadas en archivos](/es/guide/entry/file-based): aprender las reglas de descubrimiento de entradas basadas en convenciones
+- [Entradas basadas en configuración](/es/guide/entry/config-based): saber cómo configurar entry + manifest explícitamente
+- [Configuración de manifest](/es/config/manifest): configurar capacidades de extensión en el manifest

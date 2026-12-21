@@ -27,16 +27,16 @@ export function FeatureHmrFlow() {
         <path d="M 88 34 Q 103 28 118 34" className="addfox-flow-gradient" />
       </g>
       {/* Third layer: Reloader and Extension, above-left of Addfox */}
-      <rect x="24" y="18" width="64" height="32" rx="4" fill="none" stroke="var(--addfox-home-border)" strokeWidth="1" />
-      <text x="56" y="38" textAnchor="middle" fontSize="8" fontWeight="300" fill="var(--addfox-home-text)" stroke="none" fontFamily="system-ui, sans-serif">Reloader</text>
-      <rect x="118" y="18" width="64" height="32" rx="4" fill="none" stroke="var(--addfox-home-border)" strokeWidth="1" />
-      <text x="150" y="38" textAnchor="middle" fontSize="8" fontWeight="300" fill="var(--addfox-home-text)" stroke="none" fontFamily="system-ui, sans-serif">Extension</text>
+      <rect x="20" y="16" width="70" height="32" rx="7" fill="var(--addfox-home-block-bg)" stroke="var(--addfox-home-border)" strokeWidth="1" />
+      <text x="55" y="36" textAnchor="middle" fontSize="10" fontWeight="500" fill="var(--addfox-home-text)" stroke="none" fontFamily="system-ui, sans-serif">Reloader</text>
+      <rect x="116" y="16" width="70" height="32" rx="7" fill="var(--addfox-home-block-bg)" stroke="var(--addfox-home-border)" strokeWidth="1" />
+      <text x="151" y="36" textAnchor="middle" fontSize="10" fontWeight="500" fill="var(--addfox-home-text)" stroke="none" fontFamily="system-ui, sans-serif">Extension</text>
       {/* Second layer: Addfox, upper right */}
-      <rect x="228" y="42" width="72" height="36" rx="4" fill="none" stroke="var(--rp-c-brand, #f97316)" strokeWidth="1" />
-      <text x="264" y="63" textAnchor="middle" fontSize="9" fontWeight="300" fill="var(--addfox-home-text)" stroke="none" fontFamily="system-ui, sans-serif">Addfox</text>
+      <rect x="224" y="42" width="76" height="36" rx="8" fill="var(--addfox-home-block-bg)" stroke="var(--rp-c-brand, #C85A1E)" strokeWidth="1.2" />
+      <text x="262" y="64" textAnchor="middle" fontSize="10.5" fontWeight="600" fill="var(--addfox-home-text)" stroke="none" fontFamily="system-ui, sans-serif">Addfox</text>
       {/* First layer: Rsbuild, bottom center */}
-      <rect x="124" y="98" width="72" height="36" rx="4" fill="none" stroke="var(--addfox-home-border)" strokeWidth="1" />
-      <text x="160" y="120" textAnchor="middle" fontSize="9" fontWeight="300" fill="var(--addfox-home-text)" stroke="none" fontFamily="system-ui, sans-serif">Rsbuild</text>
+      <rect x="122" y="96" width="76" height="34" rx="8" fill="var(--addfox-home-block-bg)" stroke="var(--addfox-home-border)" strokeWidth="1" />
+      <text x="160" y="117" textAnchor="middle" fontSize="10" fontWeight="500" fill="var(--addfox-home-text)" stroke="none" fontFamily="system-ui, sans-serif">Rsbuild</text>
     </svg>
   );
 }
@@ -60,36 +60,36 @@ const ROW2 = BROWSER_NAMES.slice(4);
 
 export function FeatureBrowsers() {
   return (
-    <div className="relative w-full overflow-hidden rounded-md p-3 pt-6">
-      <div className="flex flex-col items-center gap-6">
-        <div className="flex flex-wrap justify-center gap-6">
+    <div className="relative w-full h-full flex items-center justify-center overflow-hidden rounded-xl p-3">
+      <div className="flex flex-col items-center gap-3.5">
+        <div className="flex items-center justify-center gap-3 -translate-x-1.5">
           {ROW1.map((name, i) => (
             <span
               key={name}
-              className="addfox-fall-icon flex items-center justify-center"
-              style={{ animationDelay: `${i * 0.12}s` }}
+              className="addfox-fall-icon w-12 h-12 rounded-xl border border-[var(--addfox-home-border)] bg-[var(--addfox-home-block-bg)] flex items-center justify-center shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+              style={{ animationDelay: `${i * 0.1}s` }}
+              title={name}
             >
               <img
                 src={BROWSER_ICONS[name]}
                 alt={name}
-                title={name}
-                className="w-12 h-12 object-contain opacity-90"
+                className="w-7 h-7 object-contain opacity-95"
               />
             </span>
           ))}
         </div>
-        <div className="flex flex-wrap justify-center gap-6 ml-[1.75rem]">
+        <div className="flex items-center justify-center gap-3 translate-x-1.5">
           {ROW2.map((name, i) => (
             <span
               key={name}
-              className="addfox-fall-icon flex items-center justify-center"
-              style={{ animationDelay: `${(i + ROW1.length) * 0.12}s` }}
+              className="addfox-fall-icon w-12 h-12 rounded-xl border border-[var(--addfox-home-border)] bg-[var(--addfox-home-block-bg)] flex items-center justify-center shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+              style={{ animationDelay: `${(i + ROW1.length) * 0.1}s` }}
+              title={name}
             >
               <img
                 src={BROWSER_ICONS[name]}
                 alt={name}
-                title={name}
-                className="w-12 h-12 object-contain opacity-90"
+                className="w-7 h-7 object-contain opacity-95"
               />
             </span>
           ))}
@@ -118,30 +118,37 @@ const LANG_NAMES = ["TypeScript", "JavaScript"];
 
 export function FeatureFrameworks() {
   return (
-    <div className="w-full min-h-24 flex flex-col items-center justify-center gap-4 p-3 pt-6">
-      <div className="flex flex-row items-end justify-center gap-4">
+    <div className="w-full h-full flex flex-col items-center justify-center gap-4 p-3">
+      <div className="flex flex-row items-center justify-center gap-2.5">
         {FRAMEWORK_NAMES.map((name, i) => (
           <span
             key={name}
             title={name}
-            className={i % 2 === 0 ? "translate-y-[-0.5rem]" : "translate-y-[0.5rem]"}
+            className={`w-11 h-11 rounded-xl border border-[var(--addfox-home-border)] bg-[var(--addfox-home-block-bg)] flex items-center justify-center shadow-[0_1px_2px_rgba(0,0,0,0.04)] ${
+              i % 2 === 0 ? "-translate-y-1.5" : "translate-y-1.5"
+            }`}
           >
             <img
               src={FRAMEWORK_ICONS[name]}
               alt={name}
-              className="w-12 h-12 object-contain opacity-90"
+              className="w-6 h-6 object-contain opacity-95"
             />
           </span>
         ))}
       </div>
-      <div className="flex flex-row items-center justify-center gap-4">
+      <div className="flex flex-row items-center justify-center gap-2.5">
         {LANG_NAMES.map((name) => (
-          <span key={name} title={name}>
+          <span
+            key={name}
+            title={name}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[var(--addfox-home-border)] bg-[var(--addfox-home-block-bg)] text-[11px] font-medium text-[var(--addfox-home-text)]"
+          >
             <img
               src={LANG_ICONS[name]}
               alt={name}
-              className="w-12 h-12 object-contain opacity-90"
+              className="w-4 h-4 object-contain rounded-[2px]"
             />
+            {name}
           </span>
         ))}
       </div>
@@ -172,30 +179,29 @@ export function FeatureContentUi() {
           <div className="addfox-skeleton-line h-5 w-full rounded" />
           <div className="addfox-skeleton-line h-5 w-[70%] rounded" />
         </div>
-        {/* Translation panel: orange+gray gradient; pointer has spacing from panel */}
+        {/* Translation panel: frosted copper-tinted popover, crisp and legible */}
         <div
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[100px] rounded border border-[var(--addfox-home-border)] shadow-md overflow-visible cursor-pointer"
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[148px] rounded-lg border border-[var(--addfox-home-border)] shadow-lg backdrop-blur-md overflow-visible"
           style={{ background: "var(--addfox-orange-panel-gradient)" }}
         >
-          {/* Pointer: triangle + vertical line, 45°, with gap from panel corner */}
-          <div className="absolute -left-3 -top-3" style={{ transform: "rotate(-45deg)" }} aria-hidden>
-            <svg width="12" height="14" viewBox="0 0 12 14" fill="none" stroke="var(--addfox-home-text)" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
+          {/* Pointer */}
+          <div className="absolute -left-2.5 -top-2.5" style={{ transform: "rotate(-45deg)" }} aria-hidden>
+            <svg width="11" height="13" viewBox="0 0 12 14" fill="none" stroke="var(--addfox-home-text)" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
               <path fill="var(--addfox-home-text)" d="M6 0 L12 7 L6 6 L0 7 Z" />
               <line x1="6" y1="6" x2="6" y2="14" />
             </svg>
           </div>
-          <div className="px-1.5 py-1 border-b border-[var(--addfox-home-border)] text-[0.6rem] font-medium text-[var(--addfox-home-text)]">
-            Translate
+          <div className="px-2 py-1 border-b border-[var(--addfox-home-border)] flex items-center justify-between text-[10px] font-semibold text-[var(--addfox-home-text)]">
+            <span>Translate</span>
+            <span className="text-[9px] font-mono text-[var(--addfox-home-muted)]">Shadow DOM</span>
           </div>
-          <div className="p-1 space-y-0.5">
-            <div className="text-[0.5rem] text-[var(--addfox-home-muted)]">Original</div>
-            <div className="text-[0.55rem] text-[var(--addfox-home-text)] leading-tight truncate">Selected text...</div>
-            <div className="text-[0.5rem] text-[var(--addfox-home-muted)] pt-0.5">Translation</div>
-            <div className="text-[0.55rem] text-[var(--addfox-home-text)] leading-tight">Translated result</div>
+          <div className="px-2 py-1.5 space-y-1">
+            <div className="text-[9px] text-[var(--addfox-home-muted)]">Selected text...</div>
+            <div className="text-[10.5px] font-medium text-[var(--addfox-home-text)] leading-snug">Translated result</div>
           </div>
-          <div className="px-1 pb-1 flex gap-0.5 border-t border-[var(--addfox-home-border)]">
-            <button type="button" className="flex-1 text-[0.5rem] py-0.5 rounded border border-[var(--addfox-home-border)] text-[var(--addfox-home-text)] cursor-pointer">Copy</button>
-            <span className="text-[0.5rem] text-[var(--addfox-home-muted)] py-0.5">EN → ZH</span>
+          <div className="px-2 py-1 flex items-center justify-between gap-1.5 border-t border-[var(--addfox-home-border)]">
+            <span className="text-[9px] px-1.5 py-0.5 rounded border border-[var(--addfox-home-border)] bg-[var(--addfox-home-block-bg)]/70 text-[var(--addfox-home-text)]">Copy</span>
+            <span className="text-[9px] font-mono text-[var(--addfox-home-muted)]">EN → ZH</span>
           </div>
         </div>
       </div>
@@ -306,11 +312,11 @@ export function FeatureBundleAnalysis() {
 
 const ZIP_FILE_LABELS = [".json", ".js", ".css", ".html", ".png"];
 
-const ZIP_RECT_W = 58;
-const ZIP_RECT_H = 36;
-const ZIP_RECT_GAP = 12;
+const ZIP_RECT_W = 50;
+const ZIP_RECT_H = 30;
+const ZIP_RECT_GAP = 10;
 const ZIP_VIEW_W = 320;
-const ZIP_VIEW_H = 240;
+const ZIP_VIEW_H = 220;
 
 function zipRectX(index: number) {
   const totalWidth = ZIP_FILE_LABELS.length * ZIP_RECT_W + (ZIP_FILE_LABELS.length - 1) * ZIP_RECT_GAP;
@@ -357,19 +363,21 @@ export function FeatureZip() {
               y={rectY}
               width={ZIP_RECT_W}
               height={ZIP_RECT_H}
-              rx="5"
-              ry="5"
+              rx="7"
+              ry="7"
               fill="var(--addfox-home-block-bg)"
+              stroke="var(--addfox-home-border)"
+              strokeWidth="1"
             />
             <text
               x={zipRectX(i) + ZIP_RECT_W / 2}
-              y={rectCenterY + 5}
+              y={rectCenterY + 4}
               textAnchor="middle"
-              fontSize="14"
+              fontSize="11.5"
               fontWeight="600"
               fill="var(--addfox-home-text)"
               stroke="none"
-              fontFamily="system-ui, sans-serif"
+              fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
             >
               {label}
             </text>
@@ -499,8 +507,8 @@ export function FeatureAiMetadataTerminal() {
             strokeWidth="1.5"
           />
           {/* File icon */}
-          <rect x={FILE_ICON_X} y={FILE_ICON_Y} width={FILE_ICON_SIZE} height={FILE_ICON_SIZE} rx="4" fill="#f97316" />
-          <text x={FILE_ICON_X + 6} y={FILE_ICON_Y + 16} fontSize="11" fill="white" fontWeight="700" fontFamily="system-ui, -apple-system, sans-serif">AI</text>
+          <rect x={FILE_ICON_X} y={FILE_ICON_Y} width={FILE_ICON_SIZE} height={FILE_ICON_SIZE} rx="5" fill="var(--rp-c-brand, #C85A1E)" />
+          <text x={FILE_ICON_X + 6} y={FILE_ICON_Y + 15} fontSize="10" fill="white" fontWeight="700" fontFamily="system-ui, -apple-system, sans-serif">AI</text>
           {/* Filename - using system font with better weight */}
           <text x={TEXT_X} y={TEXT_Y} fontSize="13" fill="var(--addfox-home-text, #1a1a1a)" fontFamily="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" fontWeight="500" letterSpacing="-0.3">
             llms.txt
@@ -570,21 +578,21 @@ export function FeatureAiMetadataTerminal() {
             width="54"
             height="40"
             rx="10"
-            fill="#1a1a1a"
+            fill="#141413"
           />
           {/* Left eye */}
-          <circle cx="24" cy="35" r="6" fill="#00ff88">
-            <animate attributeName="opacity" values="1;0.6;1" dur="2.5s" repeatCount="indefinite" />
+          <circle cx="24" cy="36" r="4.5" fill="var(--rp-c-brand-lighter, #EA9563)">
+            <animate attributeName="opacity" values="1;0.55;1" dur="2.5s" repeatCount="indefinite" />
           </circle>
           {/* Right eye */}
-          <circle cx="46" cy="35" r="6" fill="#00ff88">
-            <animate attributeName="opacity" values="1;0.6;1" dur="2.5s" repeatCount="indefinite" />
+          <circle cx="46" cy="36" r="4.5" fill="var(--rp-c-brand-lighter, #EA9563)">
+            <animate attributeName="opacity" values="1;0.55;1" dur="2.5s" repeatCount="indefinite" />
           </circle>
           {/* Smile */}
           <path
-            d="M 28 48 Q 35 52 42 48"
-            stroke="#00ff88"
-            strokeWidth="2"
+            d="M 28 48 Q 35 51.5 42 48"
+            stroke="var(--rp-c-brand-lighter, #EA9563)"
+            strokeWidth="1.8"
             strokeLinecap="round"
             fill="none"
           />
@@ -644,7 +652,7 @@ export function FeatureAiTerminal() {
             <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-[#f47067] text-black font-semibold"> error </span>
           </div>
         </div>
-        <div className="relative mt-1 flex-1 min-h-0 overflow-hidden isolate">
+        <div className="relative mt-1 flex-1 min-h-0 overflow-hidden isolate addfox-scroll-fade-y">
           <div className="addfox-ai-error-scroll">
             {[0, 1].map((copy) => (
               <div key={copy} className="addfox-ai-error-scroll-block">
@@ -657,6 +665,215 @@ export function FeatureAiTerminal() {
             ))}
           </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** Local MCP Server live tool-call animation (Agent <-> Addfox MCP <-> Extension). */
+export function FeatureMcpFlow() {
+  const calls = [
+    { tool: "get_session", res: "ready · 0.48s · build #12" },
+    { tool: "query_events", res: "0 errors · seq > 42" },
+    { tool: "inspect_extension", res: "MV3 · storage & DOM ok" },
+    { tool: "control_extension", res: "ACK · reloaded" },
+  ];
+  const [active, setActive] = React.useState(0);
+
+  React.useEffect(() => {
+    const id = setInterval(() => setActive((i) => (i + 1) % calls.length), 2000);
+    return () => clearInterval(id);
+  }, []);
+
+  const current = calls[active] ?? calls[0];
+
+  return (
+    <div className="w-full h-full flex flex-col justify-between p-4 rounded-xl border border-[var(--addfox-home-border)] bg-[var(--addfox-term-bg)]/80 font-mono text-xs">
+      {/* Top visual topology */}
+      <div className="flex items-center justify-between gap-2 pt-1">
+        <div className="px-2.5 py-1.5 rounded-lg border border-[var(--addfox-home-border)] bg-[var(--addfox-home-block-bg)] text-[11px] font-medium text-[var(--addfox-home-text)] shrink-0">
+          AI Agent
+        </div>
+        <div className="flex-1 flex items-center justify-center relative">
+          <div className="h-[1px] w-full bg-[var(--addfox-home-border)]" />
+          <span className="absolute px-1.5 py-0.5 rounded bg-[var(--addfox-term-bg)] text-[10px] text-[var(--rp-c-brand)]">
+            POST /mcp
+          </span>
+        </div>
+        <div className="px-2.5 py-1.5 rounded-lg border border-[rgba(200,90,30,0.22)] dark:border-[rgba(217,107,43,0.26)] bg-[var(--rp-c-brand-tint)] text-[11px] font-medium text-[var(--addfox-home-text)] shrink-0 flex items-center gap-1.5">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+          Addfox MCP
+        </div>
+      </div>
+
+      {/* Tool list with active highlight */}
+      <div className="flex flex-col gap-1.5 my-2.5">
+        {calls.map((c, i) => {
+          const isCurrent = i === active;
+          return (
+            <div
+              key={c.tool}
+              className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md border transition-all duration-300 ${
+                isCurrent
+                  ? "border-[rgba(200,90,30,0.22)] dark:border-[rgba(217,107,43,0.26)] bg-[var(--addfox-home-block-bg)] text-[var(--addfox-home-text)]"
+                  : "border-transparent bg-transparent text-[var(--addfox-home-muted)]/75"
+              }`}
+            >
+              <span className="truncate text-[11px]">{c.tool}()</span>
+              <span
+                className={`text-[10px] shrink-0 transition-opacity duration-300 ${
+                  isCurrent ? "opacity-100 text-emerald-600 dark:text-emerald-400" : "opacity-0"
+                }`}
+              >
+                200 OK
+              </span>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Live response strip */}
+      <div className="px-2.5 py-1.5 rounded-md bg-[var(--addfox-home-block-bg)] border border-[var(--addfox-home-border)] flex items-center justify-between gap-2 text-[11px]">
+        <span className="text-[var(--addfox-home-muted)] shrink-0">127.0.0.1:23334</span>
+        <span className="text-emerald-600 dark:text-emerald-400 truncate">{current.res}</span>
+      </div>
+    </div>
+  );
+}
+
+/** Zero-boilerplate app/ entry discovery to output mapping animation. */
+export function FeatureEntryDiscovery() {
+  const rows = [
+    { src: "app/popup/index.tsx", out: "popup.html" },
+    { src: "app/background/index.ts", out: "background.js" },
+    { src: "app/content/index.tsx", out: "content.js" },
+  ];
+  const [active, setActive] = React.useState(0);
+
+  React.useEffect(() => {
+    const id = setInterval(() => setActive((i) => (i + 1) % rows.length), 1700);
+    return () => clearInterval(id);
+  }, []);
+
+  return (
+    <div className="w-full h-full flex flex-col justify-center gap-2 p-3 rounded-xl border border-[var(--addfox-home-border)] bg-[var(--addfox-term-bg)]/80 font-mono text-[10.5px]">
+      {rows.map((r, i) => {
+        const isCurrent = i === active;
+        return (
+          <div
+            key={r.src}
+            className={`grid grid-cols-[1fr_auto_auto] items-center gap-1.5 px-2.5 py-1.5 rounded-lg border transition-all duration-300 ${
+              isCurrent
+                ? "border-[rgba(200,90,30,0.2)] dark:border-[rgba(217,107,43,0.24)] bg-[var(--addfox-home-block-bg)]"
+                : "border-[var(--addfox-home-border)] bg-[var(--addfox-home-block-bg)]/45 opacity-75"
+            }`}
+          >
+            <span className="text-[var(--addfox-home-text)] truncate">{r.src}</span>
+            <span className={`shrink-0 transition-colors ${isCurrent ? "text-[var(--rp-c-brand)]" : "text-[var(--addfox-home-muted)]"}`}>
+              →
+            </span>
+            <span className="text-emerald-600 dark:text-emerald-400 shrink-0">{r.out}</span>
+          </div>
+        );
+      })}
+      <div className="text-[10px] text-[var(--addfox-home-muted)] text-center pt-0.5 truncate">
+        Auto-wired into manifest.json
+      </div>
+    </div>
+  );
+}
+
+/** Persistent buildCache (Rspack 2.3 newCache) + isolated browser profile animation. */
+export function FeatureCacheProfile() {
+  const [warm, setWarm] = React.useState(false);
+
+  React.useEffect(() => {
+    const id = setInterval(() => setWarm((w) => !w), 2400);
+    return () => clearInterval(id);
+  }, []);
+
+  return (
+    <div className="w-full h-full flex flex-col justify-center gap-3 p-3.5 rounded-xl border border-[var(--addfox-home-border)] bg-[var(--addfox-term-bg)]/80 font-mono text-[11px]">
+      {/* Build cache row */}
+      <div className="p-2.5 rounded-lg border border-[var(--addfox-home-border)] bg-[var(--addfox-home-block-bg)]">
+        <div className="flex items-center justify-between mb-1.5">
+          <span className="text-[var(--addfox-home-text)] font-medium">buildCache · newCache</span>
+          <span className={`text-[10px] font-semibold transition-colors ${warm ? "text-emerald-600 dark:text-emerald-400" : "text-[var(--rp-c-brand)]"}`}>
+            {warm ? "warm hit · 0.08s" : "cold build · 0.48s"}
+          </span>
+        </div>
+        <div className="h-1.5 w-full rounded-full bg-[var(--addfox-term-bg)] overflow-hidden">
+          <div
+            className={`h-full rounded-full transition-all duration-500 ${
+              warm ? "w-[18%] bg-emerald-500" : "w-[82%] bg-[var(--rp-c-brand)]"
+            }`}
+          />
+        </div>
+      </div>
+
+      {/* Browser profile row */}
+      <div className="p-2.5 rounded-lg border border-[var(--addfox-home-border)] bg-[var(--addfox-home-block-bg)] flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <div className="text-[var(--addfox-home-text)] font-medium truncate">keepBrowserProfile</div>
+          <div className="text-[10px] text-[var(--addfox-home-muted)] truncate">
+            {warm ? "cookies & login preserved" : "clean profile on each run"}
+          </div>
+        </div>
+        <span
+          className={`px-2 py-0.5 rounded-md text-[10px] border transition-all duration-300 shrink-0 ${
+            warm
+              ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+              : "border-[var(--addfox-home-border)] bg-[var(--addfox-term-bg)] text-[var(--addfox-home-muted)]"
+          }`}
+        >
+          {warm ? "true" : "false"}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** Single addfox.config.ts unifying manifest, plugins, browser, cache, and test. */
+export function FeatureSingleConfig() {
+  const fields = [
+    { key: "manifest", val: "{ chromium, firefox }", cmd: "addfox build" },
+    { key: "plugins", val: "[pluginReact()]", cmd: "addfox dev" },
+    { key: "browser", val: "{ chrome, firefox }", cmd: "addfox dev -b edge" },
+    { key: "test", val: "{ testEnvironment }", cmd: "addfox test" },
+  ];
+  const [active, setActive] = React.useState(0);
+
+  React.useEffect(() => {
+    const id = setInterval(() => setActive((i) => (i + 1) % fields.length), 1700);
+    return () => clearInterval(id);
+  }, []);
+
+  const current = fields[active] ?? fields[0];
+
+  return (
+    <div className="w-full h-full flex flex-col justify-between p-3 rounded-xl border border-[var(--addfox-home-border)] bg-[var(--addfox-term-bg)]/80 font-mono text-[10.5px]">
+      <div className="text-[10px] text-[var(--addfox-home-muted)]">addfox.config.ts</div>
+      <div className="flex flex-col gap-0.5 flex-1 justify-center my-1">
+        {fields.map((f, i) => {
+          const isCurrent = i === active;
+          return (
+            <div
+              key={f.key}
+              className={`flex items-center gap-1.5 px-2 py-1 rounded transition-all duration-300 ${
+                isCurrent
+                  ? "bg-[var(--addfox-home-block-bg)] border border-[rgba(200,90,30,0.2)] dark:border-[rgba(217,107,43,0.24)] text-[var(--addfox-home-text)]"
+                  : "border border-transparent text-[var(--addfox-home-muted)]/80"
+              }`}
+            >
+              <span className={`shrink-0 ${isCurrent ? "text-[var(--rp-c-brand)]" : ""}`}>{f.key}:</span>
+              <span className="truncate">{f.val}</span>
+            </div>
+          );
+        })}
+      </div>
+      <div className="pt-1.5 border-t border-[var(--addfox-home-border)] flex items-center justify-between gap-2 text-[10px]">
+        <span className="text-[var(--addfox-home-muted)] shrink-0">CLI</span>
+        <span className="text-emerald-600 dark:text-emerald-400 truncate">$ {current.cmd}</span>
       </div>
     </div>
   );

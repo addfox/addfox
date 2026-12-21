@@ -11,10 +11,10 @@ interface BenchmarkData {
 }
 
 const BENCHMARK_DATA: BenchmarkData[] = [
-  { name: "addfox", version: "0.2.9", devTime: 1.56, buildTime: 1.04, size: 837, buildTool: "Rsbuild 2.2.1" },
-  { name: "extensionjs", version: "4.1.5", devTime: 2.86, buildTime: 1.61, size: 1906, buildTool: "Rspack 2.2.1" },
-  { name: "WXT", version: "0.21.4", devTime: 1.99, buildTime: 1.64, size: 810, buildTool: "Vite 8.1.2" },
-  { name: "plasmo", version: "0.90.5", devTime: 2.91, buildTime: 2.54, size: 1365, buildTool: "Parcel 2.9.3" },
+  { name: "addfox", version: "0.2.10", devTime: 1.89, buildTime: 1.11, size: 837, buildTool: "Rsbuild 2.3.8" },
+  { name: "WXT", version: "0.21.5", devTime: 2.59, buildTime: 1.97, size: 810, buildTool: "Vite 8.1.2" },
+  { name: "plasmo", version: "0.90.5", devTime: 3.6, buildTime: 3.55, size: 1365, buildTool: "Parcel 2.9.3" },
+  { name: "extensionjs", version: "4.4.2", devTime: 3.96, buildTime: 2.84, size: 1057, buildTool: "Rspack 2.3.3" },
 ];
 
 // Compute max values for percentage bars
@@ -36,48 +36,57 @@ function formatSize(kb: number): string {
   return `${kb.toFixed(0)}KB`;
 }
 
-function BenchmarkBarChart({ 
-  data, 
-  maxValue, 
+function BenchmarkBarChart({
+  data,
+  maxValue,
   unit = "s",
-  valueKey
+  valueKey,
 }: BarChartProps) {
-  // Sort by metric ascending (fastest / smallest first)
   const sortedData = [...data].sort((a, b) => a[valueKey] - b[valueKey]);
 
   return (
-    <div className="flex flex-col gap-3 w-full">
+    <div className="flex flex-col gap-3.5 w-full">
       {sortedData.map((item) => {
         const isFirst = item.name === "addfox";
         const value = item[valueKey];
-        const percentage = (value / maxValue) * 100;
-        
+        const percentage = Math.max(8, (value / maxValue) * 100);
+
         return (
-          <div key={item.name} className="flex items-center gap-3">
-            {/* Framework name */}
-            <div className="w-24 text-sm font-medium text-[var(--addfox-home-text)]">
-              <span className="capitalize">{item.name}</span>
-              <span className="block text-[10px] text-[var(--addfox-home-muted)] leading-tight">
-                v{item.version} · {item.buildTool}
+          <div key={item.name} className="flex flex-col gap-1.5">
+            <div className="flex items-baseline justify-between gap-2">
+              <div className="min-w-0 flex items-baseline gap-1.5 truncate">
+                <span
+                  className={`text-[0.875rem] capitalize truncate ${
+                    isFirst
+                      ? "font-semibold text-[var(--addfox-home-text)]"
+                      : "font-medium text-[var(--addfox-home-text)]/80"
+                  }`}
+                >
+                  {item.name}
+                </span>
+                <span className="text-[11px] text-[var(--addfox-home-muted)] truncate">
+                  {item.buildTool}
+                </span>
+              </div>
+              <span
+                className={`text-[0.8125rem] font-mono tabular-nums shrink-0 ${
+                  isFirst
+                    ? "text-[var(--rp-c-brand)] font-semibold"
+                    : "text-[var(--addfox-home-muted)]"
+                }`}
+              >
+                {valueKey === "size" ? formatSize(value) : `${value}${unit}`}
               </span>
             </div>
-            {/* Bar container */}
-            <div className="flex-1 h-7 bg-[var(--addfox-term-bg)] rounded-full overflow-hidden relative">
-              {/* Bar */}
+            <div className="w-full h-2.5 bg-[var(--addfox-term-bg)] rounded-full overflow-hidden">
               <div
                 className={`h-full rounded-full transition-all duration-700 ease-out ${
-                  isFirst 
-                    ? "bg-gradient-to-r from-[#F97316] to-[#FB923C]" 
-                    : "bg-gradient-to-r from-[#9CA3AF] to-[#D1D5DB] dark:from-[#6B7280] dark:to-[#9CA3AF]"
+                  isFirst
+                    ? "bg-[var(--rp-c-brand)]"
+                    : "bg-[#c8c5bc] dark:bg-[#43434a]"
                 }`}
                 style={{ width: `${percentage}%` }}
               />
-            </div>
-            {/* Value */}
-            <div className={`w-16 text-sm font-mono text-right ${
-              isFirst ? "text-[#F97316] font-semibold" : "text-[var(--addfox-home-muted)]"
-            }`}>
-              {valueKey === 'size' ? formatSize(value) : `${value}${unit}`}
             </div>
           </div>
         );
@@ -88,82 +97,76 @@ function BenchmarkBarChart({
 
 export function ReallyFastSection() {
   const t = useI18n();
-  
+
   return (
-    <section className="w-full mb-16">
+    <section className="w-full my-4">
       <div className="mx-auto">
-        {/* Header section */}
-        <div className="text-center mb-8">
-          <h2 className="addfox-section-title text-[1.75rem] font-bold text-[var(--addfox-home-text)] mb-6">
+        <div className="text-center mb-9">
+          <h2 className="addfox-section-title text-[clamp(1.5rem,3vw,2rem)] font-bold tracking-[-0.02em] text-[var(--addfox-home-text)] mb-5">
             {t("reallyFastTitle")}
           </h2>
-          <p className="text-[var(--addfox-home-muted)] text-base">
+          <p className="text-[var(--addfox-home-muted)] text-[0.96875rem] max-w-2xl mx-auto">
             {t("reallyFastSubtitle")}
           </p>
         </div>
-        
-        {/* Card */}
-        <div className="addfox-feature-card p-6 border border-[var(--addfox-home-border)]">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Dev speed */}
+
+        <div className="addfox-feature-card p-6 sm:p-7">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-7 lg:gap-8">
             <div className="flex flex-col">
-              <h3 className="text-sm font-semibold text-[var(--addfox-home-text)] mb-4 uppercase tracking-wide">
+              <h3 className="text-[0.8125rem] font-semibold text-[var(--addfox-home-text)] mb-4">
                 {t("reallyFastDevTitle")}
               </h3>
-              <BenchmarkBarChart 
-                data={BENCHMARK_DATA} 
-                maxValue={MAX_DEV_TIME + 0.5}
+              <BenchmarkBarChart
+                data={BENCHMARK_DATA}
+                maxValue={MAX_DEV_TIME + 0.4}
                 valueKey="devTime"
               />
-              <p className="text-xs text-[var(--addfox-home-muted)] mt-3">
+              <p className="text-xs text-[var(--addfox-home-muted)] mt-4 leading-relaxed">
                 {t("reallyFastDevDesc")}
               </p>
             </div>
-            
-            {/* Build speed */}
-            <div className="flex flex-col">
-              <h3 className="text-sm font-semibold text-[var(--addfox-home-text)] mb-4 uppercase tracking-wide">
+
+            <div className="flex flex-col lg:border-l lg:border-[var(--addfox-home-border)] lg:pl-7">
+              <h3 className="text-[0.8125rem] font-semibold text-[var(--addfox-home-text)] mb-4">
                 {t("reallyFastBuildTitle")}
               </h3>
-              <BenchmarkBarChart 
-                data={BENCHMARK_DATA} 
-                maxValue={MAX_BUILD_TIME + 0.5}
+              <BenchmarkBarChart
+                data={BENCHMARK_DATA}
+                maxValue={MAX_BUILD_TIME + 0.4}
                 valueKey="buildTime"
               />
-              <p className="text-xs text-[var(--addfox-home-muted)] mt-3">
+              <p className="text-xs text-[var(--addfox-home-muted)] mt-4 leading-relaxed">
                 {t("reallyFastBuildDesc")}
               </p>
             </div>
 
-            {/* Build size */}
-            <div className="flex flex-col">
-              <h3 className="text-sm font-semibold text-[var(--addfox-home-text)] mb-4 uppercase tracking-wide">
+            <div className="flex flex-col lg:border-l lg:border-[var(--addfox-home-border)] lg:pl-7">
+              <h3 className="text-[0.8125rem] font-semibold text-[var(--addfox-home-text)] mb-4">
                 {t("reallyFastSizeTitle")}
               </h3>
-              <BenchmarkBarChart 
-                data={BENCHMARK_DATA} 
-                maxValue={MAX_SIZE + 200}
+              <BenchmarkBarChart
+                data={BENCHMARK_DATA}
+                maxValue={MAX_SIZE + 180}
                 unit="KB"
                 valueKey="size"
               />
-              <p className="text-xs text-[var(--addfox-home-muted)] mt-3">
+              <p className="text-xs text-[var(--addfox-home-muted)] mt-4 leading-relaxed">
                 {t("reallyFastSizeDesc")}
               </p>
             </div>
           </div>
-          
-          {/* Footnote */}
-          <div className="mt-6 pt-4 border-t border-[var(--addfox-home-border)] text-center relative">
-            <p className="text-xs text-[var(--addfox-home-muted)] mb-2">
+
+          <div className="mt-7 pt-5 border-t border-[var(--addfox-home-border)] flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+            <p className="text-xs text-[var(--addfox-home-muted)] m-0">
               {t("reallyFastFootnote")}
             </p>
-            <a 
-              href="https://github.com/addfox/benchmark" 
-              target="_blank" 
+            <a
+              href="https://github.com/addfox/benchmark"
+              target="_blank"
               rel="noopener noreferrer"
-              className="inline-block text-xs text-[var(--rp-c-brand)] hover:underline px-2 py-1"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[var(--rp-c-brand)] hover:underline underline-offset-4 shrink-0"
             >
-              benchmark详情 →
+              Benchmark Repo
             </a>
           </div>
         </div>

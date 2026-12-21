@@ -28,7 +28,7 @@ export default defineConfig({
 
 - **Tipo**: `number`
 - **Valor por defecto**: `23333`
-- **Descripción**: Puerto del servidor WebSocket, utilizado para comunicación con la extensión durante el desarrollo
+- **Descripción**: puerto del servidor WebSocket, utilizado para comunicación con la extensión durante el desarrollo
 
 ```ts
 export default defineConfig({
@@ -42,7 +42,7 @@ export default defineConfig({
 
 - **Tipo**: `boolean`
 - **Valor por defecto**: `true`
-- **Descripción**: Si se recarga automáticamente la pestaña actual después de cambios en el content script
+- **Descripción**: puerto se recarga automáticamente la pestaña actual después de cambios en el content script
 
 ```ts
 export default defineConfig({
@@ -60,11 +60,11 @@ export default defineConfig({
 4. La extensión se recarga automáticamente, la página se actualiza
 
 :::tip Diferencia entre Background y Content
-- **Background** cambia: Toda la extensión se recarga, Service Worker se reinicia
-- **Content** cambia: La extensión se recarga + se reinyecta en la página
+- **Background** cambia: toda la extensión se recarga, Service Worker se reinicia
+- **Content** cambia: la extensión se recarga + se reinyecta en la página
 
 :::
 
 ## Configuraciones relacionadas
 
-- [guide/hmr](/guide/hmr) - Guía de recarga en caliente
+- [guide/hmr](/es/guide/hmr) - Guía de recarga en caliente

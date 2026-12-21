@@ -121,6 +121,6 @@ export default defineConfig({
 
 ## Siguientes pasos
 
-- [Configuración de browser](/guide/launch) — Configurar navegador para abrir automáticamente durante desarrollo
-- [Depuración de monitor](/guide/monitor) — Usar panel de monitoreo de errores para depurar
-- [Configuración de hot-reload](/config/hot-reload) — Opciones completas de configuración de recarga en caliente
+- [Configuración de browser](/es/guide/launch): configurar navegador para abrir automáticamente durante desarrollo
+- [Depuración de monitor](/es/guide/monitor): usar panel de monitoreo de errores para depurar
+- [Configuración de hot-reload](/es/config/hot-reload): opciones completas de configuración de recarga en caliente

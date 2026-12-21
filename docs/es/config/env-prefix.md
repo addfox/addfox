@@ -5,7 +5,7 @@ Addfox usa `loadEnv` de Rsbuild para cargar archivos `.env` en la raíz del proy
 ## Comportamiento predeterminado
 
 - **Prefijo predeterminado**: `ADDFOX_PUBLIC_`
-- **Código del cliente**: Entradas como background, content, popup, options, sidepanel, devtools
+- **Código del cliente**: entradas como background, content, popup, options, sidepanel, devtools
 - **Archivos cargados**: `.env`, `.env.local`, `.env.{mode}`, `.env.{mode}.local`
 
 ## Alcance de aplicación
@@ -47,4 +47,4 @@ const apiUrl = process.env.ADDFOX_PUBLIC_API_URL;
 
 ## Documentación relacionada
 
-- [guide/env-prefix](/guide/env-prefix) - Guía de uso de variables de entorno
+- [guide/env-prefix](/es/guide/env-prefix) - Guía de uso de variables de entorno

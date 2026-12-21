@@ -1,50 +1,55 @@
 ---
 name: addfox-skills
-description: Addfox インストール可能な Skill ライブラリドキュメント。このページは c:/programs/skills の現在の内容と一致しており、インストールコマンド、スキルリスト、ディレクトリ構造を含みます。
+description: Addfox 公式 Skills の使い方。インストールコマンド、スキル一覧、リポジトリ構成をまとめています。
 ---
 
 # Skills
 
-このページの内容は `c:/programs/skills` の現在のリポジトリと一致しています。
+Addfox でブラウザ拡張を作るときに使える Skills をまとめたリポジトリです。移行、ベストプラクティス、機能実装、デバッグ、テスト、パフォーマンス、セキュリティ、ストア公開をカバーしています。
 
-このリポジトリはインストール可能な Addfox 拡張機能開発 Skills を提供します。
+## インストール
 
-## 追加と使用
-
-プロジェクトルートで実行：
+`addfox create` で作成したプロジェクトには `AGENTS.md` と `.mcp.json` が最初から設定されています。既存のプロジェクトでは、プロジェクトのルートで `addfox mcp init` を実行してローカル MCP サーバーの `.mcp.json` を生成・更新できます：
 
 ```bash
-# このリポジトリのすべての skills をインストール
-npx skills add addmo-dev/skills
-
-# 指定した skills のみをインストール
-npx skills add addmo-dev/skills --skill migrate-to-addfox
-npx skills add addmo-dev/skills --skill addfox-best-practices
-npx skills add addmo-dev/skills --skill extension-functions-best-practices
-npx skills add addmo-dev/skills --skill addfox-debugging
-npx skills add addmo-dev/skills --skill addfox-testing
-
-# 最初に利用可能な skills を一覧表示
-npx skills add addmo-dev/skills --list
+addfox mcp init
 ```
 
-完全な GitHub URL も使用可能：
+GitHub から公式スキルライブラリ全体をインストールするには：
 
 ```bash
-npx skills add https://github.com/addmo-dev/skills
+# すべての skills をインストール
+npx skills add addfox/skills
+
+# 必要なものだけインストール
+npx skills add addfox/skills --skill migrate-to-addfox
+npx skills add addfox/skills --skill addfox-debugging
+
+# 先に一覧を確認
+npx skills add addfox/skills --list
 ```
 
-## Skills リスト
+GitHub の URL を直接指定してもかまいません：
+
+```bash
+npx skills add https://github.com/addfox/skills
+```
+
+## スキル一覧
 
 | Skill | 用途 |
 |-------|------|
-| **migrate-to-addfox** | 既存プロジェクトを WXT、Plasmo、Extension.js、またはフレームワークなしのソリューションから Addfox に移行します。 |
-| **addfox-best-practices** | Addfox プロジェクトのベストプラクティス：エントリー、設定、manifest、権限、クロスブラウザ、フレームワークスタイル、メッセージ通信など。 |
-| **extension-functions-best-practices** | 拡張機能の実装ガイド：ビデオ/オーディオ/画像/ダウンロード/AI/翻訳/パスワード管理/Web3 などの機能シナリオ。 |
-| **addfox-debugging** | Addfox ビルドと実行時の問題のトラブルシューティング：ターミナル、`.addfox/error.md`、`.addfox/meta.md` を組み合わせて特定。 |
-| **addfox-testing** | Addfox テストの実践：ユニットテストと E2E テストの選択、設定、実装方法。 |
+| **migrate-to-addfox** | 既存プロジェクトを WXT、Plasmo、Extension.js、またはフレームワークなしの構成から Addfox へ移行します。 |
+| **addfox-best-practices** | Addfox プロジェクトの書き方の約束事：エントリー、設定、manifest、権限、クロスブラウザ、フレームワークとスタイル、メッセージ通信。 |
+| **extension-functions-best-practices** | 拡張機能の実装方法：動画、音声、画像、ダウンロード、AI、翻訳、パスワード管理、Web3 など。 |
+| **convert-web-pages-to-browser-extensions** | 既存の Web ページを拡張のエントリーページに変換します。popup、options、sidepanel、devtools、newtab、独自エントリーに対応。 |
+| **addfox-debugging** | ビルド時と実行時の問題を調査します。ターミナル出力、`.addfox/error.md`、`.addfox/meta.md` から原因をたどります。 |
+| **addfox-testing** | テストの進め方：ユニットテストと E2E テストの使い分けと設定。 |
+| **addfox-performance-and-bundle** | ビルド速度、HMR の遅延、バンドルサイズ、実行時のコストを最適化します（Rsbuild 2.3+、`newCache`、Rsdoctor）。 |
+| **addfox-security-hardening** | セキュリティ強化：CSP、`web_accessible_resources`、content script の分離、postMessage の検証、環境変数のスコープ。 |
+| **addfox-store-publishing** | ストア公開の準備と確認：Chrome Web Store、Edge Add-ons、Firefox AMO の権限、プライバシー開示、MV3 ポリシー、パッケージング。 |
 
-## リポジトリ構造
+## リポジトリ構成
 
 ```tree
 skills/
@@ -57,16 +62,27 @@ skills/
 │   └── rules/
 ├── extension-functions-best-practices/
 │   ├── SKILL.md
-│   └── reference.md
+│   ├── reference.md
+│   └── rules/
+├── convert-web-pages-to-browser-extensions/
+│   ├── SKILL.md
+│   ├── reference.md
+│   └── examples.md
 ├── addfox-debugging/
 │   ├── SKILL.md
 │   └── reference.md
-└── addfox-testing/
-    ├── SKILL.md
-    └── reference.md
+├── addfox-testing/
+│   ├── SKILL.md
+│   └── reference.md
+├── addfox-performance-and-bundle/
+│   └── SKILL.md
+├── addfox-security-hardening/
+│   └── SKILL.md
+└── addfox-store-publishing/
+    └── SKILL.md
 ```
 
-## 説明
+## 補足
 
-- Skills は `skills CLI` を介してインストールされた後、プロジェクトのスキルディレクトリ（例：`.cursor/skills/` または `.agents/skills/`）にコピーされます。
-- まず全量をインストールし、チームのニーズに応じてよく使用するスキルを保持できます。
+- `skills` CLI でインストールすると、Skills はプロジェクトのスキルディレクトリ（`.cursor/skills/` や `.agents/skills/` など）にコピーされます。
+- まず全部入れてから、チームで使うものだけ残す運用でも構いません。

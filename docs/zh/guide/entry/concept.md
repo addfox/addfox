@@ -1,6 +1,6 @@
 # 入口概念
 
-**入口（Entry）** 对应浏览器扩展的各个功能模块，如后台脚本、内容脚本、弹窗页面等。Addfox 提供三种配置方式，你可以单独使用或混合使用。
+**入口（Entry）** 就是扩展里的一个个功能模块：后台脚本、内容脚本、弹窗页面等。入口有三种配置方式，可以单用，也可以混着用。
 
 ## 什么是入口
 
@@ -16,7 +16,7 @@
 | `devtools` | 开发者工具 | 自定义 DevTools 面板 |
 | `offscreen` | Offscreen 文档 | 需要 DOM API 的后台任务 |
 
-对 **`popup` / `options` / `sidepanel` / `devtools` / `offscreen`** 等需要 HTML 的入口：若**不提供**自定义 `index.html`，构建会**自动生成**页面，其中包含 **`<div id="root"></div>`**；**`<title>`** 与 **`manifest.name`** 一致；**标签页图标**通过 **`<link rel="icon">`** 使用 **`manifest.icons`**。使用自定义 HTML 模板时需自行编写 title、图标与挂载节点（详见 [基于文件的入口](/guide/entry/file-based)）。
+对 `popup` / `options` / `sidepanel` / `devtools` / `offscreen` 这类需要 HTML 的入口：不提供自定义 `index.html` 时，构建会自动生成页面，里面带上 `<div id="root"></div>`，`<title>` 取自 `manifest.name`，标签页图标通过 `<link rel="icon">` 指向 `manifest.icons`。用自定义 HTML 模板时，title、图标和挂载节点都要自己写（见[基于文件的入口](/zh/guide/entry/file-based)）。
 
 ## 配置方式
 
@@ -35,12 +35,12 @@ app/
 └── ...
 ```
 
-优点：
-- 零配置，遵循约定即可
-- 新增入口只需创建对应目录
-- 代码结构清晰
+好处是：
+- 不用写配置，按约定放文件就行
+- 加入口只需要建个目录
+- 目录结构一眼能看懂
 
-详见 [基于文件的入口](/guide/entry/file-based)。
+详见 [基于文件的入口](/zh/guide/entry/file-based)。
 
 ### 方式二：基于配置（entry + manifest）
 
@@ -71,9 +71,9 @@ export default defineConfig({
 
 三种方式可以混合使用，优先级如下：
 
-1. **最高**：`config.entry` 中配置的入口
-2. **第二**：manifest 中指定的源文件路径
-3. **第三**：自动发现
+1. `config.entry` 里配置的入口，优先级最高
+2. manifest 里指定的源文件路径
+3. 自动发现
 
 ```ts
 export default defineConfig({
@@ -158,6 +158,6 @@ export default defineConfig({
 
 ## 下一步
 
-- [基于文件的入口](/zh/guide/entry/file-based) — 学习约定式入口发现规则
-- [基于配置的入口](/zh/guide/entry/config-based) — 了解如何显式配置 entry + manifest
-- [manifest 配置](/zh/config/manifest) — 在 manifest 中配置扩展能力
+- [基于文件的入口](/zh/guide/entry/file-based)：约定式入口的发现规则
+- [基于配置的入口](/zh/guide/entry/config-based)：怎么显式配置 entry 和 manifest
+- [manifest 配置](/zh/config/manifest)：在 manifest 里声明扩展能力

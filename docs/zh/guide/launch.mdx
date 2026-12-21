@@ -2,7 +2,7 @@ import { Tab, Tabs, TabLabelPnpm, TabLabelNpm, TabLabelYarn, TabLabelBun } from 
 
 # 浏览器启动
 
-Addfox 可以在开发时自动启动浏览器并加载扩展，提升开发效率。
+开发时 Addfox 可以自动启动浏览器并加载扩展，省去手动装扩展的步骤。
 
 ## 快速开始
 
@@ -207,9 +207,9 @@ export default defineConfig({
 
 每个浏览器条目支持以下字段：
 
-- `path` — 浏览器可执行文件路径
-- `profile` — 自定义 user-data(profile)目录，相对路径相对项目根解析（默认 `<outputRoot>/cache/browser-profile/<name>-user-data`)
-- `keepBrowserProfile` — 跨启动保留该浏览器的 profile，覆盖顶层 `keepBrowserProfile`
+- `path`：浏览器可执行文件路径
+- `profile`：自定义 user-data（profile）目录，相对路径按项目根解析（默认 `<outputRoot>/cache/browser-profile/<name>-user-data`）
+- `keepBrowserProfile`：跨启动保留这个浏览器的 profile，覆盖顶层 `keepBrowserProfile`
 
 :::warning
 `browserPath` 已废弃，请迁移到 `browser`：
@@ -463,7 +463,7 @@ bunx addfox dev --debug
 
 ## 相关配置
 
-- [`browser`](/config/launch) - 浏览器配置（路径、profile、keepBrowserProfile)
-- [`keepBrowserProfile` / `buildCache`](/config/cache) - 缓存配置
-- [`hotReload`](/config/hot-reload) - 热重载配置
-- [`debug`](/config/debug) - 错误监控配置
+- [`browser`](/zh/config/launch)：浏览器配置（路径、profile、keepBrowserProfile）
+- [`keepBrowserProfile` / `buildCache`](/zh/config/cache)：缓存配置
+- [`hotReload`](/zh/config/hot-reload)：热重载配置
+- [`debug`](/zh/config/debug)：错误监控配置

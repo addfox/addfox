@@ -24,9 +24,9 @@ Extension reloads
 
 Browser extensions differ from regular web apps. After code changes:
 
-1. **Extension needs reload** — For manifest changes to take effect
-2. **Content Script needs re-injection** — To update scripts in pages
-3. **Service Worker needs restart** — For background script updates
+1. **The extension reloads**: manifest changes take effect
+2. **Content scripts re-inject**: pages get the updated scripts
+3. **The service worker restarts**: the background script updates
 
 The browser doesn't handle these automatically, so Addfox provides the Reload Manager to automate this process.
 
@@ -69,8 +69,8 @@ bun run dev
 
 The Reload Manager is a **helper extension** loaded alongside the main extension:
 
-1. Main extension — Your extension under development
-2. Reload Manager extension — Listens to WebSocket and controls main extension
+1. The main extension: your extension under development
+2. The Reload Manager extension: listens on the WebSocket and controls the main extension
 
 The Reload Manager extension:
 - Auto-installs in dev mode
@@ -115,5 +115,5 @@ Or use keyboard shortcuts:
 
 ## Related Configuration
 
-- [`hotReload`](/config/hot-reload) - Hot reload configuration
-- [guide/hmr](/guide/hmr) - Hot reload guide
+- [`hotReload`](/config/hot-reload): hot reload configuration
+- [Hot Reload (HMR)](/guide/hmr): how hot reload works

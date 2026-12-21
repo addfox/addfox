@@ -23,9 +23,9 @@ export default defineConfig({
 
 `appDir` を設定すると、以下の動作に影響を与えます：
 
-1. **エントリー検出** — `appDir` ディレクトリから自動的にエントリーを検出
-2. **entry パス解決** — `entry` 設定のパスは `appDir` からの相対パス
-3. **manifest 読み込み** — `appDir` またはそのサブディレクトリから manifest ファイルを読み込み
+1. **エントリー検出**：`appDir` ディレクトリから自動的にエントリーを検出
+2. **entry パス解決**：`entry` 設定のパスは `appDir` からの相対パス
+3. **manifest 読み込み**：`appDir` またはそのサブディレクトリから manifest ファイルを読み込み
 
 ## 例
 

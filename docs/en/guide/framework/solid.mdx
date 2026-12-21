@@ -2,16 +2,24 @@ import { Tab, Tabs, TabLabelPnpm, TabLabelNpm, TabLabelYarn, TabLabelBun } from 
 
 # Solid
 
-Add `@rsbuild/plugin-babel` and `@rsbuild/plugin-solid` to **plugins** in `addfox.config.ts` to enable Solid and JSX/TSX. Solid's JSX requires Babel, so both plugins are needed.
+Solid works directly. It uses fine-grained reactivity with no virtual DOM, so runtime overhead stays low.
 
-## Setup
+## Install
+
+Pick the Solid template when creating a project:
+
+```bash
+pnpm dlx addfox@latest create --framework solid
+```
+
+Or add it to an existing project:
 
 <Tabs>
   <Tab label={<TabLabelPnpm />}>
 
 ```bash
 pnpm add solid-js
-pnpm add @rsbuild/plugin-babel @rsbuild/plugin-solid -D
+pnpm add @rsbuild/plugin-solid @rsbuild/plugin-babel -D
 ```
 
   </Tab>
@@ -19,7 +27,7 @@ pnpm add @rsbuild/plugin-babel @rsbuild/plugin-solid -D
 
 ```bash
 npm install solid-js
-npm install @rsbuild/plugin-babel @rsbuild/plugin-solid -D
+npm install @rsbuild/plugin-solid @rsbuild/plugin-babel -D
 ```
 
   </Tab>
@@ -27,7 +35,7 @@ npm install @rsbuild/plugin-babel @rsbuild/plugin-solid -D
 
 ```bash
 yarn add solid-js
-yarn add @rsbuild/plugin-babel @rsbuild/plugin-solid -D
+yarn add @rsbuild/plugin-solid @rsbuild/plugin-babel -D
 ```
 
   </Tab>
@@ -35,17 +43,21 @@ yarn add @rsbuild/plugin-babel @rsbuild/plugin-solid -D
 
 ```bash
 bun add solid-js
-bun add @rsbuild/plugin-babel @rsbuild/plugin-solid -D
+bun add @rsbuild/plugin-solid @rsbuild/plugin-babel -D
 ```
 
   </Tab>
 </Tabs>
 
+## Configure
+
+Solid's JSX goes through Babel, so both plugins are needed:
+
 ```ts
 // addfox.config.ts
 import { defineConfig } from "addfox";
-import { pluginBabel } from "@rsbuild/plugin-babel";
-import { pluginSolid } from "@rsbuild/plugin-solid";
+import pluginBabel from "@rsbuild/plugin-babel";
+import pluginSolid from "@rsbuild/plugin-solid";
 
 export default defineConfig({
   plugins: [
@@ -55,6 +67,84 @@ export default defineConfig({
 });
 ```
 
+## Examples
+
+### Popup
+
+```tsx
+// app/popup/index.tsx
+import { render } from 'solid-js/web';
+import { App } from './App';
+import './index.css';
+
+render(() => <App />, document.getElementById('root')!);
+```
+
+```tsx
+// app/popup/App.tsx
+import { createSignal } from 'solid-js';
+
+export function App() {
+  const [count, setCount] = createSignal(0);
+
+  return (
+    <div class="p-4">
+      <h1 class="text-xl font-bold">Hello Solid!</h1>
+      <button
+        onClick={() => setCount((c) => c + 1)}
+        class="mt-2 px-4 py-2 bg-sky-500 text-white rounded"
+      >
+        Count: {count()}
+      </button>
+    </div>
+  );
+}
+```
+
+If you drop the `index.html` below and keep only `index.tsx`, the build generates the HTML for you, including `id="root"`, with the title and favicon taken from `manifest.name` / `manifest.icons` (see [File-based Entry](/guide/entry/file-based)).
+
+```html
+<!-- app/popup/index.html (optional; write the title and icons yourself) -->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Popup</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./index.tsx" data-addfox-entry></script>
+  </body>
+</html>
+```
+
+## Reactivity primitives
+
+Solid tracks dependencies at runtime, per computation, rather than re-rendering components.
+
+```tsx
+import { createEffect, createMemo, createSignal } from 'solid-js';
+
+const [count, setCount] = createSignal(0);
+
+// Recomputes only when count changes
+const doubled = createMemo(() => count() * 2);
+
+// Runs when its dependencies change
+createEffect(() => {
+  console.log('count is', count());
+});
+```
+
+Because components run once, read signals as functions: `count()`, not `count`.
+
+```tsx
+import { createResource } from 'solid-js';
+
+const [tabs] = createResource(() => chrome.tabs.query({}));
+```
+
 ## Related
 
-- [Basics](/guide/manifest), [entry](/guide/entry).
+- [Rsbuild Solid plugin](https://rsbuild.dev/plugins/list/plugin-solid)
+- [SolidJS docs](https://www.solidjs.com/)

@@ -1,0 +1,109 @@
+import { AgentInstallPrompt } from '@rspress/core/theme';
+
+# Introducción
+
+**Addfox** es un framework para desarrollar extensiones de navegador sobre [Rsbuild](https://rsbuild.dev). Puedes desarrollar y compilar extensiones para Chrome y Firefox en un mismo proyecto.
+
+![Descripción general de la arquitectura de Addfox](/addfox-architecture.png)
+
+## Por qué Addfox
+
+Las extensiones se construyen con HTML, JavaScript y CSS, así que empezar no es lo difícil. Lo que consume tiempo es lo de alrededor: recarga en caliente, depuración de errores y conectar el framework de frontend. Esas tres cosas siguen dando trabajo.
+
+Addfox cubre justo esa parte. Y como cada vez más gente escribe extensiones con IA, también prepara el contexto que necesita un agente.
+
+- **Estructura de proyecto amigable para la IA**: genera `llms.txt`, `meta.md` y otros documentos estructurados para que el asistente vea cómo está montado el proyecto y su configuración
+- **Errores en la terminal**: los errores de desarrollo salen en la terminal en lugar de DevTools, así que puedes pasarlos a Ask AI desde cualquier editor
+- **Soporte de Skills**: skills integrados como migrate-to-addfox y addfox-debugging para que el agente migre y depure código como espera Addfox
+- **Pocas restricciones de código**: no impone una estructura de archivos, así que el código generado por IA entra tal cual
+
+## Funciones
+
+### Para desarrollo
+
+| Función | Descripción |
+|---------|-------------|
+| **HMR rápido** | Un Reloader dedicado controla la actualización de la extensión, así que content_script y background se recargan en caliente |
+| **Varios navegadores** | Navegadores principales basados en Chromium y Firefox. Detecta la ruta de instalación sin configuración |
+| **Independiente del framework** | Vanilla, Vue, React, Preact, Svelte o Solid: el que ya uses |
+| **Content UI** | `defineContentUI`, `defineShadowContentUI` y `defineIframeContentUI` en `@addfox/utils` para Iframe, Shadow DOM o contenido normal |
+| **Ecosistema Rstack** | Rsdoctor y Rstest integrados para analizar el bundle y ejecutar tests unitarios y e2e |
+| **Salida zip** | El build también genera un zip de la extensión, listo para distribuir |
+
+### Para IA
+
+| Función | Descripción |
+|---------|-------------|
+| **llms.txt y metadatos markdown** | Información del plugin, detalles de errores y prompts que el agente puede leer |
+| **Bus unificado de eventos** | Dev registra consola, errores y fallos de red en `.addfox/logs.ndjson` (`addfox logs --json`); `--debug` añade bloques para IA en terminal y `.addfox/error.md` |
+| **MCP local + CDP** | Cinco herramientas con token (`get_session`, `query_events`, `inspect_extension`, `control_extension`, `query_extension_docs`) más CDP para probar en el navegador |
+
+## Conceptos básicos
+
+El framework se ocupa de las tareas que más estorban al desarrollar una extensión.
+
+- **Detección automática de entradas**: basta con colocar los archivos según la convención, sin configurar `entry`
+- **Gestión del manifest**: las rutas compiladas se inyectan solas
+- **Recarga automática en desarrollo**: un WebSocket vigila el final del build y refresca la extensión
+
+## Comparación con otras soluciones
+
+En este terreno ya hay frameworks maduros. WXT se apoya en Vite y ofrece un sistema de plugins bien resuelto con desarrollo por convenciones. Plasmo aporta integración con la nube y una experiencia lista para usar. Extension.js es deliberadamente mínimo y va bien para prototipos. En una tabla:
+
+| Solución | Herramienta de build | Versión | Experiencia de desarrollo | Flexibilidad |
+|----------|----------------------|---------|---------------------------|--------------|
+| Webpack/Vite a mano | Configuración propia | - | HMR manual | Control total |
+| Plasmo | Parcel | latest | Listo para usar | Por convenciones, con nube |
+| WXT | Vite | ^0.20.18 | Listo para usar | Por convenciones, ecosistema amplio |
+| Extension.js | Rspack | latest | Listo para usar | Sin configuración, mínimo |
+| **Addfox** | **Rsbuild 2.3.8** | **0.2.10** | **Listo para usar** | **Pocas convenciones + nativo para IA** |
+
+En qué se diferencia Addfox:
+
+- **Arranque y HMR más rápidos**: la base es Rsbuild, así que arranca y recompila más rápido que las opciones con Vite o Parcel
+- **Pensado para desarrollo con IA**: `llms.txt`, salida de errores estructurada y Skills
+- **Pocas convenciones**: no impone estructura de archivos ni tiene API propia
+- **Independiente del framework en la práctica**: sin componentes envoltorio ni adaptadores, el framework de UI se usa tal cual
+
+## Inicio rápido
+
+### Dejar que un agente de IA lo cree y configure
+
+<AgentInstallPrompt showHeader={false} />
+
+<details>
+<summary>Prompt por defecto en texto plano (que lee AI / llms.txt)</summary>
+
+```text
+Implementa y prueba en el navegador una extensión con Addfox que cumpla este objetivo.
+
+Crea una lista de lectura. Desde el panel emergente, guarda el título y la URL de la pestaña actual con un clic y sin duplicados. Permite eliminar entradas y conserva la lista al volver a abrir el panel.
+
+1. Si no existe `my-extension`, ejecuta `npx addfox@latest create my-extension --framework react --language ts --style none --unit --skills` e `npm install` y trabaja dentro de `my-extension`. No sobrescribas proyectos existentes. El scaffold ya genera AGENTS.md, .mcp.json y las Skills oficiales.
+2. Lee AGENTS.md y sigue la Skill addfox-best-practices instalada. Inicia `npx addfox dev --mcp` en segundo plano y conéctate a MCP mediante .mcp.json (o mcpUrl en .addfox/session.json). Si cambió el puerto, ejecuta `npx addfox mcp init` y vuelve a conectar. No reveles sessionToken.
+3. Implementa el flujo completo con los permisos mínimos, verifícalo en el navegador con el ciclo de Addfox MCP, añade pruebas y ejecuta `npx addfox test` y `npx addfox build --no-open`. Corrige los fallos y repite la prueba (si MCP no está disponible, usa `npx addfox logs --follow --all --json`). Explica cómo probar la extensión, qué verificaste y qué quedó pendiente.
+```
+
+</details>
+
+### O crear con el scaffolding
+
+```bash
+# Crear el proyecto
+npx addfox@latest create
+# o: pnpm dlx addfox@latest create
+
+# Entrar en el proyecto
+cd my-extension
+
+# Arrancar el servidor de desarrollo
+pnpm dev
+```
+
+Edita `app/popup/index.tsx` y guarda: la extensión se recarga sola.
+
+## Siguientes pasos
+
+- [Instalación](/es/guide/install): pasos completos para crear el proyecto
+- [Estructura de directorios](/es/guide/app-dir): cómo se organiza el proyecto
+- [Referencia de configuración](/es/config/manifest): todas las opciones

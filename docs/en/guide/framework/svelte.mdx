@@ -2,9 +2,17 @@ import { Tab, Tabs, TabLabelPnpm, TabLabelNpm, TabLabelYarn, TabLabelBun } from 
 
 # Svelte
 
-Add `@rsbuild/plugin-svelte` to **plugins** in `addfox.config.ts` to enable Svelte (`.svelte` files).
+Svelte does its optimization at build time, so the output is small and the runtime is light, which suits extensions well.
 
-## Setup
+## Install
+
+Pick the Svelte template when creating a project:
+
+```bash
+pnpm dlx addfox@latest create --framework svelte
+```
+
+Or add it to an existing project:
 
 <Tabs>
   <Tab label={<TabLabelPnpm />}>
@@ -41,6 +49,8 @@ bun add @rsbuild/plugin-svelte -D
   </Tab>
 </Tabs>
 
+## Configure
+
 ```ts
 // addfox.config.ts
 import { defineConfig } from "addfox";
@@ -51,6 +61,129 @@ export default defineConfig({
 });
 ```
 
+## Project structure
+
+```
+app/
+├── background/
+│   └── index.ts
+├── content/
+│   └── index.ts
+├── popup/
+│   ├── App.svelte
+│   ├── index.html
+│   └── index.ts
+├── options/
+│   ├── App.svelte
+│   ├── index.html
+│   └── index.ts
+└── manifest.json
+```
+
+## Examples
+
+### Popup
+
+```ts
+// app/popup/index.ts
+import { mount } from 'svelte';
+import App from './App.svelte';
+import './index.css';
+
+mount(App, { target: document.getElementById('root')! });
+```
+
+```svelte
+<!-- app/popup/App.svelte -->
+<script>
+  let count = 0;
+</script>
+
+<div class="p-4">
+  <h1 class="text-xl font-bold">Hello Svelte!</h1>
+  <button class="mt-2 px-4 py-2 bg-orange-500 text-white rounded" onclick={() => count++}>
+    Count: {count}
+  </button>
+</div>
+```
+
+If you drop the `index.html` below and keep only `index.ts`, the build generates the HTML for you, including `id="root"`, with the title and favicon taken from `manifest.name` / `manifest.icons` (see [File-based Entry](/guide/entry/file-based)).
+
+```html
+<!-- app/popup/index.html (optional; write the title and icons yourself) -->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Popup</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./index.ts" data-addfox-entry></script>
+  </body>
+</html>
+```
+
+## Stores
+
+Svelte stores are the built-in way to share state across components and entries.
+
+```ts
+// app/stores/counter.ts
+import { writable } from 'svelte/store';
+
+export const count = writable(0);
+
+export function increment() {
+  count.update((n) => n + 1);
+}
+```
+
+```svelte
+<script>
+  import { count, increment } from '../stores/counter';
+</script>
+
+<button onclick={increment}>Count: {$count}</button>
+```
+
+Persisting a store to `chrome.storage` keeps state across popup closes and service worker restarts:
+
+```ts
+import { writable } from 'svelte/store';
+
+export const theme = writable('light');
+
+theme.subscribe((value) => {
+  chrome.storage.local.set({ theme: value });
+});
+```
+
+## Calling extension APIs
+
+```svelte
+<script>
+  import { onMount } from 'svelte';
+
+  let tabs = [];
+
+  onMount(async () => {
+    tabs = await chrome.tabs.query({});
+  });
+
+  function activate(tabId) {
+    chrome.tabs.update(tabId, { active: true });
+  }
+</script>
+
+<ul>
+  {#each tabs as tab (tab.id)}
+    <li onclick={() => activate(tab.id)}>{tab.title}</li>
+  {/each}
+</ul>
+```
+
 ## Related
 
-- [Basics](/guide/manifest), [entry](/guide/entry).
+- [Rsbuild Svelte plugin](https://rsbuild.dev/plugins/list/plugin-svelte)
+- [Svelte docs](https://svelte.dev/)

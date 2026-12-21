@@ -80,6 +80,29 @@ function buildTransformedCode(entryName: string, originalCode: string): string {
   return parts.join("\n");
 }
 
+function escapeRegExp(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Builds an exact-path RegExp matching only the given reload-manager entry files.
+ * Evaluated natively in Rust by Rspack's rule matcher so `api.transform` skips
+ * all other project modules and `node_modules` without crossing the N-API boundary.
+ */
+export function buildReloadEntryTest(
+  entriesOrPaths: ReloadManagerEntry[] | string[]
+): RegExp | null {
+  if (entriesOrPaths.length === 0) return null;
+  const entries = normalizeEntries(entriesOrPaths);
+  const patterns = entries
+    .map((e) => normalizePathForCompare(e.path))
+    .filter(Boolean)
+    .map((p) => escapeRegExp(p).replace(/\//g, "[\\\\/]"));
+  if (patterns.length === 0) return null;
+  const flags = process.platform === "win32" ? "i" : "";
+  return new RegExp(`^(?:${patterns.join("|")})$`, flags);
+}
+
 /**
  * Transforms content/background entry modules:
  * - Injects entry tag comment (addfox-entry:content / addfox-entry:background) at top when entries have names.

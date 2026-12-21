@@ -4,8 +4,8 @@ Addfox는 개발 속도를 높이기 위해 프로젝트에 `.addfox/cache` 디�
 
 ## `.addfox/cache`에 저장되는 것
 
-- **`cache/build/`** — Rspack 영구 빌드 캐시. 기본적으로 활성화되어 있으며 리빌드와 dev 재시작을 가속합니다. [`buildCache`](/config/cache)로 구성할 수 있습니다.
-- **`cache/browser-profile/`** — Chromium user-data(profile) 디렉토리. 기본적으로 모든 `addfox dev` 실행은 **새로운 profile**로 시작하며, [`keepBrowserProfile`](/config/cache)(최상위 구성, 브라우저별 재정의, 또는 `--keep-browser-profile` CLI 플래그)를 활성화한 경우에만 실행 사이에 profile이 유지됩니다.
+- **`cache/build/`**: Rspack 영구 빌드 캐시. 기본적으로 활성화되어 있으며 리빌드와 dev 재시작을 가속합니다. [`buildCache`](/ko/config/cache)로 구성할 수 있습니다.
+- **`cache/browser-profile/`**: Chromium user-data(profile) 디렉토리. 기본적으로 모든 `addfox dev` 실행은 **새로운 profile**로 시작하며, [`keepBrowserProfile`](/ko/config/cache)(최상위 구성, 브라우저별 재정의, 또는 `--keep-browser-profile` CLI 플래그)를 활성화한 경우에만 실행 사이에 profile이 유지됩니다.
 
 실제 파일은 플랫폼과 모드에 따라 다를 수 있지만 목표는 동일합니다: **반복되는 cold 초기화 방지**.
 
@@ -26,4 +26,4 @@ Addfox는 개발 속도를 높이기 위해 프로젝트에 `.addfox/cache` 디�
 
 ## 관련 설정
 
-- [`keepBrowserProfile` / `buildCache`](/config/cache) - 캐시 구성
+- [`keepBrowserProfile` / `buildCache`](/ko/config/cache) - 캐시 구성

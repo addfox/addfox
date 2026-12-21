@@ -164,4 +164,4 @@ export default defineConfig({
 
 ## Связанная конфигурация
 
-- [`plugins`](/config/plugins) — конфигурация плагинов Rsbuild
+- [`plugins`](/ru/config/plugins): конфигурация плагинов Rsbuild

@@ -24,9 +24,9 @@ WebSocket 发送重载信号
 
 浏览器扩展与普通 Web 应用不同，代码变更后需要：
 
-1. **重新加载扩展** — 让 manifest 变更生效
-2. **重新注入 Content Script** — 更新页面中的脚本
-3. **重启 Service Worker** — 让后台脚本更新
+1. **重新加载扩展**：让 manifest 变更生效
+2. **重新注入 Content Script**：更新页面中的脚本
+3. **重启 Service Worker**：让后台脚本更新
 
 浏览器本身不会自动处理这些，所以 Addfox 提供了重载管理器来自动化这个过程。
 
@@ -69,8 +69,8 @@ bun run dev
 
 重载管理器是一个**辅助扩展**，与主扩展一起加载：
 
-1. 主扩展 — 你的开发中的扩展
-2. 重载管理器扩展 — 监听 WebSocket 并控制主扩展
+1. 主扩展：你正在开发的扩展
+2. 重载管理器扩展：监听 WebSocket 并控制主扩展
 
 重载管理器扩展：
 - 在开发模式下自动安装
@@ -115,5 +115,5 @@ export default defineConfig({
 
 ## 相关配置
 
-- [`hotReload`](/config/hot-reload) - 热重载配置
-- [guide/hmr](/guide/hmr) - 热更新指南
+- [`hotReload`](/zh/config/hot-reload)：热重载配置
+- [热更新（HMR）](/zh/guide/hmr)：热更新的工作机制

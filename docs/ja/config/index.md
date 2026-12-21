@@ -11,3 +11,4 @@ title: 設定
 - [appDir](/ja/config/app-dir)
 - [envPrefix](/ja/config/env-prefix)
 - [hotReload](/ja/config/hot-reload)
+- [experiments](/ja/config/experiments) · 実験的な機能

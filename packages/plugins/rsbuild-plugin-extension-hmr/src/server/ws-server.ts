@@ -2,8 +2,20 @@ import { createServer } from "node:http";
 import { join } from "node:path";
 import { mkdir, unlink, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
+import { randomUUID } from "node:crypto";
 import { WebSocketServer, WebSocket } from "ws";
-import { logDone, logDoneTimed, writeExtensionErrorBlock, isVerboseLogEnabled } from "@addfox/common";
+import {
+  logDone,
+  logDoneTimed,
+  writeExtensionErrorBlock,
+  isVerboseLogEnabled,
+  createRuntimeEventStore,
+  getEventLogPath,
+  type RuntimeEventStore,
+  type RuntimeEventInput,
+  type ControlCommand,
+  type ControlResult,
+} from "@addfox/common";
 import { detectFrontendFramework } from "@addfox/core";
 import type { ReloadKind } from "../hmr/scope";
 
@@ -12,6 +24,227 @@ let httpServer: ReturnType<typeof createServer> | null = null;
 
 /** Stored when startWebSocketServer is called with debug opts; used by error handler. */
 let debugServerOpts: DebugServerOpts | null = null;
+let sharedEventStore: RuntimeEventStore | null = null;
+let currentBuildId = 0;
+const attachedClients = new Set<WebSocket>();
+const targetClients = new Set<WebSocket>();
+const pendingControls = new Map<
+  string,
+  { resolve: (result: ControlResult) => void; timer: ReturnType<typeof setTimeout> }
+>();
+
+const MAX_RUNTIME_ERRORS = 100;
+const runtimeErrors: ExtensionErrorPayload[] = [];
+
+function getOrCreateEventStore(opts?: DebugServerOpts | null): RuntimeEventStore {
+  if (sharedEventStore) return sharedEventStore;
+  sharedEventStore = createRuntimeEventStore({
+    sessionId: opts?.sessionId ?? randomUUID(),
+    logFilePath: opts?.root ? getEventLogPath(opts.root, opts.outputRoot ?? ".addfox") : undefined,
+  });
+  return sharedEventStore;
+}
+
+export function getEventStore(opts?: DebugServerOpts | null): RuntimeEventStore {
+  return getOrCreateEventStore(opts ?? debugServerOpts);
+}
+
+export function setCurrentBuildId(buildId: number): void {
+  currentBuildId = buildId;
+}
+
+export function getCurrentBuildId(): number {
+  return currentBuildId;
+}
+
+export function getWebSocketPort(): number | null {
+  const addr = httpServer?.address();
+  return typeof addr === "object" && addr ? addr.port : null;
+}
+
+export function isBrowserAttached(): boolean {
+  return attachedClients.size > 0 || targetClients.size > 0;
+}
+
+export async function sendControlCommand(
+  command: Omit<ControlCommand, "actionId">,
+  timeoutMs = 4000
+): Promise<ControlResult> {
+  const actionId = randomUUID();
+  const geckoReload = command.action === "reload" && firefoxReloadHandler;
+  if (geckoReload) {
+    try {
+      await geckoReload();
+    } catch (err) {
+      return { actionId, ok: false, error: err instanceof Error ? err.message : String(err) };
+    }
+    if (command.reloadKind !== "toggle-extension-refresh-page") {
+      return { actionId, ok: true, data: { reloaded: true } };
+    }
+  }
+  const directTarget = Array.from(targetClients).find((ws) => ws.readyState === WebSocket.OPEN);
+  const managerTarget = Array.from(attachedClients).find((ws) => ws.readyState === WebSocket.OPEN);
+  const isToggleReload = command.action === "reload" && command.reloadKind?.startsWith("toggle-");
+  // Background handles reload-extension directly; manifest/permission toggle reloads require reload-manager.
+  const target =
+    command.action === "reload"
+      ? isToggleReload
+        ? managerTarget
+        : (directTarget ?? managerTarget)
+      : directTarget;
+  if (!target) {
+    return Promise.resolve({
+      actionId,
+      ok: false,
+      error: isToggleReload ? "Reload manager is not attached" : "Browser session is not attached",
+    });
+  }
+  return new Promise<ControlResult>((resolve) => {
+    const timer = setTimeout(() => {
+      pendingControls.delete(actionId);
+      resolve({ actionId, ok: false, error: `Control action ${command.action} timed out` });
+    }, timeoutMs);
+    pendingControls.set(actionId, { resolve, timer });
+    target.send(JSON.stringify({ type: "addfox-control", actionId, ...command, alreadyReloaded: geckoReload ? true : undefined }), (err) => {
+      if (err) {
+        clearTimeout(timer);
+        pendingControls.delete(actionId);
+        resolve({ actionId, ok: false, error: err.message });
+      }
+    });
+  });
+}
+
+/** Return captured runtime errors (optionally filtered by entry name). */
+export function getRuntimeErrors(entry?: string): ExtensionErrorPayload[] {
+  if (!entry) return [...runtimeErrors];
+  const target = entry.trim().toLowerCase();
+  return runtimeErrors.filter((e) => (e.entry ?? "").trim().toLowerCase() === target);
+}
+
+/** Clear all captured runtime errors from memory. */
+export function clearRuntimeErrors(): void {
+  runtimeErrors.length = 0;
+  sharedEventStore?.clear();
+}
+
+function recordRuntimeError(payload: ExtensionErrorPayload): void {
+  runtimeErrors.push({
+    ...payload,
+    time: payload.time ?? Date.now(),
+  });
+  if (runtimeErrors.length > MAX_RUNTIME_ERRORS) {
+    runtimeErrors.splice(0, runtimeErrors.length - MAX_RUNTIME_ERRORS);
+  }
+}
+
+let lastErrorSignature = "";
+let lastErrorAt = 0;
+
+function ingestProbeEvents(events: RuntimeEventInput[]): void {
+  if (!Array.isArray(events) || events.length === 0) return;
+  const store = getOrCreateEventStore(debugServerOpts);
+  // Browsers fire both addEventListener("error"/"unhandledrejection") and the on* property
+  // fallback used for Firefox sandboxes; collapse identical errors fired in the same tick.
+  const now = Date.now();
+  const deduped = events.filter((event) => {
+    if (event.kind !== "error" && event.kind) return true;
+    const signature = `${event.context ?? ""}:${event.message ?? ""}`;
+    if (signature === lastErrorSignature && now - lastErrorAt < 100) return false;
+    lastErrorSignature = signature;
+    lastErrorAt = now;
+    return true;
+  });
+  if (deduped.length === 0) return;
+  store.ingest(deduped, currentBuildId);
+  for (const event of deduped) {
+    if (event.kind === "error" || !event.kind) {
+      const payload: ExtensionErrorPayload = {
+        entry: event.context,
+        type: event.kind ?? "error",
+        message: event.message,
+        stack: event.stack,
+        filename: event.filename,
+        lineno: event.lineno,
+        colno: event.colno,
+        time: event.timestamp,
+      };
+      recordRuntimeError(payload);
+      logExtensionErrorToTerminal(payload, debugServerOpts);
+      if (debugServerOpts?.debug && debugServerOpts.root && debugServerOpts.outputRoot) {
+        writeErrorMdAsync(debugServerOpts.root, debugServerOpts.outputRoot, payload);
+      }
+    }
+  }
+}
+
+function isValidSessionToken(token: unknown): boolean {
+  const expected = debugServerOpts?.sessionToken;
+  if (!expected) return true;
+  return token === expected;
+}
+
+function handleSocketMessage(ws: WebSocket, data: Buffer): void {
+  const text = data.toString("utf-8");
+  if (text.startsWith("{")) {
+    try {
+      const msg = JSON.parse(text) as {
+        type?: string;
+        token?: unknown;
+        events?: RuntimeEventInput[];
+        actionId?: string;
+        ok?: boolean;
+        data?: unknown;
+        error?: string;
+      };
+      if (msg.type === "addfox-hello") {
+        if (!isValidSessionToken(msg.token)) return;
+        attachedClients.add(ws);
+        return;
+      }
+      if (msg.type === "addfox-target-hello") {
+        if (!isValidSessionToken(msg.token)) return;
+        targetClients.add(ws);
+        return;
+      }
+      if (msg.type === "addfox-find-tab") {
+        if (!isValidSessionToken(msg.token)) return;
+        const manager = Array.from(attachedClients).find((client) => client.readyState === WebSocket.OPEN);
+        if (manager) manager.send(text);
+        return;
+      }
+      if (msg.type === "addfox-events" && Array.isArray(msg.events)) {
+        if (!isValidSessionToken(msg.token)) return;
+        ingestProbeEvents(msg.events);
+        return;
+      }
+      if (msg.type === "addfox-ack" && typeof msg.actionId === "string") {
+        if (!isValidSessionToken(msg.token)) return;
+        const pending = pendingControls.get(msg.actionId);
+        if (pending) {
+          clearTimeout(pending.timer);
+          pendingControls.delete(msg.actionId);
+          pending.resolve({
+            actionId: msg.actionId,
+            ok: Boolean(msg.ok),
+            data: msg.data,
+            error: msg.error,
+          });
+        }
+      }
+    } catch {
+      // Ignore malformed frames
+    }
+    return;
+  }
+  if (text === "firefox-reload-addon") {
+    if (firefoxReloadHandler) {
+      firefoxReloadHandler().catch((err: Error) => {
+        logDone("Firefox RDP reload failed:", err.message);
+      });
+    }
+  }
+}
 
 /** Handler for Firefox addon reload via RDP (set by CLI). */
 let firefoxReloadHandler: (() => Promise<void>) | null = null;
@@ -40,7 +273,13 @@ export type DebugServerOpts = {
   root?: string;
   outputRoot?: string;
   distPath?: string;
+  sessionId?: string;
+  sessionToken?: string;
 };
+
+function isWebPageOrigin(origin: string | undefined): boolean {
+  return Boolean(origin && /^https?:\/\//i.test(origin));
+}
 
 function getBundlerLine(): string {
   return "bundler: rsbuild";
@@ -85,7 +324,9 @@ export function buildExtensionErrorLines(
 }
 
 function logExtensionErrorToTerminal(payload: ExtensionErrorPayload, opts: DebugServerOpts | null): void {
-  writeExtensionErrorBlock(buildExtensionErrorLines(payload, opts));
+  writeExtensionErrorBlock(opts?.debug
+    ? buildExtensionErrorLines(payload, opts)
+    : [`[${payload.entry ?? "unknown"}] ${payload.message ?? "Unknown error"}`]);
 }
 
 function buildErrorMarkdown(payload: ExtensionErrorPayload, root?: string): string {
@@ -199,25 +440,44 @@ function handleHttpRequest(
 ): void {
   // Allow extension pages (chrome-extension:// / moz-extension://) to post errors.
   res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, x-addfox-token");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-  if (req.method === "OPTIONS" && req.url === "/addfox-error") {
+  if (req.method === "OPTIONS" && (req.url === "/addfox-error" || req.url === "/addfox-events")) {
     res.writeHead(204).end();
     return;
   }
-  if (req.method === "POST" && req.url === "/addfox-error") {
+  if (req.method === "POST" && (req.url === "/addfox-error" || req.url === "/addfox-events")) {
     let body = "";
     req.setEncoding("utf8");
     req.on("data", (chunk: string) => { body += chunk; });
     req.on("end", () => {
+      const headerToken = req.headers["x-addfox-token"];
+      if (isWebPageOrigin(req.headers.origin) || (debugServerOpts?.sessionToken && !isValidSessionToken(headerToken))) {
+        res.writeHead(403).end();
+        return;
+      }
       try {
-        const payload = JSON.parse(body) as ExtensionErrorPayload;
-        if (payload && (payload.entry != null || payload.message != null)) {
-          const opts = debugServerOpts;
-          logExtensionErrorToTerminal(payload, opts);
-          if (opts?.debug && opts.root && opts.outputRoot) {
-            writeErrorMdAsync(opts.root, opts.outputRoot, payload);
-          }
+        const parsed = JSON.parse(body) as ExtensionErrorPayload & { type?: string; token?: unknown; events?: RuntimeEventInput[] };
+        if (!isValidSessionToken(parsed?.token ?? headerToken)) {
+          res.writeHead(403).end();
+          return;
+        }
+        if (parsed?.type === "addfox-events" && Array.isArray(parsed.events)) {
+          ingestProbeEvents(parsed.events);
+        } else if (parsed && (parsed.entry != null || parsed.message != null)) {
+          ingestProbeEvents([
+            {
+              kind: "error",
+              level: "error",
+              context: parsed.entry,
+              message: parsed.message ?? "Unknown error",
+              stack: parsed.stack,
+              filename: parsed.filename,
+              lineno: parsed.lineno,
+              colno: parsed.colno,
+              timestamp: parsed.time,
+            },
+          ]);
         }
       } catch { /* ignore */ }
       res.writeHead(204).end();
@@ -246,6 +506,7 @@ async function startHttpServerOnly(
   opts: DebugServerOpts | null
 ): Promise<void> {
   debugServerOpts = opts ?? null;
+  clearRuntimeErrors();
   if (opts?.debug && opts.root && opts.outputRoot) {
     deleteErrorMdOnStart(opts.root, opts.outputRoot);
   }
@@ -268,6 +529,19 @@ export async function startWebSocketServer(
   opts?: DebugServerOpts,
   mode: WsServerMode = "full"
 ): Promise<WebSocketServer | null> {
+  if (httpServer && opts?.sessionId) {
+    const sameSession = debugServerOpts?.sessionId === opts.sessionId &&
+      debugServerOpts.sessionToken === opts.sessionToken;
+    if (!sameSession) {
+      await sharedEventStore?.flush();
+      closeWebSocketServer();
+    } else if (Boolean(wsServer) !== (mode === "full") || (port !== 0 && port !== getWebSocketPort())) {
+      closeTransport();
+    } else {
+      debugServerOpts = opts;
+      return wsServer;
+    }
+  }
   if (mode === "httpOnly") {
     if (httpServer || wsServer) return null;
     await startHttpServerOnly(port, startTime ?? performance.now(), opts ?? null);
@@ -280,6 +554,7 @@ export async function startWebSocketServer(
     closeWebSocketServer();
   }
   debugServerOpts = opts ?? null;
+  clearRuntimeErrors();
   if (opts?.debug && opts.root && opts.outputRoot) {
     deleteErrorMdOnStart(opts.root, opts.outputRoot);
   }
@@ -292,18 +567,28 @@ export async function startWebSocketServer(
     httpServer = null;
     throw err;
   }
-  wsServer = new WebSocketServer({ server: httpServer });
+  const expectedToken = opts?.sessionToken;
+  wsServer = new WebSocketServer({
+    server: httpServer,
+    verifyClient: (info: { origin: string; req: import("node:http").IncomingMessage }) => {
+      if (isWebPageOrigin(info.origin)) return false;
+      if (!expectedToken) return true;
+      const protocols = info.req.headers["sec-websocket-protocol"];
+      if (!protocols) return false;
+      return protocols.split(",").map((p) => p.trim()).includes(expectedToken);
+    },
+    handleProtocols: (protocols: Set<string>) => (protocols.has("addfox") ? "addfox" : false),
+  });
   wsServer.on("connection", (ws: WebSocket) => {
     if (ws.readyState === WebSocket.OPEN) ws.send("connected");
-    ws.on("message", (data: Buffer) => {
-      const msg = data.toString("utf-8");
-      if (msg === "firefox-reload-addon") {
-        if (firefoxReloadHandler) {
-          firefoxReloadHandler().catch((err: Error) => {
-            logDone("Firefox RDP reload failed:", err.message);
-          });
-        }
-      }
+    ws.on("message", (data: Buffer) => handleSocketMessage(ws, data));
+    ws.on("close", () => {
+      attachedClients.delete(ws);
+      targetClients.delete(ws);
+    });
+    ws.on("error", () => {
+      attachedClients.delete(ws);
+      targetClients.delete(ws);
     });
   });
   // Step timing hidden by default; ADDFOX_VERBOSE=1 re-enables for troubleshooting
@@ -318,15 +603,43 @@ export type { ReloadKind } from "../hmr/scope";
 
 export function notifyReload(kind: ReloadKind): void {
   if (!wsServer) return;
-  wsServer.clients.forEach((client: WebSocket) => {
-    if (client.readyState === WebSocket.OPEN) client.send(kind);
-  });
+  // A manager toggle already restarts the background. A simultaneous runtime.reload()
+  // would race the disable/enable sequence. Keep the direct fallback for --no-open.
+  const manager = kind !== "reload-extension"
+    ? Array.from(attachedClients).find(client => client.readyState === WebSocket.OPEN)
+    : undefined;
+  if (manager) {
+    manager.send(kind);
+  } else {
+    wsServer.clients.forEach((client: WebSocket) => {
+      if (client.readyState === WebSocket.OPEN) client.send(kind);
+    });
+  }
   logDone("hotreload success", kind, new Date().toLocaleString());
 }
 
 export function closeWebSocketServer(): void {
   debugServerOpts = null;
+  firefoxReloadHandler = null;
+  clearRuntimeErrors();
+  void sharedEventStore?.close();
+  sharedEventStore = null;
+  currentBuildId = 0;
+  lastErrorSignature = "";
+  lastErrorAt = 0;
+  closeTransport();
+}
+
+function closeTransport(): void {
+  for (const pending of pendingControls.values()) {
+    clearTimeout(pending.timer);
+    pending.resolve({ actionId: "", ok: false, error: "Dev server closed" });
+  }
+  pendingControls.clear();
+  attachedClients.clear();
+  targetClients.clear();
   if (wsServer) {
+    for (const client of wsServer.clients) client.terminate();
     wsServer.close();
     wsServer = null;
   }

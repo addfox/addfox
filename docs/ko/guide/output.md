@@ -99,5 +99,5 @@ export default defineConfig({
 
 ## 관련 설정
 
-- [`outDir`](/config/out-dir) - 출력 디렉토리 이름
-- [`zip`](/config/zip) - 패키징 구성
+- [`outDir`](/ko/config/out-dir) - 출력 디렉토리 이름
+- [`zip`](/ko/config/zip) - 패키징 구성

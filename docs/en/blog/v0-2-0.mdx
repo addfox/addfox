@@ -16,21 +16,21 @@ _May 25, 2026_
 
 <BlogAuthors />
 
-We are excited to share the latest progress on the Addfox framework. Version `0.2.0` is now officially released, featuring a significant architecture refactoring. This update focuses on three core goals: **reducing dependencies**, **replacing black-box tools with built-in alternatives**, and **improving the developer experience** for browser extension development.
+Addfox `0.2.0` is out, and it is mostly an architecture rebuild with three goals: fewer dependencies, built-in replacements for black-box tools, and a better development experience.
 
 ## Dependency Slimming & Supply Chain Security
 
-One of the most impactful changes in this refactoring is the aggressive removal of third-party dependencies that carried large transitive trees. Every external dependency is a potential supply-chain risk—whether through deprecation, malicious takeover, or breaking changes in transitive packages. By replacing large third-party tools with focused, built-in utilities, we have drastically shrunk the attack surface for Addfox users.
+The most visible change is that several third-party packages with long transitive trees are gone. Every external dependency is a supply-chain risk: it can be deprecated, taken over, or ship a breaking update somewhere down the tree. Replacing the big tools with small built-in ones shrinks the attack surface for anyone using Addfox.
 
 Here is what we removed:
 
-- **`web-ext`** (~586 KB + **26 transitive deps**) — completely removed.
-- **`chrome-launcher`** — removed.
-- **`archiver`** (~40 KB + **9 transitive deps**) — replaced with a built-in zip alternative.
-- **`cli-table3`** (~46 KB + 1 transitive dep) — removed from `@addfox/core`.
-- **`chalk`** (~44 KB), **`kolorist`**, **`minimist`** — removed from `create-addfox-app` and replaced with lightweight built-in utilities.
+- **`web-ext`** (~586 KB + **26 transitive deps**): removed entirely.
+- **`chrome-launcher`**: removed.
+- **`archiver`** (~40 KB + **9 transitive deps**): replaced with a built-in zip implementation.
+- **`cli-table3`** (~46 KB + 1 transitive dep): removed from `@addfox/core`.
+- **`chalk`** (~44 KB), **`kolorist`**, **`minimist`**: removed from `create-addfox-app` and replaced with small built-in helpers.
 
-The result? The `pnpm-lock.yaml` shrank by approximately **2,156 lines**, meaning faster installs, smaller `node_modules`, and fewer supply-chain risks for end users.
+`pnpm-lock.yaml` shrank by about **2,156 lines**, so installs are faster, `node_modules` is smaller, and there is less supply-chain surface.
 
 ### Before vs. After: Third-Party Runtime Dependencies
 
@@ -48,23 +48,23 @@ The result? The `pnpm-lock.yaml` shrank by approximately **2,156 lines**, meanin
 | `rsbuild-plugin-extension-manifest` | `@addfox/core` | `@addfox/core` |
 | `rsbuild-plugin-extension-monitor` | `@addfox/common`, `@addfox/core` | `@addfox/common`, `@addfox/core` |
 
-**What remains?** Only two mature, tiny third-party runtime dependencies:
+**What's left?** Only two third-party runtime dependencies, both small and mature:
 
-- **`jiti`** — a lightweight TypeScript config loader (~50 KB, zero transitive deps).
-- **`prompts`** — a minimal CLI prompt library (~30 KB, zero transitive deps).
+- **`jiti`**: a lightweight TypeScript config loader (~50 KB, no transitive deps).
+- **`prompts`**: a minimal CLI prompt library (~30 KB, no transitive deps).
 
 Everything else is either internal (`@addfox/*`) or handled by the build toolchain (`@rspack/core` as a dev dependency).
 
 ## Introducing `@addfox/launcher`
 
-Previously, Firefox development relied on `web-ext run`, a powerful tool with heavy dependencies. We have built **`@addfox/launcher`** from the ground up:
+Firefox development used to go through `web-ext run`: capable, but heavy on dependencies. It is now replaced by **`@addfox/launcher`**, written from scratch:
 
-- **Zero runtime dependencies**.
-- Unified support for **Chromium** (Chrome, Edge, etc.) and **Gecko** (Firefox, Zen, etc.).
-- Firefox HMR now uses the **RDP protocol** to reload temporary add-ons directly, eliminating the need for `web-ext`'s complex process management.
-- Removed compatibility files such as `web-ext.d.ts`, `web-ext-logger.d.ts`, and `web-ext-console-stream-hook.ts`.
+- Zero runtime dependencies.
+- Covers both the **Chromium** family (Chrome, Edge, and so on) and the **Gecko** family (Firefox, Zen, and so on).
+- Firefox HMR reloads the temporary add-on over the **RDP protocol** directly, so `web-ext`'s process management is no longer needed.
+- Compatibility files such as `web-ext.d.ts`, `web-ext-logger.d.ts`, and `web-ext-console-stream-hook.ts` are gone.
 
-This makes the dev server faster to start, easier to debug, and fully under our control.
+The dev server starts faster, debugging is simpler, and the whole path is under our control.
 
 ## HMR Plugin Refactoring
 
@@ -74,11 +74,11 @@ The `@addfox/rsbuild-plugin-extension-hmr` package saw the largest code reductio
 - The extension manager now handles profile directories and reload logic more cleanly.
 - Keyboard reload and WebSocket server paths were streamlined.
 
-Overall, the workspace diff shows roughly **50 files changed**, with a **net reduction of ~1,641 lines** of code—less code to maintain, fewer edge cases, and better reliability.
+Overall the workspace diff shows about **50 files changed** and a **net reduction of ~1,641 lines**. Less code to maintain, fewer edge cases, and better reliability as a result.
 
 ## Enhanced Test Coverage
 
-We did not just delete code; we also invested in quality:
+Alongside the deletions, this release adds test coverage:
 
 - `rsbuild-plugin-extension-entry`: +260 lines of tests
 - `rsbuild-plugin-extension-hmr`: +114 lines of tests
@@ -87,4 +87,4 @@ We did not just delete code; we also invested in quality:
 
 ## Official Release
 
-The architecture refactoring and dependency slimming described above are now officially released as version `0.2.0`. Upgrade today and thank you for using Addfox!
+All of the above ships in `0.2.0`.

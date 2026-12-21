@@ -24,9 +24,9 @@ Extensión se recarga
 
 Las extensiones de navegador son diferentes de las aplicaciones web comunes, después de cambios en el código se necesita:
 
-1. **Recargar la extensión** — Hacer efectivos los cambios en el manifest
-2. **Reinyectar Content Script** — Actualizar el script en la página
-3. **Reiniciar Service Worker** — Actualizar el script de fondo
+1. **Recargar la extensión**: hacer efectivos los cambios en el manifest
+2. **Reinyectar Content Script**: actualizar el script en la página
+3. **Reiniciar Service Worker**: actualizar el script de fondo
 
 El navegador en sí no maneja esto automáticamente, por lo que Addfox proporciona el administrador de recarga para automatizar este proceso.
 
@@ -69,8 +69,8 @@ bun run dev
 
 El administrador de recarga es una **extensión auxiliar** que se carga junto con la extensión principal:
 
-1. Extensión principal — Tu extensión en desarrollo
-2. Extensión de administrador de recarga — Escucha WebSocket y controla la extensión principal
+1. Extensión principal: tu extensión en desarrollo
+2. Extensión de administrador de recarga: escucha WebSocket y controla la extensión principal
 
 La extensión de administrador de recarga:
 - Se instala automáticamente en modo de desarrollo
@@ -115,5 +115,5 @@ O usar atajos de teclado:
 
 ## Configuraciones relacionadas
 
-- [`hotReload`](/config/hot-reload) - Configuración de recarga en caliente
-- [guide/hmr](/guide/hmr) - Guía de recarga en caliente
+- [`hotReload`](/es/config/hot-reload) - Configuración de recarga en caliente
+- [guide/hmr](/es/guide/hmr) - Guía de recarga en caliente

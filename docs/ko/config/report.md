@@ -84,6 +84,22 @@ CLI 파라미터는 구성의 `report` 값을 덮어씁니다.
 - 빌드 문제를 조사할 때 활성화하는 것이 좋습니다
 - 프로덕션 빌드에서도 사용할 수 있습니다
 
+## 알려진 문제: Bundle Size 탭
+
+엔트리가 여러 개인 확장(popup, options, content, background 등)을 빌드하면 Rsdoctor의 **Bundle Size** 탭에서 다음 오류가 날 수 있습니다.
+
+```
+TypeError: Cannot destructure property 'size' of 'en.find(...)' as it is undefined.
+```
+
+Rsdoctor 클라이언트 쪽 문제입니다. 보고서 데이터에 해당 chunk의 크기 정보가 없을 때 발생하며, Addfox 코드가 아니라 업스트림 클라이언트의 버그입니다.
+
+**우회 방법:**
+
+- 다른 탭(Overview, Modules, Compilation)에서 분석합니다.
+- `@rsdoctor/rspack-plugin` / `@rsdoctor/core` 업그레이드를 시도합니다.
+- 그래도 그대로면 [web-infra-dev/rsdoctor](https://github.com/web-infra-dev/rsdoctor)에 이슈를 남겨 주세요.
+
 ## 관련 링크
 
 - [Rsdoctor 공식 문서](https://rsdoctor.rs/)

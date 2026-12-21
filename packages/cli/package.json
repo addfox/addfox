@@ -1,6 +1,6 @@
 {
   "name": "@addfox/cli",
-  "version": "0.2.9",
+  "version": "0.2.10",
   "description": "addfox CLI: addfox dev / build, parses argv and drives Rsbuild",
   "license": "MIT",
   "type": "module",
@@ -21,9 +21,11 @@
     "node": ">=18.0.0"
   },
   "dependencies": {
+    "@rsbuild/core": "catalog:",
     "@rspack/core": "catalog:",
     "@addfox/common": "workspace:*",
     "@addfox/core": "workspace:*",
+    "@addfox/mcp": "workspace:*",
     "@addfox/pkg-manager": "workspace:*",
     "@addfox/rsbuild-plugin-extension-entry": "workspace:*",
     "@addfox/rsbuild-plugin-extension-manifest": "workspace:*",
@@ -33,19 +35,10 @@
     "create-addfox-app": "workspace:*"
   },
   "devDependencies": {
-    "@rsbuild/core": "catalog:",
     "@rslib/core": "catalog:",
     "@rstest/core": "catalog:",
     "@rstest/coverage-istanbul": "catalog:",
     "@types/node": "catalog:",
     "typescript": "catalog:"
-  },
-  "peerDependencies": {
-    "@rsbuild/core": "catalog:"
-  },
-  "peerDependenciesMeta": {
-    "@rsbuild/core": {
-      "optional": false
-    }
   }
 }

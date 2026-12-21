@@ -19,10 +19,18 @@ export function HomeFooter() {
 
   return (
     <footer
-      className="mt-16 w-full bg-[var(--addfox-home-block-bg)] border-t border-[var(--addfox-home-border)]"
+      className="mt-12 w-full bg-[var(--addfox-home-block-bg)] relative"
       role="contentinfo"
     >
-      <div className="max-w-[var(--rp-content-max-width)] mx-auto px-[var(--rp-content-padding-x)] py-10">
+      <div
+        className="w-full h-[1px]"
+        style={{
+          background:
+            "linear-gradient(90deg, transparent 0%, var(--addfox-home-border) 18%, var(--addfox-home-border) 82%, transparent 100%)",
+        }}
+        aria-hidden="true"
+      />
+      <div className="w-full px-[var(--addfox-page-padding-x)] py-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
           {/* Resources section */}
           <div className="flex flex-col gap-3">

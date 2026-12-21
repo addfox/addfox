@@ -68,7 +68,7 @@ export type ContentUISpec = (
 export type ContentUIMount = () => Element | ShadowRoot;
 
 /**
- * Defines a content UI spec. Use the return value with mountContentUI() when you want to mount.
+ * Defines a content UI spec and returns a mount function that inserts the wrapper into the target.
  */
 function createSpec<T extends NativeContentUISpec | ShadowContentUISpec | IframeContentUISpec>(
   options: T

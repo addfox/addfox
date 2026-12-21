@@ -85,15 +85,15 @@ Las entradas personalizadas producirán páginas independientes, accesibles a tr
 
 ## Reglas de rutas
 
-- Todas las rutas son **relativas a baseDir** (determinado por [`appDir`](/config/app-dir), predeterminado `app/`)
+- Todas las rutas son **relativas a baseDir** (determinado por [`appDir`](/es/config/app-dir), predeterminado `app/`)
 - La entrada debe ser un script `.js`, `.jsx`, `.ts`, `.tsx`
 - Al usar una plantilla HTML personalizada, debes marcar el script de entrada mediante `data-addfox-entry`
 
 ## Relación con el descubrimiento automático
 
-- Configurado `entry`: Solo usa las entradas declaradas en `entry`
-- No configurado `entry`: Descubre automáticamente las entradas en el directorio `app/`
-- Uso mixto: Las entradas configuradas en `entry` sobrescriben las entradas del mismo nombre descubiertas automáticamente
+- Configurado `entry`: solo usa las entradas declaradas en `entry`
+- No configurado `entry`: descubre automáticamente las entradas en el directorio `app/`
+- Uso mixto: las entradas configuradas en `entry` sobrescriben las entradas del mismo nombre descubiertas automáticamente
 
 ## Ejemplos
 
@@ -126,7 +126,7 @@ export default defineConfig({
 
 ## Configuraciones relacionadas
 
-- [`appDir`](/config/app-dir) - Directorio de la aplicación
-- [guide/entry/concept](/guide/entry/concept) - Explicación detallada del concepto de entrada
-- [guide/entry/file-based](/guide/entry/file-based) - Descubrimiento de entradas basado en archivos
-- [guide/entry/config-based](/guide/entry/config-based) - Entradas basadas en configuración
+- [`appDir`](/es/config/app-dir) - Directorio de la aplicación
+- [guide/entry/concept](/es/guide/entry/concept) - Explicación detallada del concepto de entrada
+- [guide/entry/file-based](/es/guide/entry/file-based) - Descubrimiento de entradas basado en archivos
+- [guide/entry/config-based](/es/guide/entry/config-based) - Entradas basadas en configuración

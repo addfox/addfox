@@ -1,6 +1,6 @@
-import { resolve, join, basename } from "node:path";
+import { resolve, join } from "node:path";
+import { execFileSync } from "node:child_process";
 import { createConnection } from "node:net";
-import { execSync } from "node:child_process";
 import type { CommonLaunchOptions, BrowserProcess } from "../types";
 import { findBrowserPath } from "../paths";
 import { spawnBrowserProcess } from "../shared/process-manager";
@@ -85,6 +85,8 @@ export function buildGeckoArgs(
 
   // New instance
   args.push("-new-instance");
+  // Keep the Windows launcher attached so cleanup targets only this profile's process tree.
+  if (process.platform === "win32") args.push("-wait-for-browser");
 
   // Remote debugging server (used to install temporary addons)
   if (rdpPort != null) {
@@ -170,13 +172,6 @@ export async function launchGecko(options: GeckoLaunchOptions): Promise<{ proces
     stdio: ["pipe", "pipe", "pipe"],
   });
   let stopWatching: (() => void) | null = null;
-  if (isWindowsLauncher && rdpPort != null) {
-    stopWatching = watchRdpPort(rdpPort, () => {
-      log("Browser closed (RDP port unreachable)", verbose);
-      options.onExit?.();
-    });
-  }
-
   // Install extensions via RDP after Firefox starts
   if (hasExtensions && rdpPort != null) {
     try {
@@ -193,9 +188,16 @@ export async function launchGecko(options: GeckoLaunchOptions): Promise<{ proces
     }
   }
 
+  // An unopened RDP port during startup does not indicate browser exit.
+  if (isWindowsLauncher && rdpPort != null) {
+    stopWatching = watchRdpPort(rdpPort, () => {
+      log("Browser closed (RDP port unreachable)", verbose);
+      options.onExit?.();
+    });
+  }
+
   // Wrap exit to also stop the RDP watcher
   const originalExit = browserProcess.exit;
-  const browserName = basename(browserPath);
   const wrappedProcess: BrowserProcess = {
     process: browserProcess.process,
     exit: async () => {
@@ -203,19 +205,20 @@ export async function launchGecko(options: GeckoLaunchOptions): Promise<{ proces
         stopWatching();
         stopWatching = null;
       }
-      // On Windows the stub launcher exits immediately; the real browser
-      // process is no longer in the same process tree.  Use a synchronous
-      // taskkill by image name so the browser is reliably closed even when
-      // Node exits right afterwards (e.g. Ctrl+C).
-      // Skip during tests to avoid killing the test runner itself.
-      if (isWindowsLauncher && !process.env.ADDFOX_LAUNCHER_TEST_MODE) {
+      const child = browserProcess.process;
+      if (isWindowsLauncher && child.pid && child.exitCode === null && child.signalCode === null) {
+        // Signal handlers may exit Node before an asynchronous taskkill can run.
         try {
-          execSync(`taskkill /IM ${browserName} /F`, { windowsHide: true, stdio: "ignore", timeout: 3000 });
+          execFileSync("taskkill", ["/PID", String(child.pid), "/T", "/F"], {
+            windowsHide: true, stdio: "ignore", timeout: 3000,
+          });
+          await new Promise<void>(done => child.once("exit", () => done()));
+          return;
         } catch {
-          /* Browser may already be closed */
+          // Fall back to the process manager if the launcher exited concurrently.
         }
       }
-      await originalExit();
+      if (child.exitCode === null && child.signalCode === null) await originalExit();
     },
   };
 

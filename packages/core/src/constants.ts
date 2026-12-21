@@ -95,6 +95,7 @@ export const SUPPORTED_LAUNCH_TARGETS = [
   "arc",
   "yandex",
   "browseros",
+  "ego",
   "custom",
   "firefox",
   "zen",

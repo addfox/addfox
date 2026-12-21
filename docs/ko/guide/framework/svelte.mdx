@@ -138,6 +138,30 @@ export function increment() {
 </button>
 ```
 
+## Chrome API와 상호 작용
+
+```svelte
+<script>
+  import { onMount } from 'svelte';
+
+  let tabs = [];
+
+  onMount(async () => {
+    tabs = await chrome.tabs.query({});
+  });
+
+  function activate(tabId) {
+    chrome.tabs.update(tabId, { active: true });
+  }
+</script>
+
+<ul>
+  {#each tabs as tab (tab.id)}
+    <li onclick={() => activate(tab.id)}>{tab.title}</li>
+  {/each}
+</ul>
+```
+
 ## 관련 링크
 
 - [Rsbuild Svelte 플러그인](https://rsbuild.dev/plugins/list/plugin-svelte)

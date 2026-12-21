@@ -4,8 +4,41 @@ import {
   parseCliArgs,
   assertSupportedBrowser,
   resolveKeepBrowserProfile,
+  resolveDevExperiments,
 } from "../src/cli/args.ts";
 import { AddfoxError, ADDFOX_ERROR_CODES } from "@addfox/common";
+
+describe("experiments", () => {
+  const dev = (...args: string[]) => parseCliArgs(["dev", ...args]);
+
+  it("keeps development features opt-in and ignores them during builds", () => {
+    const defaults = { mcp: false, cdp: false, headless: false };
+    expect(resolveDevExperiments(dev())).toMatchObject(defaults);
+    expect(resolveDevExperiments(parseCliArgs(["build"]), { mcp: true, headless: true })).toMatchObject(defaults);
+    expect(resolveDevExperiments(dev(), { mcp: true })).toMatchObject({ mcp: true, cdp: true });
+    expect(resolveDevExperiments(dev("--mcp"), { cdp: false }).cdp).toBe(false);
+  });
+
+  it("lets CLI arguments override individual settings and ports", () => {
+    const config = { mcp: { port: 24001 }, cdp: { port: 24002 }, headless: true };
+    expect(resolveDevExperiments(dev(), config)).toEqual({
+      mcp: true, mcpPort: 24001, cdp: true, cdpPort: 24002, headless: true,
+    });
+    expect(resolveDevExperiments(dev("--no-mcp", "--no-headless", "--cdp-port=25100"), config))
+      .toMatchObject({ mcp: false, mcpPort: undefined, cdp: true, cdpPort: 25100, headless: false });
+    expect(resolveDevExperiments(dev("--mcp-port", "25000", "--no-cdp"), config))
+      .toMatchObject({ mcp: true, mcpPort: 25000, cdp: false, cdpPort: undefined });
+    expect(resolveDevExperiments(dev("--no-mcp", "--mcp", "--no-headless", "--headless"), config))
+      .toMatchObject({ mcp: true, mcpPort: 24001, headless: true });
+  });
+
+  it("rejects malformed JavaScript config instead of opening a port", () => {
+    for (const config of [null, [], true, { mcp: "false" }, { headless: 1 }, { cdp: {} },
+      { mcp: { port: 0 } }, { cdp: { port: 65536 } }, { mcp: { port: 2.5 } }]) {
+      expect(() => resolveDevExperiments(dev(), config as never)).toThrow(/experiments/);
+    }
+  });
+});
 
 describe("CliParser", () => {
   const parser = new CliParser();
@@ -182,6 +215,19 @@ describe("CliParser", () => {
       expect(() => assertSupportedBrowser("chrome")).not.toThrow();
       expect(() => assertSupportedBrowser("firefox")).not.toThrow();
       expect(() => assertSupportedBrowser("zen")).not.toThrow();
+    });
+
+    it("parses --mcp, --mcp=<port>, and --mcp-port <port>", () => {
+      expect(parseCliArgs(["dev"]).mcp).toBeUndefined();
+      expect(parseCliArgs(["dev", "--mcp"])).toMatchObject({ mcp: true, mcpPort: undefined });
+      expect(parseCliArgs(["dev", "--mcp=24000"])).toMatchObject({ mcp: true, mcpPort: 24000 });
+      expect(parseCliArgs(["dev", "--mcp-port", "24001"])).toMatchObject({ mcp: true, mcpPort: 24001 });
+      expect(parseCliArgs(["dev", "--mcp-port=24002"])).toMatchObject({ mcp: true, mcpPort: 24002 });
+    });
+
+    it("throws AddfoxError on invalid --mcp-port value", () => {
+      expect(() => parseCliArgs(["dev", "--mcp-port", "abc"])).toThrow(AddfoxError);
+      expect(() => parseCliArgs(["dev", "--mcp=99999"])).toThrow(AddfoxError);
     });
   });
 });

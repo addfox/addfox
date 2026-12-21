@@ -23,9 +23,9 @@ export default defineConfig({
 
 Después de configurar `appDir`, afecta los siguientes comportamientos:
 
-1. **Descubrimiento de entradas** — Descubre automáticamente las entradas desde el directorio `appDir`
-2. **Resolución de rutas de entry** — Las rutas en la configuración `entry` son relativas a `appDir`
-3. **Carga de manifest** — Carga el archivo manifest desde `appDir` o sus subdirectorios
+1. **Descubrimiento de entradas**: descubre automáticamente las entradas desde el directorio `appDir`
+2. **Resolución de rutas de entry**: las rutas en la configuración `entry` son relativas a `appDir`
+3. **Carga de manifest**: carga el archivo manifest desde `appDir` o sus subdirectorios
 
 ## Ejemplos
 
@@ -71,6 +71,6 @@ export default defineConfig({
 
 ## Configuraciones relacionadas
 
-- [`entry`](/config/entry) - Configuración de entradas
-- [`manifest`](/config/manifest) - Configuración del manifest de la extensión
-- [guide/app-dir](/guide/app-dir) - Guía de estructura de directorios
+- [`entry`](/es/config/entry) - Configuración de entradas
+- [`manifest`](/es/config/manifest) - Configuración del manifest de la extensión
+- [guide/app-dir](/es/guide/app-dir) - Guía de estructura de directorios

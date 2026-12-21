@@ -8,6 +8,12 @@
 - **기본값**: `"extension"`
 - **필수 여부**: 아니오
 
+## 역할
+
+- 모든 엔트리 산출물(JS, CSS, HTML)과 생성된 `manifest.json`이 이 디렉토리에 들어갑니다
+- `addfox dev`는 이 경로에서 확장을 로드합니다
+- [`zip`](/ko/config/zip)이 활성화되면 `addfox build`가 outputRoot 아래에 `outDir.zip`(예: `extension.zip`)을 만듭니다
+
 ## 사용법
 
 ```ts
@@ -68,5 +74,5 @@ export default defineConfig({
 
 ## 관련 설정
 
-- [`zip`](/config/zip) - 패키징 구성
-- [guide/output](/guide/output) - 출력 가이드
+- [`zip`](/ko/config/zip) - 패키징 구성
+- [guide/output](/ko/guide/output) - 출력 가이드

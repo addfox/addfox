@@ -1,4 +1,4 @@
-﻿# plugins
+# plugins
 
 `plugins` is the **Rsbuild plugins array** (like Vite), using function calls such as `plugins: [vue()]` or `plugins: [pluginReact()]`. Use it to add Vue (via `@addfox/rsbuild-plugin-vue`), React (via `@rsbuild/plugin-react`), or other Rsbuild plugins.
 
@@ -35,6 +35,12 @@ export default defineConfig({
 });
 ```
 
+### Other frameworks
+
+- **Preact**: `@rsbuild/plugin-preact`
+- **Svelte**: `@rsbuild/plugin-svelte`
+- **Solid**: `@rsbuild/plugin-solid`
+
 ## With other Rsbuild plugins
 
 You can mix in Rsbuild plugins (e.g. Less):
@@ -62,6 +68,40 @@ export default defineConfig({
   plugins: [react()],
 });
 ```
+
+## Other common plugins
+
+### Type checking
+
+```ts
+import { pluginTypeCheck } from "@rsbuild/plugin-type-check";
+
+export default defineConfig({
+  plugins: [pluginTypeCheck()],
+});
+```
+
+### SVG
+
+```ts
+import { pluginSvgr } from "@rsbuild/plugin-svgr";
+
+export default defineConfig({
+  plugins: [
+    pluginSvgr({
+      svgrOptions: {
+        exportType: "default",
+      },
+    }),
+  ],
+});
+```
+
+## Notes
+
+- The plugin array is handed to Rsbuild as-is.
+- Plugins run in array order.
+- Framework plugins handle the extension-specific wiring themselves.
 
 ## Related
 

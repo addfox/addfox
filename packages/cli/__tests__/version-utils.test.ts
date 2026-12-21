@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 
-import { getVersion, getRsbuildVersion } from "../src/utils/version.ts";
+import { getVersion, getRsbuildVersion, isVersionBelow } from "../src/utils/version.ts";
 
 describe("cli utils/version", () => {
   it("getVersion returns a non-empty CLI version", () => {
@@ -22,6 +22,15 @@ describe("cli utils/version", () => {
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  });
+
+  it("isVersionBelow compares semver tuples accurately", () => {
+    expect(isVersionBelow("2.2.1", "2.3.8")).toBe(true);
+    expect(isVersionBelow("2.3.7", "2.3.8")).toBe(true);
+    expect(isVersionBelow("2.3.8", "2.3.8")).toBe(false);
+    expect(isVersionBelow("2.3.9", "2.3.8")).toBe(false);
+    expect(isVersionBelow("3.0.0", "2.3.8")).toBe(false);
+    expect(isVersionBelow("?", "2.3.8")).toBe(false);
   });
 });
 
