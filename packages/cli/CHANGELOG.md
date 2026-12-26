@@ -1,5 +1,12 @@
 # @addfox/cli
 
+## 0.2.11
+
+### Patch Changes
+
+- Updated dependencies
+  - @addfox/rsbuild-plugin-extension-monitor@0.2.10
+
 ## 0.2.10
 
 ### Patch Changes
