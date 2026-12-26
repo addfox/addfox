@@ -1,5 +1,11 @@
 # @addfox/rsbuild-plugin-extension-monitor
 
+## 0.2.10
+
+### Patch Changes
+
+- fix(dev): preserve HTML generation for custom HTML entries when the monitor plugin wraps string `source.entry` values instead of restricting to `HTML_ENTRY_NAMES` (#46)
+
 ## 0.2.9
 
 ### Patch Changes
