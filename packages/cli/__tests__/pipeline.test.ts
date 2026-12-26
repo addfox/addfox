@@ -196,6 +196,61 @@ describe("Pipeline", () => {
     expect(formatDevServerDisplayUrl("http://localhost:3000")).toBe("http://localhost:3000");
     expect(formatDevServerDisplayUrl("http://192.168.1.10:3000")).toBe("http://192.168.1.10:3000");
   });
+
+  it("preserves HTML generation for custom HTML entries in dev mode", async () => {
+    const config = createMockConfig(testRoot, { outputRoot: ".addfox" });
+    const entries: EntryInfo[] = [
+      { name: "background", scriptPath: resolve(testRoot, "src/background/index.ts"), html: false },
+      { name: "popup", scriptPath: resolve(testRoot, "src/popup/index.ts"), htmlPath: resolve(testRoot, "src/popup/index.html"), html: true },
+      { name: "player", scriptPath: resolve(testRoot, "src/player/index.ts"), htmlPath: resolve(testRoot, "src/player/player.html"), html: true },
+      { name: "download", scriptPath: resolve(testRoot, "src/download/index.ts"), htmlPath: resolve(testRoot, "src/download/download.html"), html: true },
+      { name: "sniffer", scriptPath: resolve(testRoot, "src/sniffer/index.ts"), html: false },
+    ];
+    const ctx = await runPipeline({
+      root: testRoot,
+      command: "dev",
+      browser: "chromium",
+      launch: "chromium",
+      keepBrowserProfile: false,
+      report: false,
+      open: false,
+      config,
+      baseEntries: entries,
+      entries,
+    });
+
+    type PluginLike = { name?: string; setup?: (api: unknown) => void };
+    const plugins = (ctx.rsbuild.plugins ?? []) as PluginLike[];
+    const entryIdx = plugins.findIndex((p) => p?.name === "rsbuild-plugin-extension-entry");
+    const monitorIdx = plugins.findIndex((p) => p?.name === "rsbuild-plugin-extension-monitor");
+    expect(entryIdx).toBeGreaterThanOrEqual(0);
+    expect(monitorIdx).toBeGreaterThan(entryIdx);
+
+    const modifyFns: Array<(cfg: Record<string, unknown>) => void> = [];
+    const mockApi = {
+      modifyRsbuildConfig: (fn: (cfg: Record<string, unknown>) => void) => modifyFns.push(fn),
+      modifyHTMLTags: () => {},
+      modifyHTML: () => {},
+      onBeforeCreateCompiler: () => {},
+      onBeforeStartDevServer: () => {},
+      onAfterCreateCompiler: () => {},
+      onAfterDevCompile: () => {},
+    };
+    plugins[entryIdx].setup?.(mockApi);
+    plugins[monitorIdx].setup?.(mockApi);
+
+    const rsbuildCfg: Record<string, unknown> = {};
+    for (const fn of modifyFns) fn(rsbuildCfg);
+
+    const sourceEntry = (rsbuildCfg.source as { entry: Record<string, { import: string[]; html?: boolean }> }).entry;
+    expect(sourceEntry.background.html).toBe(false);
+    expect(sourceEntry.sniffer.html).toBe(false);
+    expect(sourceEntry.popup.html).not.toBe(false);
+    expect(sourceEntry.player.html).not.toBe(false);
+    expect(sourceEntry.download.html).not.toBe(false);
+    expect(sourceEntry.player.import.length).toBe(2);
+    expect(sourceEntry.download.import.length).toBe(2);
+  });
 });
 
 describe("Pipeline buildCache", () => {

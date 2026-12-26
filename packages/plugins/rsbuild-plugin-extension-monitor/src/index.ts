@@ -1,6 +1,5 @@
 import type { RsbuildPlugin, RsbuildPluginAPI } from "@rsbuild/core";
 import type { AddfoxResolvedConfig, EntryInfo, BrowserTarget } from "@addfox/core";
-import { HTML_ENTRY_NAMES } from "@addfox/core";
 
 const INJECT_MARKER = "/* addfox-monitor */";
 
@@ -44,9 +43,11 @@ ${portLine}${tokenLine}${setupCall}
 
 type RsbuildEntryValue =
   | string
+  | string[]
   | {
       import: string | string[];
       html?: boolean;
+      [key: string]: unknown;
     };
 
 /**
@@ -107,27 +108,34 @@ export class AddfoxMonitorPlugin {
               wsPort: self._monitorOpts.wsPort,
               sessionToken: self._monitorOpts.sessionToken,
             });
-            const needsHtml = (HTML_ENTRY_NAMES as readonly string[]).includes(key);
             const monitorImport = `data:text/javascript,${encodeURIComponent(snippet)}`;
-            
+
+            // Preserve Rsbuild's entry `html` semantics: plain string / string[] entries
+            // default to generating HTML, while non-HTML entries (background, content,
+            // custom `html: false`) already arrive as objects with `html: false`.
             if (typeof value === "string") {
-              nextEntry[key] = { 
-                import: [monitorImport, value], 
-                html: needsHtml 
+              nextEntry[key] = {
+                import: [monitorImport, value],
+              };
+              continue;
+            }
+            if (Array.isArray(value)) {
+              nextEntry[key] = {
+                import: [monitorImport, ...value],
               };
               continue;
             }
             if (value && typeof value === "object" && Array.isArray(value.import)) {
-              nextEntry[key] = { 
-                ...value, 
-                import: [monitorImport, ...value.import] 
+              nextEntry[key] = {
+                ...value,
+                import: [monitorImport, ...value.import],
               };
               continue;
             }
             if (value && typeof value === "object" && typeof value.import === "string") {
-              nextEntry[key] = { 
-                ...value, 
-                import: [monitorImport, value.import] 
+              nextEntry[key] = {
+                ...value,
+                import: [monitorImport, value.import],
               };
               continue;
             }
